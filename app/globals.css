@@ -1,8 +1,36 @@
 @import "tailwindcss";
 
+/* ---------------------------------------------------------------------------
+ * Obsidian + Glass design tokens
+ * ------------------------------------------------------------------------- */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #07070b;
+  --foreground: #ededed;
+
+  /* Obsidian scale */
+  --obsidian-950: #050509;
+  --obsidian-900: #0a0a10;
+  --obsidian-850: #0d0d14;
+  --obsidian-800: #12121b;
+  --obsidian-700: #1b1b26;
+
+  /* Glass */
+  --glass-bg: rgba(255, 255, 255, 0.045);
+  --glass-bg-strong: rgba(255, 255, 255, 0.07);
+  --glass-border: rgba(255, 255, 255, 0.09);
+  --glass-highlight: rgba(255, 255, 255, 0.14);
+  --glass-shadow: 0 12px 40px -12px rgba(0, 0, 0, 0.65);
+
+  /* Accents */
+  --accent-cyan: #22d3ee;
+  --accent-violet: #a78bfa;
+  --accent-gold: #f5c542;
+  --accent-emerald: #34d399;
+
+  /* Neon */
+  --neon-cyan: #22d3ee;
+  --neon-violet: #a78bfa;
+  --neon-gold: #fbbf24;
 }
 
 @theme inline {
@@ -12,15 +40,198 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* ---------------------------------------------------------------------------
+ * Base
+ * ------------------------------------------------------------------------- */
+html {
+  color-scheme: dark;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* ---------------------------------------------------------------------------
+ * Obsidian background
+ * ------------------------------------------------------------------------- */
+.obsidian-bg {
+  position: relative;
+  min-height: 100vh;
+  background-color: var(--obsidian-950);
+  background-image:
+    radial-gradient(55rem 55rem at 8% -8%, rgba(99, 102, 241, 0.10), transparent 60%),
+    radial-gradient(48rem 48rem at 108% 6%, rgba(34, 211, 238, 0.07), transparent 55%),
+    radial-gradient(60rem 60rem at 50% 118%, rgba(168, 85, 247, 0.09), transparent 60%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.02), transparent 30%);
+}
+
+/* faint dot grid texture overlay */
+.obsidian-grid::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 22px 22px;
+  mask-image: radial-gradient(80% 60% at 50% 0%, black, transparent 75%);
+  -webkit-mask-image: radial-gradient(80% 60% at 50% 0%, black, transparent 75%);
+}
+
+/* ---------------------------------------------------------------------------
+ * Glass surfaces
+ * ------------------------------------------------------------------------- */
+.glass {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 1.25rem;
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+}
+
+.glass-strong {
+  background: var(--glass-bg-strong);
+  border: 1px solid var(--glass-highlight);
+  border-radius: 1.25rem;
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+}
+
+.glass-edge {
+  position: relative;
+}
+
+.glass-edge::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.10);
+}
+
+/* ---------------------------------------------------------------------------
+ * Neon cards (numerology)
+ * ------------------------------------------------------------------------- */
+.neon-card {
+  --neon: var(--neon-cyan);
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.25rem;
+  padding: 1.25rem;
+  background:
+    radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--neon) 12%, transparent), transparent 55%),
+    rgba(255, 255, 255, 0.04);
+  border: 1px solid color-mix(in srgb, var(--neon) 35%, rgba(255, 255, 255, 0.08));
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--neon) 18%, transparent),
+    0 0 28px -6px color-mix(in srgb, var(--neon) 45%, transparent),
+    0 12px 40px -16px rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(16px) saturate(150%);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+}
+
+/* animated inner glow */
+.neon-card::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(60% 60% at 50% 120%, color-mix(in srgb, var(--neon) 22%, transparent), transparent 70%);
+  opacity: 0.8;
+}
+
+.neon-card.neon-cyan { --neon: var(--neon-cyan); }
+.neon-card.neon-violet { --neon: var(--neon-violet); }
+.neon-card.neon-gold { --neon: var(--neon-gold); }
+
+.neon-number {
+  font-size: 3.25rem;
+  line-height: 1;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+
+.neon-number.neon-cyan {
+  color: var(--neon-cyan);
+  text-shadow:
+    0 0 8px color-mix(in srgb, var(--neon-cyan) 80%, transparent),
+    0 0 22px color-mix(in srgb, var(--neon-cyan) 55%, transparent),
+    0 0 44px color-mix(in srgb, var(--neon-cyan) 35%, transparent);
+}
+
+.neon-number.neon-violet {
+  color: var(--neon-violet);
+  text-shadow:
+    0 0 8px color-mix(in srgb, var(--neon-violet) 80%, transparent),
+    0 0 22px color-mix(in srgb, var(--neon-violet) 55%, transparent),
+    0 0 44px color-mix(in srgb, var(--neon-violet) 35%, transparent);
+}
+
+.neon-number.neon-gold {
+  color: var(--neon-gold);
+  text-shadow:
+    0 0 8px color-mix(in srgb, var(--neon-gold) 80%, transparent),
+    0 0 22px color-mix(in srgb, var(--neon-gold) 55%, transparent),
+    0 0 44px color-mix(in srgb, var(--neon-gold) 35%, transparent);
+}
+
+.neon-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 9999px;
+  font-size: 0.8rem;
+  border: 1px solid color-mix(in srgb, var(--neon) 45%, transparent);
+  color: var(--neon);
+  background: color-mix(in srgb, var(--neon) 12%, transparent);
+  box-shadow: 0 0 14px -2px color-mix(in srgb, var(--neon) 60%, transparent);
+}
+
+.neon-badge.neon-cyan { --neon: var(--neon-cyan); }
+.neon-badge.neon-violet { --neon: var(--neon-violet); }
+.neon-badge.neon-gold { --neon: var(--neon-gold); }
+
+/* gentle pulse for "live" glow accents */
+@keyframes neon-pulse {
+  0%, 100% { opacity: 0.85; }
+  50% { opacity: 1; }
+}
+
+.neon-pulse { animation: neon-pulse 3.2s ease-in-out infinite; }
+
+/* ---------------------------------------------------------------------------
+ * Gradient accents
+ * ------------------------------------------------------------------------- */
+.text-gradient {
+  background: linear-gradient(120deg, #67e8f9, #a78bfa 45%, #f5c542);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.gradient-border {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(var(--obsidian-900), var(--obsidian-900)) padding-box,
+    linear-gradient(135deg, rgba(34, 211, 238, 0.5), rgba(167, 139, 250, 0.5), rgba(245, 197, 66, 0.4)) border-box;
+}
+
+/* ---------------------------------------------------------------------------
+ * Scrollbar
+ * ------------------------------------------------------------------------- */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
 }
