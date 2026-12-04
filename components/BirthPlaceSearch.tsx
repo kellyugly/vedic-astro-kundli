@@ -797,12 +797,12 @@ export function BirthPlaceSearch({
         ) : null}
 
         {/* Results dropdown
-            FORCED: position: absolute; z-index: 50; anchored under the input;
+            FORCED: position: absolute; z-index: 9999; anchored under the input;
             never clipped, never hidden behind buttons. */}
         {open && (hasActiveQuery || error) ? (
           <div
-            className="absolute left-0 right-0 top-full z-50 mt-1.5 overflow-hidden rounded-xl border border-white/10 bg-zinc-950/95 shadow-2xl backdrop-blur-xl"
-            style={{ position: "absolute", zIndex: 50 }}
+            className="absolute left-0 right-0 top-full z-[9999] mt-1.5 overflow-hidden rounded-xl border border-white/10 bg-zinc-950/95 shadow-2xl backdrop-blur-xl"
+            style={{ position: "absolute", zIndex: 9999 }}
           >
             {error ? (
               <p role="alert" className="px-4 py-3 text-sm text-red-300">{error}</p>

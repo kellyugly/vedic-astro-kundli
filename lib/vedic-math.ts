@@ -17,6 +17,14 @@
  *   - Moon Nakshatra: the 27-fold lunar mansion of the sidereal Moon
  *     (Ashwini ... Revati), including pada (quarter), index, lord, and the
  *     Moon's position within the nakshatra.
+ *   - NAVAMSA (D9): the 9-fold divisional chart. Every sign is split into 9
+ *     parts of 3 deg 20'; D9 signs are found by rashi modality (Movable /
+ *     Fixed / Dual), using integer arcseconds for boundary safety. D9
+ *     positions are computed for ALL planets (classical + Rahu/Ketu + outer)
+ *     AND the ascendant; see `kundli.navamsa` (NavamsaChart) and per-planet
+ *     `planet.navamsa` (NavamsaPlacement). Helpers: `getNavamsa`,
+ *     `navamsaSignIndex`, `navamsaNumber`, `navamsaStartSign`,
+ *     `rashiModality`, `computeNavamsaChart`, `NAVAMSA_SPAN_DEG`, ...
  *
  * Time system
  *   `date` + `time` are interpreted as **UTC** (Universal Time) unless an
@@ -52,6 +60,53 @@ export const SIGN_COUNT = 12;
 
 /** Number of lunar mansions (nakshatras). */
 export const NAKSHATRA_COUNT = 27;
+
+/* ---------------------------------------------------------------------------
+ * NAVAMSA (D9) — the 9-fold divisional chart
+ *
+ * Every zodiac sign (30 deg) is divided into NAVAMSA_COUNT = 9 equal parts of
+ * NAVAMSA_SPAN_DEG = 30/9 = 3 deg 20' (= 10/3 deg = 12000 arcsec). The D9
+ * ("Navamsa") sign of a body is found classically by RASHI MODALITY:
+ *
+ *   - MOVABLE / Chara  (Aries, Cancer, Libra, Capricorn): counting starts
+ *     from the body's own sign.
+ *   - FIXED  / Sthira  (Taurus, Leo, Scorpio, Aquarius): counting starts
+ *     from the 9th sign inclusive (own sign + 8).
+ *   - DUAL   / Dwiswabhava (Gemini, Virgo, Sagittarius, Pisces): counting
+ *     starts from the 5th sign inclusive (own sign + 4).
+ *
+ * navamsaSign = (startSign + navamsaNumberWithinSign - 1) mod 12, where
+ * navamsaNumberWithinSign = floor(degreeInSign / (10/3)) + 1 in 1..9.
+ *
+ * This is algebraically identical to the continuous form
+ *   navamsaSign = floor(siderealLongitude / (10/3)) mod 12,
+ * and this implementation uses INTEGER ARCSECONDS so exact boundary
+ * positions (exactly 0 / 3.33 / 6.67 / 10 / ... degrees) never round down
+ * a floating-point hair and misclassify a navamsa.
+ *
+ * The full zodiac holds NAVAMSA_TOTAL = 12 * 9 = 108 navamsas.
+ * ------------------------------------------------------------------------- */
+
+/** Divisional-chart number for Navamsa. */
+export const NAVAMSA_DIVISION = 9;
+
+/** Common name of the D9 chart. */
+export const NAVAMSA_NAME = "Navamsa";
+
+/** Number of Navamsa divisions per zodiac sign. */
+export const NAVAMSA_COUNT = 9;
+
+/** Angular width of one Navamsa in degrees (30/9 = 3 deg 20' = 10/3). */
+export const NAVAMSA_SPAN_DEG = DEGREES_PER_SIGN / NAVAMSA_COUNT;
+
+/** Angular width of one Navamsa in arcseconds (12000"). */
+export const NAVAMSA_SPAN_ARCSEC = NAVAMSA_SPAN_DEG * 3600;
+
+/** Total Navamsa segments in the full zodiac (12 * 9 = 108). */
+export const NAVAMSA_TOTAL = SIGN_COUNT * NAVAMSA_COUNT;
+
+/** Arcseconds in a full circle. */
+export const ARCSEC_IN_CIRCLE = DEGREES_IN_CIRCLE * 3600;
 
 /** Angular width of one nakshatra in degrees (360 / 27 = 13°20'). */
 export const NAKSHATRA_SPAN_DEG = DEGREES_IN_CIRCLE / NAKSHATRA_COUNT;
@@ -221,6 +276,8 @@ export interface SiderealPlanet {
   nakshatraIndex: number;
   /** Nakshatra pada, 1 .. 4. */
   pada: number;
+  /** NAVAMSA (D9) placement of this body. */
+  navamsa: NavamsaPlacement;
 }
 
 export interface Ascendant {
@@ -240,6 +297,8 @@ export interface Ascendant {
   degreeInSign: number;
   /** Right ascension of the midheaven (LST in degrees), [0, 360). */
   ramc: number;
+  /** NAVAMSA (D9) placement of the ascendant. */
+  navamsa: NavamsaPlacement;
 }
 
 export interface NakshatraInfo {
@@ -317,6 +376,8 @@ export interface Kundli {
   moonSiderealLongitude: number;
   /** Sidereal ecliptic longitude of the Sun, degrees [0, 360). */
   sunSiderealLongitude: number;
+  /** NAVAMSA (D9) divisional chart for ALL planets + ascendant. */
+  navamsa: NavamsaChart;
 }
 
 /** Accepted date inputs. */
@@ -417,6 +478,229 @@ export function getNakshatra(siderealLongitude: number): NakshatraInfo {
 }
 
 /* ---------------------------------------------------------------------------
+ * Navamsa (D9) computation
+ * ------------------------------------------------------------------------- */
+
+/** Rashi modality / type. */
+export type RashiModality = "Movable" | "Fixed" | "Dual";
+
+/** Classical Sanskrit names for rashi modality. */
+export const RASHI_MODALITY_SANSKRIT: Record<RashiModality, string> = {
+  Movable: "Chara",
+  Fixed: "Sthira",
+  Dual: "Dwiswabhava",
+};
+
+/** Rashi modality per sign index 0..11 (Aries .. Pisces). */
+export const RASHI_MODALITY: readonly RashiModality[] = [
+  "Movable", // Aries
+  "Fixed", // Taurus
+  "Dual", // Gemini
+  "Movable", // Cancer
+  "Fixed", // Leo
+  "Dual", // Virgo
+  "Movable", // Libra
+  "Fixed", // Scorpio
+  "Dual", // Sagittarius
+  "Movable", // Capricorn
+  "Fixed", // Aquarius
+  "Dual", // Pisces
+];
+
+/** Normalize a sign index into 0..11. */
+function wrapSign(signIndex: number): number {
+  if (!Number.isFinite(signIndex)) {
+    throw new TypeError(`Sign index must be a finite number, got ${signIndex}`);
+  }
+  return ((Math.floor(signIndex) % SIGN_COUNT) + SIGN_COUNT) % SIGN_COUNT;
+}
+
+/** Modality of a rashi (0 = Aries .. 11 = Pisces). */
+export function rashiModality(signIndex: number): RashiModality {
+  return RASHI_MODALITY[wrapSign(signIndex)];
+}
+
+/**
+ * Sign from which Navamsa counting starts for a given Moon/lagna rashi:
+ *   Movable -> own sign; Fixed -> own + 8 (9th inclusive); Dual -> own + 4
+ *   (5th inclusive). Returns 0..11.
+ */
+export function navamsaStartSign(rashiIndex: number): number {
+  const i = wrapSign(rashiIndex);
+  switch (RASHI_MODALITY[i]) {
+    case "Movable": return i;
+    case "Fixed": return (i + SIGN_COUNT - 1) % SIGN_COUNT; // +8 mod 12
+    case "Dual": return (i + 4) % SIGN_COUNT;
+    default: return i;
+  }
+}
+
+/**
+ * Tiny epsilon (arcseconds) added before flooring so a boundary that floats
+ * a hair BELOW an exact multiple snaps UP, while a genuinely-below value
+ * (always >> 1e-4" away in real data) is never pulled up. We never round
+ * degrees to a coarser grid — that would misclassify hair-below boundaries.
+ */
+const ARCSEC_EPS = 1e-4;
+
+/** Arcseconds for a normalized longitude (float; NOT rounded to whole"). */
+function arcsecOf(longitude: number): number {
+  return normalizeDegrees(longitude) * 3600;
+}
+
+/** Navamsa number within the sign, 1 .. 9. */
+export function navamsaNumber(degreeInSign: number): number {
+  if (!Number.isFinite(degreeInSign)) {
+    throw new TypeError(`degreeInSign must be finite, got ${degreeInSign}`);
+  }
+  // Float arcseconds + tiny eps; exact boundaries classify to the STARTING
+  // navamsa; a hair-below value stays in the previous one. Never round UP.
+  const deg = Math.max(0, Math.min(DEGREES_PER_SIGN, degreeInSign));
+  const arcsecInSign = deg * 3600;
+  const idx = Math.floor((arcsecInSign + ARCSEC_EPS) / NAVAMSA_SPAN_ARCSEC);
+  return Math.min(NAVAMSA_COUNT, Math.max(1, idx + 1));
+}
+
+/** Navamsa index within the sign, 0 .. 8. */
+export function navamsaIndexInSign(degreeInSign: number): number {
+  return navamsaNumber(degreeInSign) - 1;
+}
+
+/**
+ * NAVAMSA (D9) sign index (0 = Aries .. 11 = Pisces) for a sidereal
+ * ecliptic longitude in degrees. Uses integer arcseconds; exact boundary
+ * longitudes are classified to the navamsa that STARTS at that boundary.
+ */
+export function navamsaSignIndex(siderealLongitude: number): number {
+  const total = arcsecOf(siderealLongitude);
+  const seg = Math.floor((total + ARCSEC_EPS) / NAVAMSA_SPAN_ARCSEC) % NAVAMSA_TOTAL;
+  return seg % SIGN_COUNT;
+}
+
+/** A single body's Navamsa (D9) placement. */
+export interface NavamsaPlacement {
+  /** Body name, e.g. "Sun", "Moon", "Rahu", or "Ascendant". */
+  name: string;
+  /** D1 sidereal longitude, degrees [0, 360). */
+  siderealLongitude: number;
+  /** D1 sidereal sign name. */
+  d1Sign: ZodiacSign;
+  /** D1 sidereal sign index 0..11. */
+  d1SignIndex: number;
+  /** Degrees within the D1 sign, [0, 30). */
+  degreeInSign: number;
+  /** Navamsa number within the D1 sign, 1 .. 9. */
+  navamsaNumber: number;
+  /** Navamsa index within the D1 sign, 0 .. 8. */
+  navamsaIndexInSign: number;
+  /** Sign from which Navamsa counting starts (modality rule), 0..11. */
+  navamsaStartSignIndex: number;
+  /** D1 rashi modality. */
+  rashiModality: RashiModality;
+  /** D9 (Navamsa) sign name. */
+  d9Sign: ZodiacSign;
+  /** D9 (Navamsa) sign index 0..11. */
+  d9SignIndex: number;
+  /** Sidereal longitude within the D9 chart, degrees [0, 360). */
+  d9Longitude: number;
+  /** Degrees within the navamsa cell, [0, 3.333...). */
+  degreeInNavamsa: number;
+  /** Global navamsa index 0..107 across the zodiac. */
+  navamsaGlobalIndex: number;
+}
+
+/** Compute the Navamsa (D9) placement for a sidereal longitude. */
+export function getNavamsa(siderealLongitude: number, name = ""): NavamsaPlacement {
+  const lon = normalizeDegrees(siderealLongitude);
+  const total = arcsecOf(lon);
+  const d1SignIndex = Math.floor(lon / DEGREES_PER_SIGN) % SIGN_COUNT;
+  const degreeInSign = lon - d1SignIndex * DEGREES_PER_SIGN;
+  // Float arcseconds inside the sign + tiny eps for boundary safety.
+  const arcsecInSign = degreeInSign * 3600;
+  const navIdx = Math.min(NAVAMSA_COUNT - 1, Math.max(0, Math.floor((arcsecInSign + ARCSEC_EPS) / NAVAMSA_SPAN_ARCSEC)));
+  const arcsecInNavamsa = Math.max(0, arcsecInSign - navIdx * NAVAMSA_SPAN_ARCSEC);
+  const d9SignIndex = navamsaSignIndex(lon);
+  const d9Sign = ZODIAC_SIGNS[d9SignIndex];
+  // Position inside the navamsa cell scaled to a full 30 deg D9 sign.
+  const d9WithinSign = (arcsecInNavamsa / NAVAMSA_SPAN_ARCSEC) * DEGREES_PER_SIGN;
+  const d9Longitude = normalizeDegrees(d9SignIndex * DEGREES_PER_SIGN + d9WithinSign);
+  const globalSeg = Math.floor((total + ARCSEC_EPS) / NAVAMSA_SPAN_ARCSEC) % NAVAMSA_TOTAL;
+
+  return {
+    name,
+    siderealLongitude: lon,
+    d1Sign: ZODIAC_SIGNS[d1SignIndex],
+    d1SignIndex,
+    degreeInSign,
+    navamsaNumber: navIdx + 1,
+    navamsaIndexInSign: navIdx,
+    navamsaStartSignIndex: navamsaStartSign(d1SignIndex),
+    rashiModality: rashiModality(d1SignIndex),
+    d9Sign,
+    d9SignIndex,
+    d9Longitude,
+    degreeInNavamsa: arcsecInNavamsa / 3600,
+    navamsaGlobalIndex: globalSeg,
+  };
+}
+
+/** The full D9 (Navamsa) divisional chart. */
+export interface NavamsaChart {
+  /** Divisional chart number (9). */
+  division: typeof NAVAMSA_DIVISION;
+  /** "Navamsa". */
+  name: typeof NAVAMSA_NAME;
+  /** Navamsa span in degrees (10/3). */
+  spanDeg: number;
+  /** Navamsa count per sign (9). */
+  navamsaCount: number;
+  /** Total navamsa cells (108). */
+  totalNavamsa: number;
+  /** D9 positions for EVERY planet (classical + nodes + outer). */
+  planets: NavamsaPlacement[];
+  /** D9 positions keyed by body name. */
+  siderealPlanets: Record<string, NavamsaPlacement>;
+  /** D9 Lagna (ascendant). */
+  ascendant: NavamsaPlacement;
+  /** Alias of `ascendant`. */
+  lagna: NavamsaPlacement;
+  /** D9 ascendant sign name. */
+  ascendantSign: ZodiacSign;
+  /** D9 ascendant sign index 0..11. */
+  ascendantSignIndex: number;
+  /** How many planets occupy each D9 sign (index 0..11). */
+  signOccupancy: number[];
+}
+
+/** Build the D9 (Navamsa) chart for all planets + ascendant. */
+export function computeNavamsaChart(
+  planets: ReadonlyArray<{ name: string; siderealLongitude: number }>,
+  ascendantLongitude: number,
+): NavamsaChart {
+  const planetPlacements = planets.map((p) => getNavamsa(p.siderealLongitude, p.name));
+  const ascendant = getNavamsa(ascendantLongitude, "Ascendant");
+  const keyed: Record<string, NavamsaPlacement> = {};
+  for (const p of planetPlacements) keyed[p.name] = p;
+  const signOccupancy = Array.from({ length: SIGN_COUNT }, () => 0);
+  for (const p of planetPlacements) signOccupancy[p.d9SignIndex] += 1;
+
+  return {
+    division: NAVAMSA_DIVISION,
+    name: NAVAMSA_NAME,
+    spanDeg: NAVAMSA_SPAN_DEG,
+    navamsaCount: NAVAMSA_COUNT,
+    totalNavamsa: NAVAMSA_TOTAL,
+    planets: planetPlacements,
+    siderealPlanets: keyed,
+    ascendant,
+    lagna: ascendant,
+    ascendantSign: ascendant.d9Sign,
+    ascendantSignIndex: ascendant.d9SignIndex,
+    signOccupancy,
+  };
+}
+
+/* ---------------------------------------------------------------------------
  * Planetary positions
  * ------------------------------------------------------------------------- */
 
@@ -488,6 +772,7 @@ function makeSiderealPlanet(
     nakshatra: nak.name,
     nakshatraIndex: nak.index,
     pada: nak.pada,
+    navamsa: getNavamsa(siderealLongitude, name),
   };
 }
 
@@ -836,7 +1121,14 @@ export function calculateKundli(
     signIndex: ascSign.signIndex,
     degreeInSign: ascSign.degreeInSign,
     ramc: lstDegrees,
+    navamsa: getNavamsa(ascSidereal, "Ascendant"),
   };
+
+  /* ---- NAVAMSA (D9) divisional chart — all planets + ascendant ---- */
+  const navamsa = computeNavamsaChart(
+    planets.map((p) => ({ name: p.name, siderealLongitude: p.siderealLongitude })),
+    ascSidereal,
+  );
 
   /* ---- moon nakshatra ---- */
   const moonSidereal = siderealPlanets.Moon.siderealLongitude;
@@ -868,5 +1160,6 @@ export function calculateKundli(
     nakshatra: moonNakshatra,
     moonSiderealLongitude: moonSidereal,
     sunSiderealLongitude: siderealPlanets.Sun.siderealLongitude,
+    navamsa,
   };
 }
