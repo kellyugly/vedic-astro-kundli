@@ -801,7 +801,7 @@ export function BirthPlaceSearch({
             never clipped, never hidden behind buttons. */}
         {open && (hasActiveQuery || error) ? (
           <div
-            className="absolute left-0 right-0 top-full z-[9999] mt-1.5 overflow-hidden rounded-xl border border-white/10 bg-zinc-950/95 shadow-2xl backdrop-blur-xl"
+            className="birth-place-dropdown absolute left-0 right-0 top-full z-[9999] mt-1.5 overflow-hidden rounded-xl border border-white/10 bg-zinc-950/95 shadow-2xl backdrop-blur-xl"
             style={{ position: "absolute", zIndex: 9999 }}
           >
             {error ? (
@@ -813,7 +813,7 @@ export function BirthPlaceSearch({
                 <p className="px-4 py-3 text-sm text-zinc-400">No places found for “{query.trim()}”.</p>
               ) : null
             ) : (
-              <ul id={listboxId} role="listbox" aria-label={label} className="max-h-72 overflow-y-auto py-1">
+              <ul id={listboxId} role="listbox" aria-label={label} className="max-h-72 overflow-y-auto py-1" style={{ zIndex: 9999, position: "relative" }}>
                 {results.map((place, index) => (
                   <li
                     key={place.id}

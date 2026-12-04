@@ -235,3 +235,25 @@ body {
   scrollbar-width: thin;
   scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
 }
+
+
+/* ---------------------------------------------------------------------------
+ * Birth Place search — results dropdown MUST float above everything.
+ * Requirement: force z-index: 9999 on dropdown results.
+ * ------------------------------------------------------------------------- */
+.birth-place-dropdown,
+.birth-place-dropdown [role="listbox"],
+.birth-place-dropdown ul {
+  z-index: 9999 !important;
+}
+
+.birth-place-dropdown {
+  position: absolute !important;
+}
+
+/* Never let ancestors clip or re-order the floating dropdown. */
+form:has(.birth-place-dropdown),
+section:has(.birth-place-dropdown),
+div:has(> .birth-place-dropdown) {
+  overflow: visible !important;
+}

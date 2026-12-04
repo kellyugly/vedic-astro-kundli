@@ -17,7 +17,7 @@
  *   - Detailed MANGLIK (Mangal Dosha) explanations incl. every parihara
  *     (cancellation) reason.
  *   - A generated VERDICT SUMMARY paragraph ("Digital Pandit" voice).
- *   - A final CONCLUSION: "Marry" / "Do Not Marry" with explicit blockers,
+ *   - A final CONCLUSION: nuanced recommendation; no hard negative marriage label,
  *     warnings and strengths.
  *
  * Pure functions + data; no I/O. Safe to use from server or client.
@@ -28,6 +28,8 @@ import {
   KOOTA_MAX,
   NADI_ALIASES,
   VERDICT_THRESHOLDS,
+  matchVerdict,
+  type AshtaKootaResult,
   type DoshaBhangaSummary,
   type KootaName,
   type KootaResult,
@@ -336,7 +338,7 @@ const KOOTA_PREDICTIONS_CORE: Record<KootaName, KootaPrediction> = {
     doshaWarning:
       "BHAKOOT DOSHA WARNING: Bhakoot koota scored 0 because the Moon signs are in relative distance 2-12, 5-9 or 6-8. " +
       "Classical tradition reads this as strain on mutual emotional rhythm, shared prosperity, health habits and in-law " +
-      "harmony, and advises checking Dosha Bhanga before rejecting a match. It is NOT an automatic 'do not marry', but " +
+      "harmony, and advises checking Dosha Bhanga before rejecting a match. It is NOT an absolute prohibition on marriage, but " +
       "it should not be ignored: verify cancellation, watch money/health patterns, and consider classical remedies or a " +
       "learned pandit's review.",
     doshaBhangaNote:
@@ -1056,16 +1058,21 @@ function round2(n: number): number {
 }
 
 /* ---------------------------------------------------------------------------
- * 6. CONCLUSION — final recommendation: "Marry" / "Do Not Marry"
+ * 6. CONCLUSION — nuanced recommendation; no hard negative marriage label.
+ * A weak score / uncancelled dosha adds conscious-care + Vedic-remedy advice;
+ * it never forbids marriage. Personal free choice always stands.
  * ------------------------------------------------------------------------- */
 
-export type MarriageRecommendation = "Marry" | "Do Not Marry";
+/**
+ * Nuanced marriage recommendation. There is intentionally no hard negative value: low scores and uncancelled doshas map to remedial, nuanced guidance.
+ */
+export type MarriageRecommendation = "Marry" | "Marry with remedial support";
 
 export interface Conclusion {
   recommendation: MarriageRecommendation;
   headline: string;
   summary: string;
-  /** Hard reasons that force "Do Not Marry". */
+  /** Significant factors to consciously tend (never an absolute block). */
   blockers: string[];
   /** Non-blocking warnings to weigh. */
   warnings: string[];
@@ -1085,17 +1092,19 @@ export interface ConclusionInput {
 }
 
 /**
- * Final Digital-Pandit recommendation. Binary: "Marry" / "Do Not Marry".
+ * Final Digital-Pandit recommendation. Never a hard negative marriage label.
  *
- * DO NOT MARRY when ANY hard blocker holds:
+ * "Marry with remedial support" when any significant consideration holds:
  *   1. total score below the classical floor (VERDICT_THRESHOLDS.AVERAGE = 18), or verdict "Bad";
  *   2. UNCANCELLED Nadi Dosha (koota 8 = 0, no Dosha Bhanga);
  *   3. UNCANCELLED Bhakoot Dosha (koota 7 = 0, no Dosha Bhanga);
  *   4. Mixed Manglik: exactly one partner Manglik (after parihara).
- * Otherwise MARRY, with explicit warnings (cancelled doshas, paired-Manglik, etc.).
+ * Each is answered with nuanced advice + classical Vedic remedies (upaya) and
+ * Dosha Bhanga verification rather than prohibition. Otherwise plain "Marry".
+ * Warnings (cancelled doshas, paired-Manglik, etc.) are always listed.
  *
- * This is guidance, not a religious ruling; remedies + a learned pandit's
- * review can mitigate, and the individual's free will is never overridden.
+ * Guidance, not a religious ruling; remedies + a learned pandit + conduct
+ * mitigate; personal free will is never overridden.
  */
 export function buildConclusion(input: ConclusionInput): Conclusion {
   const maxScore = input.maxScore || 36;
@@ -1146,11 +1155,11 @@ export function buildConclusion(input: ConclusionInput): Conclusion {
   else if (totalScore >= VERDICT_THRESHOLDS.GOOD) strengths.unshift("Good overall score");
   if (!mixedManglik && input.manglik && !pairedManglik) strengths.push("No Manglik (Mangal Dosha) mismatch");
 
-  const recommendation: MarriageRecommendation = blockers.length === 0 ? "Marry" : "Do Not Marry";
+  const recommendation: MarriageRecommendation = blockers.length === 0 ? "Marry" : "Marry with remedial support";
   const headline =
     recommendation === "Marry"
-      ? `MARRY — ${boyName} & ${girlName}`
-      : `DO NOT MARRY — ${boyName} & ${girlName}`;
+      ? `Marry — ${boyName} & ${girlName}`
+      : `Marry with remedial support — ${boyName} & ${girlName}`;
 
   const summary =
     recommendation === "Marry"
@@ -1160,11 +1169,419 @@ export function buildConclusion(input: ConclusionInput): Conclusion {
         (warnings.length ? `, noting ${warnings.length} caution${warnings.length === 1 ? "" : "s"} listed below` : "") +
         `. This reflects chart harmony only; consult a learned pandit and honour both partners' free choice.`
       : `On the classical Ashta Koota + Manglik reading, ${boyName} and ${girlName} (${fmt(totalScore)}/${fmt(maxScore)}, ` +
-        `${input.verdict}) hit ${blockers.length} hard blocker${blockers.length === 1 ? "" : "s"} (see below). ` +
-        `The recommendation is DO NOT MARRY without classical remedies, Dosha Bhanga verification, timing adjustments, ` +
-        `or a learned pandit's review. This reflects chart harmony only and never overrides personal free choice.`;
+        `${input.verdict}) have ${blockers.length} significant consideration${blockers.length === 1 ? "" : "s"} to consciously tend (see below). ` +
+        `The recommendation is MARRY WITH REMEDIAL SUPPORT: verify Dosha Bhanga, apply classical Vedic remedies (upaya), ` +
+        `timing adjustments, honest conduct, and a learned pandit's review; no hard negative marriage label applies. ` +
+        `This reflects chart harmony only and never overrides personal free choice.`;
 
   return { recommendation, headline, summary, blockers, warnings, strengths };
+}
+
+/* ---------------------------------------------------------------------------
+ * 7. MATCH SUMMARY — "Match Highlights" + Verdict Meter
+ *    (AstroSage-grade report clarity; professional Brihat Kundli terminology)
+ *
+ * `getMatchSummary` categorises every koota result into:
+ *   - "Strengths":  kootas scoring > 75% of their maximum points, and
+ *   - "Challenges": kootas scoring < 50% of their maximum points OR flagged
+ *                   with a Dosha (e.g. Nadi Dosha, Bhakoot Dosha),
+ * and assigns a VERDICT METER on the final 0-36 total:
+ *   - "Poor":      < 18
+ *   - "Average":   18-24
+ *   - "Good":      25-30
+ *   - "Excellent": 31+
+ *
+ * It also emits professional Brihat Kundli phrasing per koota
+ * (e.g. "Vashya Koota indicates social dominance and mutual respect")
+ * and an ASTRO-ADVICE paragraph stating whether the union is
+ * "Naturally Harmonious" or "Requires Remedial Support".
+ * ------------------------------------------------------------------------- */
+
+/** Which Match-Highlights bucket a koota falls into. */
+export type MatchSummaryCategory = "Strengths" | "Challenges";
+
+/** Verdict Meter bands on the final total score. */
+export type VerdictMeter = "Poor" | "Average" | "Good" | "Excellent";
+
+/** Verdict Meter thresholds (final total out of 36). */
+export const VERDICT_METER_THRESHOLDS = {
+  /** Poor: total < 18. */
+  POOR_BELOW: 18,
+  /** Average: 18-24. */
+  AVERAGE_MIN: 18,
+  AVERAGE_MAX: 24,
+  /** Good: 25-30. */
+  GOOD_MIN: 25,
+  GOOD_MAX: 30,
+  /** Excellent: 31+. */
+  EXCELLENT_MIN: 31,
+} as const;
+
+/** Human-readable Verdict Meter ranges, e.g. Good -> "25-30". */
+export const VERDICT_METER_RANGES: Record<VerdictMeter, string> = {
+  Poor: `<${VERDICT_METER_THRESHOLDS.POOR_BELOW}`,
+  Average: `${VERDICT_METER_THRESHOLDS.AVERAGE_MIN}-${VERDICT_METER_THRESHOLDS.AVERAGE_MAX}`,
+  Good: `${VERDICT_METER_THRESHOLDS.GOOD_MIN}-${VERDICT_METER_THRESHOLDS.GOOD_MAX}`,
+  Excellent: `${VERDICT_METER_THRESHOLDS.EXCELLENT_MIN}+`,
+};
+
+/** Map a final 0-36 total onto the Verdict Meter. */
+export function verdictMeterForScore(totalScore: number): VerdictMeter {
+  if (!Number.isFinite(totalScore)) return "Poor";
+  if (totalScore >= VERDICT_METER_THRESHOLDS.EXCELLENT_MIN) return "Excellent";
+  if (totalScore >= VERDICT_METER_THRESHOLDS.GOOD_MIN) return "Good";
+  if (totalScore >= VERDICT_METER_THRESHOLDS.AVERAGE_MIN) return "Average";
+  return "Poor";
+}
+
+/** Final union status in the Astro-Advice box. */
+export type UnionStatus = "Naturally Harmonious" | "Requires Remedial Support";
+
+export const UNION_STATUS_NATURALLY_HARMONIOUS = "Naturally Harmonious" as const;
+export const UNION_STATUS_REQUIRES_REMEDIAL_SUPPORT = "Requires Remedial Support" as const;
+
+/** Koota score must exceed this percentage to count as a Strength. */
+export const STRENGTH_MIN_PERCENT = 75;
+/** Koota score below this percentage counts as a Challenge (or any Dosha). */
+export const CHALLENGE_MAX_PERCENT = 50;
+
+/** Professional Brihat Kundli-style terminology per koota. */
+export interface KootaProfessionalTerminology {
+  /** Canonical koota name as printed in Brihat Kundli matching reports, e.g. "Vashya Koota". */
+  kootaLabel: string;
+  /** Professional statement of what the koota indicates (Brihat Kundli phrasing). */
+  indicates: string;
+  /** Friendly headline when this koota is a strength (>75% score). */
+  strengthTitle: string;
+  /** Friendly headline when this koota is a challenge (<50% score or dosha). */
+  challengeTitle: string;
+  /** Dosha this koota can raise, if any. */
+  doshaName?: string;
+}
+
+/**
+ * Professional terminology per koota, matching Brihat Kundli report style
+ * (e.g. "Vashya Koota indicates social dominance and mutual respect").
+ */
+export const KOOTA_PROFESSIONAL: Record<KootaName, KootaProfessionalTerminology> = {
+  Varna: {
+    kootaLabel: "Varna Koota",
+    indicates:
+      "Varna Koota indicates spiritual inclination, honest temperament and mutual respect.",
+    strengthTitle: "Spiritual Harmony",
+    challengeTitle: "Mutual Respect Friction",
+  },
+  Vashya: {
+    kootaLabel: "Vashya Koota",
+    indicates: "Vashya Koota indicates social dominance and mutual respect.",
+    strengthTitle: "Mutual Attraction & Influence",
+    challengeTitle: "Ego Clashes",
+  },
+  Tara: {
+    kootaLabel: "Tara Koota",
+    indicates:
+      "Tara Koota indicates birth-star (nakshatra) compatibility, fortune and well-being.",
+    strengthTitle: "Auspicious Star Synergy",
+    challengeTitle: "Unfavorable Birth-Star Positions",
+  },
+  Yoni: {
+    kootaLabel: "Yoni Koota",
+    indicates: "Yoni Koota indicates physical compatibility, intimacy and instinctive rapport.",
+    strengthTitle: "Physical Attraction",
+    challengeTitle: "Physical Temperament Clash",
+  },
+  GrahaMaitri: {
+    kootaLabel: "Graha Maitri Koota",
+    indicates: "Graha Maitri Koota indicates mental compatibility and mutual friendship.",
+    strengthTitle: "Mutual Friendship",
+    challengeTitle: "Mental Friction",
+  },
+  Gana: {
+    kootaLabel: "Gana Koota",
+    indicates:
+      "Gana Koota indicates temperamental compatibility between Deva, Manushya and Rakshasa natures.",
+    strengthTitle: "Temperamental Harmony",
+    challengeTitle: "Temperament Clash",
+  },
+  Bhakoot: {
+    kootaLabel: "Bhakoot Koota",
+    indicates:
+      "Bhakoot Koota indicates emotional harmony, prosperity, family well-being and health.",
+    strengthTitle: "Family & Prosperity Harmony",
+    challengeTitle: "Family & Financial Strain",
+    doshaName: "Bhakoot Dosha",
+  },
+  Nadi: {
+    kootaLabel: "Nadi Koota",
+    indicates: "Nadi Koota indicates constitutional compatibility, physiological harmony and progeny.",
+    strengthTitle: "Health & Constitutional Harmony",
+    challengeTitle: "Health Risks",
+    doshaName: "Nadi Dosha",
+  },
+};
+
+/** One categorised koota result inside a Match-Highlights list. */
+export interface MatchHighlight {
+  koota: KootaName;
+  /** Canonical koota label, e.g. "Vashya Koota". */
+  kootaLabel: string;
+  /** Short friendly headline, e.g. "Spiritual Harmony" / "Health Risks". */
+  title: string;
+  /** Which bucket: "Strengths" or "Challenges". */
+  category: MatchSummaryCategory;
+  /** Professional Brihat Kundli phrasing of what this koota indicates. */
+  indicates: string;
+  /** Match-specific professional explanation for THIS match. */
+  detail: string;
+  /** Effective score used in the total. */
+  effectiveScore: number;
+  /** Raw score before Dosha Bhanga. */
+  rawScore: number;
+  /** Maximum points for this koota. */
+  maxScore: number;
+  /** Score as a percentage of maximum (rounded). */
+  scorePercent: number;
+  /** "x / y" score text. */
+  scoreText: string;
+  /** Dosha flagged on this koota. */
+  dosha: boolean;
+  /** Dosha name, if any. */
+  doshaName?: string;
+  /** Dosha cancelled by Dosha Bhanga. */
+  bhanga: boolean;
+  /** Alias of `bhanga`. */
+  cancelled: boolean;
+  /** Human-readable cancellation reasons. */
+  bhangaReasons: string[];
+}
+
+/** Output of `getMatchSummary`. */
+export interface MatchSummary {
+  /** Kootas scoring > 75% (Strengths). */
+  strengths: MatchHighlight[];
+  /** Kootas scoring < 50% or flagged with a Dosha (Challenges). */
+  challenges: MatchHighlight[];
+  /** Kootas scoring > 75% — classical category key "Strengths". */
+  Strengths: MatchHighlight[];
+  /** Kootas scoring < 50% or flagged with a Dosha — classical category key "Challenges". */
+  Challenges: MatchHighlight[];
+  /** Both buckets keyed by classical category name. */
+  categories: { Strengths: MatchHighlight[]; Challenges: MatchHighlight[] };
+  /** Verdict Meter on the final total: Poor / Average / Good / Excellent. */
+  verdictMeter: VerdictMeter;
+  /** e.g. "Good (25-30)". */
+  verdictMeterText: string;
+  /** e.g. "25-30". */
+  verdictMeterRange: string;
+  /** Final total score (effective, after Dosha Bhanga). */
+  totalScore: number;
+  /** Maximum score (36). */
+  maxScore: number;
+  /** Overall percentage 0-100 (rounded). */
+  percentage: number;
+  /** Classical match verdict (separate from the Verdict Meter). */
+  verdict: MatchVerdict;
+  /** Astro-Advice final union status. */
+  unionStatus: UnionStatus;
+  /** true when unionStatus is "Naturally Harmonious". */
+  naturallyHarmonious: boolean;
+  /** Astro-Advice paragraph (professional Brihat Kundli phrasing). */
+  astroAdvice: string;
+  /** Significant considerations to consciously tend (uncancelled doshas etc.). */
+  considerations: string[];
+}
+
+/** Input accepted by `getMatchSummary`. */
+export interface MatchSummaryInput {
+  kootas: KootaResult[];
+  totalScore?: number;
+  maxScore?: number;
+  doshaBhanga?: DoshaBhangaSummary;
+  manglik?: { boy: ManglikResult; girl: ManglikResult; match: ManglikMatch };
+  boyName?: string;
+  girlName?: string;
+}
+
+function kootaPercent(koota: KootaResult): number {
+  const effective = Number.isFinite(koota.effectiveScore) ? koota.effectiveScore : koota.score;
+  const max = Number.isFinite(koota.max) && koota.max > 0 ? koota.max : KOOTA_MAX[koota.koota] ?? 1;
+  return (effective / max) * 100;
+}
+
+function isFiniteNum(n: unknown): n is number {
+  return typeof n === "number" && Number.isFinite(n);
+}
+
+function buildMatchHighlight(koota: KootaResult, category: MatchSummaryCategory): MatchHighlight {
+  const term = KOOTA_PROFESSIONAL[koota.koota];
+  const reading = interpretKoota(koota);
+  const effective = isFiniteNum(koota.effectiveScore) ? koota.effectiveScore : koota.score;
+  const raw = isFiniteNum(koota.rawScore) ? koota.rawScore : koota.score;
+  const max = isFiniteNum(koota.max) && koota.max > 0 ? koota.max : term ? KOOTA_MAX[koota.koota] : 1;
+  const pct = max > 0 ? (effective / max) * 100 : 0;
+  const doshaName = term?.doshaName ?? (koota.dosha ? `${koota.koota} Dosha` : undefined);
+
+  const detailParts: string[] = [term?.indicates ?? "", reading.summary];
+  if (koota.dosha) {
+    detailParts.push(
+      koota.bhanga
+        ? `${doshaName ?? "Dosha"} present but CANCELLED (Dosha Bhanga).${koota.bhangaReasons?.length ? ` ${koota.bhangaReasons.join(" ")}` : ""}`
+        : `${doshaName ?? "Dosha"} present and NOT cancelled (no Dosha Bhanga applies).`,
+    );
+  }
+
+  return {
+    koota: koota.koota,
+    kootaLabel: term?.kootaLabel ?? `${reading.label} Koota`,
+    title:
+      category === "Strengths"
+        ? (term?.strengthTitle ?? reading.label)
+        : (term?.challengeTitle ?? reading.label),
+    category,
+    indicates: term?.indicates ?? "",
+    detail: detailParts.filter((s) => s && s.length > 0).join(" ").replace(/\s+/g, " ").trim(),
+    effectiveScore: round2(effective),
+    rawScore: round2(raw),
+    maxScore: max,
+    scorePercent: Math.round(pct * 100) / 100,
+    scoreText: `${fmt(effective)} / ${fmt(max)}`,
+    dosha: Boolean(koota.dosha),
+    doshaName,
+    bhanga: Boolean(koota.bhanga),
+    cancelled: Boolean(koota.bhanga),
+    bhangaReasons: koota.bhangaReasons ?? [],
+  };
+}
+
+/**
+ * Categorise match results into "Strengths" and "Challenges", assign a
+ * Verdict Meter, and produce a professional Brihat Kundli-style Astro-Advice
+ * paragraph. Pure; no I/O.
+ *
+ * Accepts a full `AshtaKootaResult`, a bare `KootaResult[]`, or a
+ * `MatchSummaryInput`. Optional partner names improve the advice text.
+ */
+export function getMatchSummary(
+  input: AshtaKootaResult | KootaResult[] | MatchSummaryInput,
+  names?: { boyName?: string; girlName?: string },
+): MatchSummary {
+  /* ---- normalise input ---- */
+  let kootas: KootaResult[];
+  let totalScore: number | undefined;
+  let maxScore: number | undefined;
+  let doshaBhanga: DoshaBhangaSummary | undefined;
+  let manglik: MatchSummaryInput["manglik"] | undefined;
+  let boyName: string | undefined = names?.boyName;
+  let girlName: string | undefined = names?.girlName;
+
+  if (Array.isArray(input)) {
+    kootas = input;
+  } else if (Array.isArray((input as MatchSummaryInput).kootas)) {
+    const i = input as MatchSummaryInput;
+    kootas = i.kootas;
+    totalScore = i.totalScore;
+    maxScore = i.maxScore;
+    doshaBhanga = i.doshaBhanga;
+    manglik = i.manglik;
+    boyName = boyName ?? i.boyName;
+    girlName = girlName ?? i.girlName;
+  } else {
+    const r = input as AshtaKootaResult;
+    kootas = r.list ?? Object.values(r.kootas ?? {});
+    totalScore = r.totalScore;
+    maxScore = r.maxScore;
+    doshaBhanga = r.doshaBhanga;
+  }
+
+  kootas = (kootas ?? []).filter(Boolean);
+
+  const computedMax = kootas.reduce((s, k) => s + (isFiniteNum(k.max) ? k.max : 0), 0);
+  const computedTotal = kootas.reduce(
+    (s, k) => s + (isFiniteNum(k.effectiveScore) ? k.effectiveScore : isFiniteNum(k.score) ? k.score : 0),
+    0,
+  );
+  const finalMax = isFiniteNum(maxScore) && maxScore > 0 ? maxScore : computedMax > 0 ? computedMax : 36;
+  const finalTotal = isFiniteNum(totalScore) ? totalScore : round2(computedTotal);
+  const percentage = finalMax > 0 ? Math.round((finalTotal / finalMax) * 100) : 0;
+
+  /* ---- categorise: Strengths (>75%) / Challenges (<50% or Dosha) ---- */
+  const strengths: MatchHighlight[] = [];
+  const challenges: MatchHighlight[] = [];
+  for (const k of kootas) {
+    const pct = kootaPercent(k);
+    if (pct > STRENGTH_MIN_PERCENT) strengths.push(buildMatchHighlight(k, "Strengths"));
+    if (pct < CHALLENGE_MAX_PERCENT || k.dosha) challenges.push(buildMatchHighlight(k, "Challenges"));
+  }
+
+  /* ---- Verdict Meter ---- */
+  const verdictMeter = verdictMeterForScore(finalTotal);
+  const verdict = matchVerdict(finalTotal);
+
+  /* ---- Union status + Astro-Advice ---- */
+  const conclusion = buildConclusion({
+    totalScore: finalTotal,
+    maxScore: finalMax,
+    verdict,
+    kootas,
+    doshaBhanga,
+    manglik,
+    boyName,
+    girlName,
+  });
+  const unionStatus: UnionStatus =
+    conclusion.recommendation === "Marry" ? UNION_STATUS_NATURALLY_HARMONIOUS : UNION_STATUS_REQUIRES_REMEDIAL_SUPPORT;
+
+  const boy = boyName?.trim() || "the groom";
+  const girl = girlName?.trim() || "the bride";
+
+  const strengthPhrases = strengths.slice(0, 3).map((s) => `${s.title} (${s.kootaLabel})`);
+  const challengePhrases = challenges
+    .filter((c) => c.dosha ? !c.bhanga : true)
+    .slice(0, 3)
+    .map((c) => `${c.title} (${c.kootaLabel})`);
+
+  const statusSentence =
+    unionStatus === UNION_STATUS_NATURALLY_HARMONIOUS
+      ? `On the classical Brihat Kundli reading, the union is ${UNION_STATUS_NATURALLY_HARMONIOUS}: no uncancelled Nadi Dosha, ` +
+        `no uncancelled Bhakoot Dosha, no score below the classical floor of ${VERDICT_THRESHOLDS.AVERAGE}/36 and no mixed ` +
+        `Mangal Dosha stand in the way of marriage. Honest conduct, mutual respect and a learned pandit's review remain ` +
+        `advisable; no outcome is guaranteed and personal free will stands.`
+      : `On the classical Brihat Kundli reading, the union ${UNION_STATUS_REQUIRES_REMEDIAL_SUPPORT}: ` +
+        `${conclusion.blockers.length ? `${conclusion.blockers.slice(0, 3).join(" ")} ` : ""}` +
+        `Verify Dosha Bhanga (cancellation), apply classical Vedic remedies (upaya), auspicious timing (muhurta), honest ` +
+        `conduct and a learned pandit's review; no hard negative marriage label applies and personal free will stands.`;
+
+  const astroAdvice = (
+    `${boy} and ${girl} score ${fmt(finalTotal)} out of ${fmt(finalMax)} (${percentage}%) on the Ashta Koota ` +
+    `(Gun Milan, 36-Guna) schedule of Brihat Kundli matching, falling in the ${verdictMeter} band ` +
+    `(${VERDICT_METER_RANGES[verdictMeter]}) of the Verdict Meter. ` +
+    (strengthPhrases.length
+      ? `What makes this match strong: ${joinHuman(strengthPhrases)}. `
+      : `No single koota exceeds 75% of its maximum, so no one area alone carries the match. `) +
+    (challengePhrases.length
+      ? `What you need to work on: ${joinHuman(challengePhrases)}. `
+      : `No koota scores below 50% and no uncancelled dosha stands out. `) +
+    statusSentence
+  ).replace(/\s+/g, " ").trim();
+
+  return {
+    strengths,
+    challenges,
+    Strengths: strengths,
+    Challenges: challenges,
+    categories: { Strengths: strengths, Challenges: challenges },
+    verdictMeter,
+    verdictMeterText: `${verdictMeter} (${VERDICT_METER_RANGES[verdictMeter]})`,
+    verdictMeterRange: VERDICT_METER_RANGES[verdictMeter],
+    totalScore: finalTotal,
+    maxScore: finalMax,
+    percentage,
+    verdict,
+    unionStatus,
+    naturallyHarmonious: unionStatus === UNION_STATUS_NATURALLY_HARMONIOUS,
+    astroAdvice,
+    considerations: conclusion.blockers,
+  };
 }
 
 /* ---------------------------------------------------------------------------
