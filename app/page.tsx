@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import type { FormEvent } from "react";
+import Link from "next/link";
 import { KundliChart } from "@/components/KundliChart";
 import { BirthPlaceSearch, type BirthPlace } from "@/components/BirthPlaceSearch";
 import type { BirthRecord } from "@/lib/birth-record";
@@ -173,6 +174,15 @@ export default function Home() {
                   {item.label}
                 </a>
               ))}
+
+              {/* Kundli Matching (Gun Milan) — separate route */}
+              <Link
+                href="/matching"
+                className="flex items-center gap-3 rounded-xl px-3 py-2 text-zinc-400 transition hover:bg-white/[0.04] hover:text-zinc-200"
+              >
+                <span aria-hidden className="text-zinc-500">♡</span>
+                Kundli Matching
+              </Link>
             </nav>
 
             {/* System panel */}

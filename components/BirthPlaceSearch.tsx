@@ -722,6 +722,8 @@ export function BirthPlaceSearch({
   }
 
   return (
+    // NOTE: root is `relative`, never `overflow-hidden`, no `transform`/
+    // `filter`, so the absolutely-positioned dropdown is never clipped.
     <div ref={rootRef} className={["relative flex w-full flex-col gap-1.5", className].filter(Boolean).join(" ")}>
       <label htmlFor={`${listboxId}-input`} className="text-sm font-medium text-zinc-300">
         {label}
@@ -793,6 +795,62 @@ export function BirthPlaceSearch({
             </svg>
           </button>
         ) : null}
+
+        {/* Results dropdown
+            FORCED: position: absolute; z-index: 50; anchored under the input;
+            never clipped, never hidden behind buttons. */}
+        {open && (hasActiveQuery || error) ? (
+          <div
+            className="absolute left-0 right-0 top-full z-50 mt-1.5 overflow-hidden rounded-xl border border-white/10 bg-zinc-950/95 shadow-2xl backdrop-blur-xl"
+            style={{ position: "absolute", zIndex: 50 }}
+          >
+            {error ? (
+              <p role="alert" className="px-4 py-3 text-sm text-red-300">{error}</p>
+            ) : isSearching && results.length === 0 ? (
+              <p className="px-4 py-3 text-sm text-zinc-400">Searching…</p>
+            ) : results.length === 0 ? (
+              query.trim().length >= minLength && !(selected && query === selected.label) ? (
+                <p className="px-4 py-3 text-sm text-zinc-400">No places found for “{query.trim()}”.</p>
+              ) : null
+            ) : (
+              <ul id={listboxId} role="listbox" aria-label={label} className="max-h-72 overflow-y-auto py-1">
+                {results.map((place, index) => (
+                  <li
+                    key={place.id}
+                    id={`${listboxId}-opt-${index}`}
+                    role="option"
+                    aria-selected={index === activeIndex}
+                    onMouseDown={(e) => {
+                      // Prevent input blur before click registers.
+                      e.preventDefault();
+                      void commitSelection(place);
+                    }}
+                    onMouseEnter={() => setActiveIndex(index)}
+                    className={[
+                      "cursor-pointer px-4 py-2.5 text-sm transition",
+                      index === activeIndex ? "bg-cyan-400/10" : "bg-transparent",
+                    ].join(" ")}
+                  >
+                    {/* Village, Tehsil, District, State */}
+                    <span className="block font-medium text-zinc-100">
+                      {place.label}
+                      {place.osmValue ? (
+                        <span className="ml-2 rounded bg-white/5 px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-zinc-400">
+                          {place.osmValue}
+                        </span>
+                      ) : null}
+                      {place.administrativeHierarchy.adminLevel === ADMIN_LEVEL_TEHSIL_BLOCK ? (
+                        <span className="ml-2 rounded bg-cyan-400/10 px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-cyan-300">
+                          Admin L3 · Tehsil/Block
+                        </span>
+                      ) : null}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        ) : null}
       </div>
 
       {/* Selected place summary (lat/lon captured silently for the API) */}
@@ -832,59 +890,6 @@ export function BirthPlaceSearch({
           Type at least {minLength} characters; pick a result (Village, Tehsil, District, State) to set coordinates.
         </p>
       )}
-
-      {/* Results dropdown */}
-      {open && (hasActiveQuery || error) ? (
-        <div
-          className="absolute left-0 right-0 top-full z-30 mt-1.5 overflow-hidden rounded-xl border border-white/10 bg-zinc-950/95 shadow-2xl backdrop-blur-xl"
-        >
-          {error ? (
-            <p role="alert" className="px-4 py-3 text-sm text-red-300">{error}</p>
-          ) : isSearching && results.length === 0 ? (
-            <p className="px-4 py-3 text-sm text-zinc-400">Searching…</p>
-          ) : results.length === 0 ? (
-            query.trim().length >= minLength && !(selected && query === selected.label) ? (
-              <p className="px-4 py-3 text-sm text-zinc-400">No places found for “{query.trim()}”.</p>
-            ) : null
-          ) : (
-            <ul id={listboxId} role="listbox" aria-label={label} className="max-h-72 overflow-y-auto py-1">
-              {results.map((place, index) => (
-                <li
-                  key={place.id}
-                  id={`${listboxId}-opt-${index}`}
-                  role="option"
-                  aria-selected={index === activeIndex}
-                  onMouseDown={(e) => {
-                    // Prevent input blur before click registers.
-                    e.preventDefault();
-                    void commitSelection(place);
-                  }}
-                  onMouseEnter={() => setActiveIndex(index)}
-                  className={[
-                    "cursor-pointer px-4 py-2.5 text-sm transition",
-                    index === activeIndex ? "bg-cyan-400/10" : "bg-transparent",
-                  ].join(" ")}
-                >
-                  {/* Village, Tehsil, District, State */}
-                  <span className="block font-medium text-zinc-100">
-                    {place.label}
-                    {place.osmValue ? (
-                      <span className="ml-2 rounded bg-white/5 px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-zinc-400">
-                        {place.osmValue}
-                      </span>
-                    ) : null}
-                    {place.administrativeHierarchy.adminLevel === ADMIN_LEVEL_TEHSIL_BLOCK ? (
-                      <span className="ml-2 rounded bg-cyan-400/10 px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-cyan-300">
-                        Admin L3 · Tehsil/Block
-                      </span>
-                    ) : null}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      ) : null}
 
       <span id={statusId} role="status" aria-live="polite" className="sr-only">
         {isSearching ? "Searching places" : results.length > 0 ? `${results.length} places found` : ""}

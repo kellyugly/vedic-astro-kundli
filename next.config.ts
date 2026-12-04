@@ -9,6 +9,14 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/api/timezone": ["./node_modules/geo-tz/data/**/*"],
     "/api/kundli": ["./node_modules/geo-tz/data/**/*"],
+    "/api/match": ["./node_modules/geo-tz/data/**/*"],
+  },
+  /* geo-tz resolves its data dir relative to its own __dirname, which
+     bundling rewrites; point it explicitly at node_modules (cwd = project
+     root for `next dev` / `next start` / standalone server). An explicit
+     GEO_TZ_DATA_PATH always wins. */
+  env: {
+    GEO_TZ_DATA_PATH: process.env.GEO_TZ_DATA_PATH ?? "node_modules/geo-tz/data",
   },
   turbopack: {
     rules: {
