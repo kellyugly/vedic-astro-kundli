@@ -13,6 +13,7 @@ import Link from "next/link";
 
 import { BirthPlaceSearch, type BirthPlace } from "@/components/BirthPlaceSearch";
 import { KundliChart, type KundliPlanet } from "@/components/KundliChart";
+import { remarriageView } from "@/lib/remarriage";
 import { KundliDetails } from "@/components/KundliDetails";
 import { karmicLinks, numerologyMatch, partnershipLinks, type Link as ChartLink } from "@/lib/connection";
 import type { AshtaKootaResult } from "@/lib/gun-milan";
@@ -55,6 +56,7 @@ interface MatchApiResponse {
 }
 
 interface Report extends MatchApiResponse {
+  remarriage: boolean;
   boyName: string;
   girlName: string;
   boyPlace: string;
@@ -490,6 +492,39 @@ function Upayas({ report }: { report: Report }) {
   );
 }
 
+function Remarriage({ report }: { report: Report }) {
+  const partners = [
+    { name: report.boyName, data: report.boy },
+    { name: report.girlName, data: report.girl },
+  ];
+  return (
+    <Section
+      id="remarriage"
+      title="Second Marriage View"
+      note="This does not change the 36 gunas or the Manglik result. Positions are calculated from each chart; which houses matter for remarriage differs between astrologers. It cannot tell whether a marriage will succeed."
+    >
+      <div className="grid gap-5 md:grid-cols-2">
+        {partners.map((p, i) => (
+          <div key={i} className="rounded-xl border border-[#d9c7a0] bg-white/60 p-4 text-sm text-stone-700">
+            <h3 className="font-serif text-lg font-semibold text-stone-900">{p.name}</h3>
+            {p.data.birth.time ? (
+              remarriageView(p.data.kundli).map((h) => (
+                <div key={h.house} className="mt-3 border-t border-stone-200 pt-3">
+                  <p className="font-semibold text-[#6d1f2b]">House {h.house}: {h.about}</p>
+                  <p className="mt-1">{h.reading}</p>
+                  <p className="mt-1 text-xs text-stone-500">{h.facts}</p>
+                </div>
+              ))
+            ) : (
+              <p className="mt-2">Birth time is needed for this view.</p>
+            )}
+          </div>
+        ))}
+      </div>
+    </Section>
+  );
+}
+
 function ReportView({ report }: { report: Report }) {
   const result = report.ashtaKoota;
   const { strengths, challenges } = buildHighlights(result.list, report.manglik.match);
@@ -547,6 +582,7 @@ function ReportView({ report }: { report: Report }) {
       <KootaTable result={result} />
       <ManglikAudit report={report} />
       <Connection report={report} />
+      {report.remarriage ? <Remarriage report={report} /> : null}
       <Charts report={report} />
       <PersonalKundlis report={report} />
       <ConsultationSection result={result} />
@@ -568,6 +604,7 @@ export default function MatchingPage() {
   const [boy, setBoy] = useState<PersonForm>(EMPTY_PERSON);
   const [girl, setGirl] = useState<PersonForm>(EMPTY_PERSON);
   const [report, setReport] = useState<Report | null>(null);
+  const [remarriage, setRemarriage] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -592,6 +629,7 @@ export default function MatchingPage() {
       if (!response.ok) throw new Error(payload.error ?? `Request failed with status ${response.status}.`);
       setReport({
         ...payload,
+        remarriage,
         boyName: boy.name.trim() || "Groom",
         girlName: girl.name.trim() || "Bride",
         boyPlace: boy.place?.label ?? "",
@@ -628,6 +666,10 @@ export default function MatchingPage() {
             <PersonColumn title="Bride" value={girl} onChange={setGirl} />
           </div>
           <div className="flex flex-col items-center gap-3">
+            <label className="flex items-center gap-2 text-sm text-zinc-300">
+              <input type="checkbox" checked={remarriage} onChange={(e) => setRemarriage(e.target.checked)} />
+              Either of us has been married before (adds a second marriage view)
+            </label>
             <button type="submit" disabled={loading || !canMatch}
               className="w-full max-w-sm rounded-xl bg-gradient-to-r from-amber-300 to-yellow-500 px-6 py-3.5 text-sm font-semibold text-zinc-950 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50">
               {loading ? "Preparing report…" : "Generate Consultation Report"}
