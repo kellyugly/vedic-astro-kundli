@@ -185,7 +185,7 @@ function Charts({ report }: { report: Report }) {
           const moon = kundli.siderealPlanets.Moon;
           return (
             <div key={i}>
-              <h3 className="font-serif text-lg font-semibold text-stone-900">{name}</h3>
+              <h3 className="font-serif text-lg font-semibold text-stone-900">{t(name)}</h3>
               <p className="mb-4 text-xs text-stone-600">
                 {t("Moon")}: {names(`${moon.sign}, ${moon.nakshatra} pada ${moon.pada}`)} · {t("Lagna")}: {names(kundli.ascendant.sign)}{" "}
                 {kundli.ascendant.degreeInSign.toFixed(2)}° · {t("Ayanamsa (Lahiri)")} {kundli.ayanamsa.meanValue.toFixed(4)}°
@@ -247,6 +247,7 @@ function Glossary() {
 }
 
 function PersonalKundlis({ report }: { report: Report }) {
+  const { t } = useT();
   const partners = [
     { name: report.boyName, data: report.boy },
     { name: report.girlName, data: report.girl },
@@ -256,7 +257,7 @@ function PersonalKundlis({ report }: { report: Report }) {
       <div className="flex flex-col gap-8">
         {partners.map((p, i) => (
           <div key={i}>
-            <h3 className="mb-3 font-serif text-xl font-semibold text-stone-900">{p.name}</h3>
+            <h3 className="mb-3 font-serif text-xl font-semibold text-stone-900">{t(p.name)}</h3>
             <KundliDetails kundli={p.data.kundli} name={p.name} birthDate={p.data.birth.date} timeKnown={Boolean(p.data.birth.time)} />
           </div>
         ))}
@@ -390,7 +391,7 @@ function ManglikAudit({ report }: { report: Report }) {
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         {partners.map(({ name, data: { manglik, birth } }, i) => (
           <div key={i} className="rounded-xl border border-stone-200 bg-white/60 p-4">
-            <h3 className="font-serif text-lg font-semibold">{name}</h3>
+            <h3 className="font-serif text-lg font-semibold">{t(name)}</h3>
             <p className="text-sm text-stone-600">
               {t("Mars in {sign}", { sign: t(manglik.marsSign) })} ·{" "}
               <strong className={manglik.manglik ? "text-amber-800" : "text-emerald-800"}>
@@ -415,7 +416,7 @@ function ManglikAudit({ report }: { report: Report }) {
       </p>
       {partners.some((p) => p.data.manglik.cancelled) ? (
         <p className="mt-2 rounded-lg border border-amber-600/40 bg-amber-100 p-3 text-sm text-amber-900">
-          {partners.filter((p) => p.data.manglik.cancelled).map((p) => p.name).join(", ")}: {t("Some services do not apply these cancellations and may still report a low Mangal Dosha. Please confirm with your astrologer.")}
+          {partners.filter((p) => p.data.manglik.cancelled).map((p) => t(p.name)).join(", ")}: {t("Some services do not apply these cancellations and may still report a low Mangal Dosha. Please confirm with your astrologer.")}
         </p>
       ) : null}
     </Section>
@@ -521,7 +522,7 @@ function Remarriage({ report }: { report: Report }) {
       <div className="grid gap-5 md:grid-cols-2">
         {partners.map((p, i) => (
           <div key={i} className="rounded-xl border border-[#d9c7a0] bg-white/60 p-4 text-sm text-stone-700">
-            <h3 className="font-serif text-lg font-semibold text-stone-900">{p.name}</h3>
+            <h3 className="font-serif text-lg font-semibold text-stone-900">{t(p.name)}</h3>
             {p.data.birth.time ? (
               remarriageView(p.data.kundli).map((h) => (
                 <div key={h.house} className="mt-3 border-t border-stone-200 pt-3">
@@ -622,7 +623,7 @@ function ReportView({ report }: { report: Report }) {
         ) : null}
         {unknownTime.length ? (
           <p role="note" className="mx-auto mt-4 max-w-2xl rounded-lg border border-amber-600/40 bg-amber-100 px-4 py-2 text-sm text-amber-900">
-            {unknownTime.join(", ")}: {t("Birth time is missing, so midnight was assumed. Lagna, D9 and Manglik results may be wrong.")}
+            {unknownTime.map((x) => t(String(x))).join(", ")}: {t("Birth time is missing, so midnight was assumed. Lagna, D9 and Manglik results may be wrong.")}
           </p>
         ) : null}
       </header>
