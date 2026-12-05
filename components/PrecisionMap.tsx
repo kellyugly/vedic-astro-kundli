@@ -29,7 +29,7 @@ import type { LatLng6 } from "./PrecisionMapCanvas";
 const PrecisionMapCanvas = dynamic(() => import("./PrecisionMapCanvas").then((m) => m.PrecisionMapCanvas), {
   ssr: false,
   loading: () => (
-    <div className="flex h-full w-full items-center justify-center rounded-xl border border-white/10 bg-black/30 text-sm text-zinc-400">
+    <div className="flex h-full w-full items-center justify-center rounded-xl border border-stone-200 bg-white text-sm text-stone-600">
       Loading map…
     </div>
   ),
@@ -134,8 +134,8 @@ export function PrecisionMap({
         disabled={disabled || !validCenter}
         onClick={() => setOpen(true)}
         className={[
-          "inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-zinc-200 transition",
-          "hover:border-cyan-400/40 hover:bg-white/[0.07] hover:text-cyan-200",
+          "inline-flex items-center gap-1.5 rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs font-medium text-stone-900 transition",
+          "hover:border-orange-400 hover:bg-orange-50 hover:text-orange-700",
           "disabled:cursor-not-allowed disabled:opacity-50",
           buttonClassName,
         ]
@@ -156,16 +156,16 @@ export function PrecisionMap({
             if (e.target === e.currentTarget) close();
           }}
         >
-          <div className="flex h-[min(80vh,640px)] w-[min(92vw,880px)] flex-col overflow-hidden rounded-2xl border border-white/10 bg-zinc-950 shadow-2xl">
+          <div className="flex h-[min(80vh,640px)] w-[min(92vw,880px)] flex-col overflow-hidden rounded-2xl border border-stone-200 bg-zinc-950 shadow-2xl">
             {/* Header */}
-            <div className="flex items-center justify-between gap-3 border-b border-white/[0.07] px-4 py-3">
+            <div className="flex items-center justify-between gap-3 border-b border-stone-200 px-4 py-3">
               <div className="flex min-w-0 items-center gap-2">
-                <MapPin className="h-4 w-4 shrink-0 text-cyan-300" aria-hidden />
+                <MapPin className="h-4 w-4 shrink-0 text-orange-700" aria-hidden />
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold text-zinc-100">
+                  <p className="truncate text-sm font-semibold text-stone-900">
                     Pick your exact location
                   </p>
-                  <p className="truncate text-xs text-zinc-500">
+                  <p className="truncate text-xs text-stone-500">
                     {placeLabel ?? `${formatCoordinate6(latitude)}, ${formatCoordinate6(longitude)}`} · drag the pin to your house · 6-decimal precision
                   </p>
                 </div>
@@ -174,7 +174,7 @@ export function PrecisionMap({
                 type="button"
                 onClick={close}
                 aria-label="Close map"
-                className="rounded-lg p-1.5 text-zinc-400 transition hover:bg-white/10 hover:text-zinc-100"
+                className="rounded-lg p-1.5 text-stone-600 transition hover:bg-orange-50 hover:text-orange-700"
               >
                 <X className="h-4 w-4" aria-hidden />
               </button>
@@ -194,23 +194,23 @@ export function PrecisionMap({
             </div>
 
             {/* Footer */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.07] px-4 py-3">
-              <p className="text-[11px] tabular-nums text-zinc-400">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-stone-200 px-4 py-3">
+              <p className="text-[11px] tabular-nums text-stone-600">
                 lat {formatCoordinate6(position.latitude)} · lon {formatCoordinate6(position.longitude)}
-                <span className="ml-2 text-zinc-600">6 dp ≈ 0.11 m</span>
+                <span className="ml-2 text-stone-500">6 dp ≈ 0.11 m</span>
               </p>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={close}
-                  className="rounded-lg border border-white/10 px-3 py-1.5 text-xs font-medium text-zinc-300 transition hover:bg-white/10"
+                  className="rounded-lg border border-stone-200 px-3 py-1.5 text-xs font-medium text-stone-700 transition hover:bg-orange-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="button"
                   onClick={apply}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-cyan-400 to-violet-500 px-3 py-1.5 text-xs font-semibold text-zinc-950 transition hover:brightness-110"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-cyan-400 to-violet-500 px-3 py-1.5 text-xs font-semibold text-white transition hover:brightness-110"
                 >
                   <Check className="h-3.5 w-3.5" aria-hidden />
                   {confirmLabel}

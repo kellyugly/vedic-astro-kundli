@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { SiteHeader } from "@/components/SiteHeader";
+import { SiteFooter } from "@/components/SiteFooter";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -14,20 +15,21 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Vedic Astro Kundli — Obsidian Dashboard",
+  title: "Vedic Astro — Free Kundli, Guna Milan and Panchang",
   description:
-    "Sidereal (Lahiri) Vedic kundli with North/South Indian charts, Photon place search, and numerology.",
+    "Free birth chart, 36 Guna Milan, pandit checks and Panchang, calculated with the Swiss Ephemeris. English, Hindi, Marathi and Kannada.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased dark`}
+      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="obsidian-bg obsidian-grid min-h-full flex flex-col">
+      <body className="min-h-full flex flex-col">
         <SiteHeader />
-        {children}
+        <div className="flex-1">{children}</div>
+        <SiteFooter />
       </body>
     </html>
   );

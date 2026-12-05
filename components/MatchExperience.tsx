@@ -89,7 +89,7 @@ function personPayload(person: PersonForm) {
 }
 
 const INPUT =
-  "rounded-xl border border-white/10 bg-black/30 px-3 py-2.5 text-zinc-100 placeholder-zinc-500 outline-none transition focus:border-amber-300/60 focus:ring-2 focus:ring-amber-300/25 [color-scheme:dark]";
+  "rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-stone-900 placeholder-stone-400 outline-none transition focus:border-orange-500 focus:ring-2 focus:ring-orange-500/25 [color-scheme:light]";
 
 function PersonColumn({ title, value, onChange }: {
   title: string; value: PersonForm; onChange: (next: PersonForm) => void;
@@ -97,22 +97,22 @@ function PersonColumn({ title, value, onChange }: {
   const { t } = useT();
   return (
     // No overflow-hidden or transform here: the place list must float freely.
-    <section className="relative rounded-2xl border border-white/10 bg-white/[0.03] p-5 sm:p-6">
-      <h2 className="mb-4 font-serif text-lg font-semibold text-amber-200">{t(title)}</h2>
+    <section className="relative rounded-2xl border border-stone-200 bg-white p-5 sm:p-6">
+      <h2 className="mb-4 font-serif text-lg font-semibold text-orange-700">{t(title)}</h2>
       <div className="flex flex-col gap-4">
         <label className="flex flex-col gap-1.5 text-sm">
-          <span className="font-medium text-zinc-300">{t("Name")}</span>
+          <span className="font-medium text-stone-700">{t("Name")}</span>
           <input type="text" autoComplete="off" className={INPUT} value={value.name}
             onChange={(e) => onChange({ ...value, name: e.target.value })} />
         </label>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <label className="flex flex-col gap-1.5 text-sm">
-            <span className="font-medium text-zinc-300">{t("Date of Birth")}</span>
+            <span className="font-medium text-stone-700">{t("Date of Birth")}</span>
             <input type="date" required className={INPUT} value={value.date}
               onChange={(e) => onChange({ ...value, date: e.target.value })} />
           </label>
           <label className="flex flex-col gap-1.5 text-sm">
-            <span className="font-medium text-zinc-300">{t("Time of Birth")}</span>
+            <span className="font-medium text-stone-700">{t("Time of Birth")}</span>
             <input type="time" className={INPUT} value={value.time}
               onChange={(e) => onChange({ ...value, time: e.target.value })} />
           </label>
@@ -705,20 +705,20 @@ function GunaResult({ report }: { report: Report }) {
   const result = report.ashtaKoota;
   return (
     <section aria-label="Guna Milan result" className="mt-10">
-      <div className="mx-auto grid h-52 w-52 place-items-center rounded-full" style={{ background: `conic-gradient(#fbbf24 ${(result.totalScore / 36) * 360}deg, rgba(255,255,255,0.1) 0)` }}>
-        <div className="grid h-44 w-44 place-items-center rounded-full bg-[#0b0b12] text-center">
-          <p className="font-serif text-5xl font-semibold tabular-nums">{result.totalScore}<span className="block text-base text-zinc-500">/ 36</span></p>
+      <div className="mx-auto grid h-52 w-52 place-items-center rounded-full" style={{ background: `conic-gradient(#fbbf24 ${(result.totalScore / 36) * 360}deg, #f1e5d1 0)` }}>
+        <div className="grid h-44 w-44 place-items-center rounded-full bg-white text-center">
+          <p className="font-serif text-5xl font-semibold tabular-nums">{result.totalScore}<span className="block text-base text-stone-500">/ 36</span></p>
         </div>
       </div>
-      <p className="mt-4 text-center text-xl font-semibold text-amber-200">{t(result.verdict)}</p>
+      <p className="mt-4 text-center text-xl font-semibold text-orange-700">{t(result.verdict)}</p>
       <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {result.list.map((k) => (
-          <article key={k.koota} className="rounded-3xl border border-white/10 bg-white/[0.04] p-5">
-            <p className="font-serif text-3xl font-semibold tabular-nums text-amber-300">{k.effectiveScore}<span className="text-base text-zinc-500"> / {k.max}</span></p>
+          <article key={k.koota} className="rounded-3xl border border-stone-200 bg-white p-5">
+            <p className="font-serif text-3xl font-semibold tabular-nums text-orange-700">{k.effectiveScore}<span className="text-base text-stone-500"> / {k.max}</span></p>
             <h3 className="mt-2 font-semibold">{t(KOOTA_PROFESSIONAL[k.koota].kootaLabel)}</h3>
-            <p className="mt-1 text-sm leading-6 text-zinc-400">{t(PLAIN_MEANING[k.koota])}</p>
-            <span className="mt-3 block h-2 rounded-full bg-white/10"><span className="block h-full rounded-full bg-amber-300" style={{ width: `${(k.effectiveScore / k.max) * 100}%` }} /></span>
-            {k.dosha ? <p className={`mt-3 text-xs font-bold ${k.bhanga ? "text-emerald-300" : "text-orange-300"}`}>{t(k.bhanga ? "Dosha Cancelled" : "Remedial Support Recommended")}</p> : null}
+            <p className="mt-1 text-sm leading-6 text-stone-600">{t(PLAIN_MEANING[k.koota])}</p>
+            <span className="mt-3 block h-2 rounded-full bg-stone-200"><span className="block h-full rounded-full bg-orange-500" style={{ width: `${(k.effectiveScore / k.max) * 100}%` }} /></span>
+            {k.dosha ? <p className={`mt-3 text-xs font-bold ${k.bhanga ? "text-emerald-700" : "text-orange-700"}`}>{t(k.bhanga ? "Dosha Cancelled" : "Remedial Support Recommended")}</p> : null}
           </article>
         ))}
       </div>
@@ -733,14 +733,14 @@ function PanditResult({ report }: { report: Report }) {
   const checks = panditChecks(report.boy.kundli, report.girl.kundli, report.boyName, report.girlName,
     [Boolean(report.boy.birth.time), Boolean(report.girl.birth.time)], now);
   const groups = [
-    { title: "Needs care", items: checks.filter((c) => !c.good), mark: "!", tone: "bg-orange-400/20 text-orange-300" },
-    { title: "Supportive", items: checks.filter((c) => c.good), mark: "✓", tone: "bg-emerald-400/20 text-emerald-300" },
+    { title: "Needs care", items: checks.filter((c) => !c.good), mark: "!", tone: "bg-orange-400/20 text-orange-700" },
+    { title: "Supportive", items: checks.filter((c) => c.good), mark: "✓", tone: "bg-emerald-400/20 text-emerald-700" },
   ];
   return (
     <section aria-label="Pandit checks result" className="mx-auto mt-10 max-w-3xl">
       <div className="grid grid-cols-2 gap-4 text-center">
         {groups.map((g) => (
-          <div key={g.title} className="rounded-3xl border border-white/10 bg-white/[0.04] p-5">
+          <div key={g.title} className="rounded-3xl border border-stone-200 bg-white p-5">
             <p className="font-serif text-5xl font-semibold">{g.items.length}</p>
             <p className={`mx-auto mt-2 w-fit rounded-full px-3 py-1 text-sm font-semibold ${g.tone}`}>{t(g.title)}</p>
           </div>
@@ -749,11 +749,11 @@ function PanditResult({ report }: { report: Report }) {
       {groups.map((g) => (
         <ol key={g.title} className="mt-8 flex flex-col gap-3">
           {g.items.map((c, i) => (
-            <li key={i} className="flex gap-4 rounded-2xl border border-white/10 bg-white/[0.04] p-4">
+            <li key={i} className="flex gap-4 rounded-2xl border border-stone-200 bg-white p-4">
               <span aria-hidden className={`grid h-9 w-9 shrink-0 place-items-center rounded-full font-bold ${g.tone}`}>{g.mark}</span>
               <div>
                 <p className="font-semibold">{t(c.title, c.values)}</p>
-                <p className="mt-1 text-sm leading-6 text-zinc-400">{t(c.text, c.values)}</p>
+                <p className="mt-1 text-sm leading-6 text-stone-600">{t(c.text, c.values)}</p>
               </div>
             </li>
           ))}
@@ -764,7 +764,7 @@ function PanditResult({ report }: { report: Report }) {
       <ul className="mt-3 flex flex-col gap-2">
         {FAMILY_CHECKLIST.map((item) => (
           <li key={item}>
-            <label className="flex cursor-pointer gap-3 rounded-xl border border-white/10 p-3 text-sm"><input type="checkbox" className="accent-amber-400" />{t(item)}</label>
+            <label className="flex cursor-pointer gap-3 rounded-xl border border-stone-200 p-3 text-sm"><input type="checkbox" className="accent-amber-400" />{t(item)}</label>
           </li>
         ))}
       </ul>
@@ -780,10 +780,10 @@ function Intro({ mode }: { mode: Mode }) {
     return (
       <div className="mb-10 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {Object.entries(PLAIN_MEANING).map(([koota, question], i) => (
-          <div key={koota} className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
-            <p className="font-serif text-3xl font-semibold text-amber-300">{points[i]}</p>
+          <div key={koota} className="rounded-2xl border border-stone-200 bg-white p-4">
+            <p className="font-serif text-3xl font-semibold text-orange-700">{points[i]}</p>
             <h2 className="mt-1 text-sm font-semibold">{t(KOOTA_PROFESSIONAL[koota as keyof typeof KOOTA_PROFESSIONAL].kootaLabel)}</h2>
-            <p className="mt-1 text-xs leading-5 text-zinc-400">{t(question)}</p>
+            <p className="mt-1 text-xs leading-5 text-stone-600">{t(question)}</p>
           </div>
         ))}
       </div>
@@ -795,7 +795,7 @@ function Intro({ mode }: { mode: Mode }) {
       <ol className="mx-auto mb-10 max-w-xl border-l-2 border-amber-300/40 pl-6">
         {steps.map((step, i) => (
           <li key={step} className="relative py-2 text-sm">
-            <span aria-hidden className="absolute -left-[37px] grid h-6 w-6 place-items-center rounded-full bg-amber-300 text-xs font-bold text-zinc-950">{i + 1}</span>
+            <span aria-hidden className="absolute -left-[37px] grid h-6 w-6 place-items-center rounded-full bg-orange-500 text-xs font-bold text-zinc-950">{i + 1}</span>
             {t(step)}
           </li>
         ))}
@@ -866,12 +866,12 @@ export function MatchExperience({ mode }: { mode: Mode }) {
   }
 
   return (
-    <div className="min-h-screen text-zinc-100">
+    <div className="min-h-screen text-stone-900">
       <div className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 lg:px-8">
         <header className="mb-8 text-center print:hidden">
-          <h1 className="font-serif text-3xl font-semibold sm:text-4xl"><span className="text-gradient">{t(PAGE_TITLES[mode])}</span></h1>
+          <h1 className="font-serif text-3xl font-semibold sm:text-4xl"><span className="text-[#6d1f2b]">{t(PAGE_TITLES[mode])}</span></h1>
           {report ? (
-            <button type="button" onClick={() => window.print()} className="mt-4 rounded-full border border-white/15 px-4 py-2 text-sm text-zinc-300 hover:bg-white/10">
+            <button type="button" onClick={() => window.print()} className="mt-4 rounded-full border border-stone-200 px-4 py-2 text-sm text-stone-700 hover:bg-orange-50">
               {t("Print / Save PDF")}
             </button>
           ) : null}
@@ -885,24 +885,24 @@ export function MatchExperience({ mode }: { mode: Mode }) {
             <PersonColumn title="Bride" value={girl} onChange={setGirl} />
           </div>
           <div className="flex flex-col items-center gap-3">
-            {mode === "full" ? <label className="flex items-center gap-2 text-sm text-zinc-300">
+            {mode === "full" ? <label className="flex items-center gap-2 text-sm text-stone-700">
               <input type="checkbox" checked={remarriage} onChange={(e) => setRemarriage(e.target.checked)} />
               {t("Either of us has been married before (adds a second marriage view)")}
             </label> : null}
             <button type="submit" disabled={loading || !canMatch}
-              className="w-full max-w-sm rounded-xl bg-gradient-to-r from-amber-300 to-yellow-500 px-6 py-3.5 text-sm font-semibold text-zinc-950 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50">
+              className="w-full max-w-sm rounded-xl bg-gradient-to-r from-orange-500 to-orange-600 px-6 py-3.5 text-sm font-semibold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50">
               {t(loading ? "Preparing report…" : "Generate Consultation Report")}
             </button>
-            {!canMatch ? <p className="text-xs text-zinc-500">{t("Enter a birth date and select a birth place for both partners.")}</p> : null}
+            {!canMatch ? <p className="text-xs text-stone-500">{t("Enter a birth date and select a birth place for both partners.")}</p> : null}
           </div>
-          {error ? <p role="alert" className="mx-auto w-full max-w-2xl rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">{error}</p> : null}
+          {error ? <p role="alert" className="mx-auto w-full max-w-2xl rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-700">{error}</p> : null}
         </form>
 
         {report && mode === "full" ? <ReportView report={report} /> : null}
         {report && mode === "gunas" ? <GunaResult report={report} /> : null}
         {report && mode === "pandit" ? <PanditResult report={report} /> : null}
         {report && mode !== "full" ? (
-          <p className="mt-8 text-center"><Link href="/matching" className="rounded-full border border-white/20 px-5 py-3 text-sm font-semibold hover:bg-white/10">{t("Open the full report")}</Link></p>
+          <p className="mt-8 text-center"><Link href="/matching" className="rounded-full border border-stone-200 px-5 py-3 text-sm font-semibold hover:bg-orange-50">{t("Open the full report")}</Link></p>
         ) : null}
       </div>
     </div>

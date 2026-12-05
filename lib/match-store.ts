@@ -20,7 +20,12 @@ function read<T>(key: string, initial: T): T {
   if (raw === null) return initial;
   const hit = cache.get(key);
   if (hit?.raw === raw) return hit.value as T;
-  const value = JSON.parse(raw) as T;
+  let value: T;
+  try {
+    value = JSON.parse(raw) as T;
+  } catch {
+    value = initial; // a damaged saved value must not break the page
+  }
   cache.set(key, { raw, value });
   return value;
 }

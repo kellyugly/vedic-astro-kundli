@@ -732,15 +732,15 @@ export function BirthPlaceSearch({
     // NOTE: root is `relative`, never `overflow-hidden`, no `transform`/
     // `filter`, so the absolutely-positioned dropdown is never clipped.
     <div ref={rootRef} className={["relative flex w-full flex-col gap-1.5", className].filter(Boolean).join(" ")}>
-      <label htmlFor={`${listboxId}-input`} className="text-sm font-medium text-zinc-300">
+      <label htmlFor={`${listboxId}-input`} className="text-sm font-medium text-stone-700">
         {label}
-        {required ? <span aria-hidden className="ml-1 text-cyan-400">*</span> : null}
+        {required ? <span aria-hidden className="ml-1 text-orange-700">*</span> : null}
       </label>
 
       <div className="relative">
         <span
           aria-hidden
-          className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500"
+          className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-stone-500"
         >
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <circle cx="11" cy="11" r="7" />
@@ -768,19 +768,19 @@ export function BirthPlaceSearch({
           onFocus={() => setOpen(true)}
           onKeyDown={handleKeyDown}
           className={[
-            "w-full rounded-xl border bg-black/30 py-2.5 pl-9 pr-9 text-zinc-100 outline-none transition",
-            "placeholder:text-zinc-500",
+            "w-full rounded-xl border bg-white py-2.5 pl-9 pr-9 text-stone-900 outline-none transition",
+            "placeholder:text-stone-500",
             selected
-              ? "border-cyan-400/40 ring-1 ring-cyan-400/20"
-              : "border-white/10 hover:border-white/20",
-            "focus:border-cyan-400/60 focus:ring-2 focus:ring-cyan-400/25",
+              ? "border-orange-400 ring-1 ring-orange-400"
+              : "border-stone-200 hover:border-orange-300",
+            "focus:border-orange-500 focus:ring-2 focus:ring-orange-500/25",
             "disabled:cursor-not-allowed disabled:opacity-50",
           ].join(" ")}
         />
 
         {isSearching ? (
           <span className="absolute right-3 top-1/2 -translate-y-1/2">
-            <span className="block h-4 w-4 animate-spin rounded-full border-2 border-cyan-400/30 border-t-cyan-300" aria-hidden />
+            <span className="block h-4 w-4 animate-spin rounded-full border-2 border-orange-400 border-t-orange-400" aria-hidden />
             <span className="sr-only">Searching…</span>
           </span>
         ) : query ? (
@@ -795,7 +795,7 @@ export function BirthPlaceSearch({
               onSelect(null);
               inputRef.current?.focus();
             }}
-            className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1 text-zinc-500 transition hover:bg-white/10 hover:text-zinc-200"
+            className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1 text-stone-500 transition hover:bg-orange-50 hover:text-orange-700"
           >
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden>
               <path d="M18 6 6 18M6 6l12 12" />
@@ -808,16 +808,16 @@ export function BirthPlaceSearch({
             never clipped, never hidden behind buttons. */}
         {open && (hasActiveQuery || error) ? (
           <div
-            className="birth-place-dropdown absolute left-0 right-0 top-full z-[9999] mt-1.5 overflow-hidden rounded-xl border border-white/10 bg-zinc-950/95 shadow-2xl backdrop-blur-xl"
+            className="birth-place-dropdown absolute left-0 right-0 top-full z-[9999] mt-1.5 overflow-hidden rounded-xl border border-stone-200 bg-white shadow-2xl"
             style={{ position: "absolute", zIndex: 9999 }}
           >
             {error ? (
-              <p role="alert" className="px-4 py-3 text-sm text-red-300">{error}</p>
+              <p role="alert" className="px-4 py-3 text-sm text-red-700">{error}</p>
             ) : isSearching && results.length === 0 ? (
-              <p className="px-4 py-3 text-sm text-zinc-400">Searching…</p>
+              <p className="px-4 py-3 text-sm text-stone-600">Searching…</p>
             ) : results.length === 0 ? (
               query.trim().length >= minLength && !(selected && query === selected.label) ? (
-                <p className="px-4 py-3 text-sm text-zinc-400">No places found for “{query.trim()}”.</p>
+                <p className="px-4 py-3 text-sm text-stone-600">No places found for “{query.trim()}”.</p>
               ) : null
             ) : (
               <ul id={listboxId} role="listbox" aria-label={label} className="max-h-72 overflow-y-auto py-1" style={{ zIndex: 9999, position: "relative" }}>
@@ -835,19 +835,19 @@ export function BirthPlaceSearch({
                     onMouseEnter={() => setActiveIndex(index)}
                     className={[
                       "cursor-pointer px-4 py-2.5 text-sm transition",
-                      index === activeIndex ? "bg-cyan-400/10" : "bg-transparent",
+                      index === activeIndex ? "bg-orange-100" : "bg-transparent",
                     ].join(" ")}
                   >
                     {/* Village, Tehsil, District, State */}
-                    <span className="block font-medium text-zinc-100">
+                    <span className="block font-medium text-stone-900">
                       {place.label}
                       {place.osmValue ? (
-                        <span className="ml-2 rounded bg-white/5 px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-zinc-400">
+                        <span className="ml-2 rounded bg-white px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-stone-600">
                           {place.osmValue}
                         </span>
                       ) : null}
                       {place.administrativeHierarchy.adminLevel === ADMIN_LEVEL_TEHSIL_BLOCK ? (
-                        <span className="ml-2 rounded bg-cyan-400/10 px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-cyan-300">
+                        <span className="ml-2 rounded bg-orange-100 px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-orange-700">
                           Admin L3 · Tehsil/Block
                         </span>
                       ) : null}
@@ -863,18 +863,18 @@ export function BirthPlaceSearch({
       {/* Selected place summary (lat/lon captured silently for the API) */}
       {selected ? (
         <div className="flex flex-col gap-1.5">
-          <p className="text-xs text-zinc-400">
-            <span className="font-medium text-cyan-300">{selected.placeLabel ?? selected.label}</span>
+          <p className="text-xs text-stone-600">
+            <span className="font-medium text-orange-700">{selected.placeLabel ?? selected.label}</span>
             {selected.tehsil ? (
-              <span className="ml-2 rounded bg-cyan-400/10 px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-cyan-300">
+              <span className="ml-2 rounded bg-orange-100 px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-orange-700">
                 Tehsil · {selected.tehsil}
               </span>
             ) : null}
           </p>
           {/* Hyper-local precision + auto timezone */}
-          <p className="text-[11px] tabular-nums text-zinc-500">
+          <p className="text-[11px] tabular-nums text-stone-500">
             lat {selected.latitude.toFixed(6)} · lon {selected.longitude.toFixed(6)}
-            {selected.preciseCoordinates ? <span className="ml-2 text-cyan-400">· exact house pin</span> : null}
+            {selected.preciseCoordinates ? <span className="ml-2 text-orange-700">· exact house pin</span> : null}
             {selected.timezone ? <span className="ml-2">· {selected.timezone}</span> : null}
             {typeof selected.timezoneOffsetMinutes === "number" ? (
               <span className="ml-2">· UTC{selected.timezoneOffset ?? ""}</span>
@@ -893,7 +893,7 @@ export function BirthPlaceSearch({
           ) : null}
         </div>
       ) : (
-        <p className="text-xs text-zinc-500">
+        <p className="text-xs text-stone-500">
           Type at least {minLength} characters; pick a result (Village, Tehsil, District, State) to set coordinates.
         </p>
       )}
