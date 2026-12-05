@@ -14,7 +14,7 @@ import Link from "next/link";
 import { BirthPlaceSearch, type BirthPlace } from "@/components/BirthPlaceSearch";
 import { KundliChart, type KundliPlanet } from "@/components/KundliChart";
 import { KundliDetails } from "@/components/KundliDetails";
-import { numberHarmony, numerologyProfile } from "@/lib/insights";
+import { karmicLinks, numerologyMatch, partnershipLinks, type Link as ChartLink } from "@/lib/connection";
 import type { AshtaKootaResult } from "@/lib/gun-milan";
 import type { ManglikMatch, ManglikResult } from "@/lib/dosha";
 import type { Kundli, SiderealPlanetName } from "@/lib/vedic-math";
@@ -241,13 +241,8 @@ function PersonalKundlis({ report }: { report: Report }) {
     { name: report.boyName, data: report.boy },
     { name: report.girlName, data: report.girl },
   ];
-  const [a, b] = partners.map((p) => numerologyProfile(p.data.birth.date ?? "2000-01-01", p.name));
   return (
     <Section id="people" title="Each Person in Detail" note="Tap a heading to open it.">
-      <p className="mb-6 rounded-xl border border-[#d9c7a0] bg-white/60 p-4 text-sm">
-        <strong>Numerology match:</strong> Mulank {a[0].number} with {b[0].number}: {numberHarmony(a[0].number, b[0].number)}.
-        Bhagyank {a[1].number} with {b[1].number}: {numberHarmony(a[1].number, b[1].number)}. This is separate from the 36 gunas.
-      </p>
       <div className="flex flex-col gap-8">
         {partners.map((p, i) => (
           <div key={i}>
@@ -260,8 +255,62 @@ function PersonalKundlis({ report }: { report: Report }) {
   );
 }
 
+function LinkList({ heading, links, empty }: { heading: string; links: ChartLink[]; empty: string }) {
+  return (
+    <div>
+      <h3 className="font-serif text-lg font-semibold text-stone-900">{heading}</h3>
+      {links.length ? (
+        <ul className="mt-3 grid gap-3 md:grid-cols-2">
+          {links.map((l) => (
+            <li key={l.title + l.fact} className="break-inside-avoid rounded-xl border border-[#d9c7a0] bg-white/60 p-4 text-sm text-stone-700">
+              <p className="font-semibold text-[#6d1f2b]">{l.title}</p>
+              <p className="mt-1"><strong>In the charts:</strong> {l.fact}</p>
+              <p className="mt-1"><strong>What it suggests:</strong> {l.meaning}</p>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="mt-2 text-sm text-stone-700">{empty}</p>
+      )}
+    </div>
+  );
+}
+
+function Connection({ report }: { report: Report }) {
+  const { boy, girl, boyName, girlName } = report;
+  const known: [boolean, boolean] = [Boolean(boy.birth.time), Boolean(girl.birth.time)];
+  const numbers = numerologyMatch(boy.birth.date ?? "", boyName, girl.birth.date ?? "", girlName);
+  return (
+    <Section
+      id="connection"
+      title="Karmic Connection and Numerology"
+      note="These are separate from the 36 gunas and do not change the score. The chart facts are calculated; their meanings are traditional interpretations, not proof of past lives or a promise about the future."
+    >
+      <div className="flex flex-col gap-8">
+        <LinkList heading="Karmic links (Rahu, Ketu, Saturn)" links={karmicLinks(boy.kundli, boyName, girl.kundli, girlName, known)}
+          empty="Neither person's Rahu, Ketu or Saturn touches the other's Moon, Sun, Venus or rising sign (Saturn also checked across the chart), so no strong karmic link is read by this method." />
+        <LinkList heading="Partnership links" links={partnershipLinks(boy.kundli, boyName, girl.kundli, girlName, known)}
+          empty="No extra partnership link is found by the rules checked here. This is neutral, not a warning." />
+        <div>
+          <h3 className="font-serif text-lg font-semibold text-stone-900">Numerology match</h3>
+          <div className="mt-3 grid gap-3 md:grid-cols-3">
+            {numbers.map((n) => (
+              <div key={n.title} className="break-inside-avoid rounded-xl border border-[#d9c7a0] bg-white/60 p-4 text-sm text-stone-700">
+                <p className="text-xs uppercase tracking-wider text-[#8a6a1f]">{n.title}</p>
+                <p className="mt-1 font-serif text-lg font-semibold text-[#6d1f2b]">{n.verdict}</p>
+                <p className="text-xs text-stone-500">{n.numbers}</p>
+                <p className="mt-2 leading-6">{n.text}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </Section>
+  );
+}
+
 const JUMPS: [string, string][] = [
-  ["highlights", "Highlights"], ["gunas", "36 Gunas"], ["manglik", "Manglik"], ["charts", "Charts"],
+  ["highlights", "Highlights"], ["gunas", "36 Gunas"], ["manglik", "Manglik"], ["connection", "Connection"], ["charts", "Charts"],
   ["people", "Each person"], ["advice", "Advice"], ["remedies", "Remedies"],
 ];
 
@@ -497,6 +546,7 @@ function ReportView({ report }: { report: Report }) {
 
       <KootaTable result={result} />
       <ManglikAudit report={report} />
+      <Connection report={report} />
       <Charts report={report} />
       <PersonalKundlis report={report} />
       <ConsultationSection result={result} />

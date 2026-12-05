@@ -1655,7 +1655,7 @@ const CONSULTATIONS: Record<KootaName, Record<ConsultationBand, Consultation>> =
   },
   Gana: {
     strong: {
-      bond: "Your temperaments blend well, or the difference between them is cancelled by friendly Moon lords. Day-to-day reactions are likely to be manageable, which keeps the home emotionally steady.",
+      bond: "This koota reads supportively for your temperaments. Day-to-day reactions are likely to be manageable, which keeps the home emotionally steady.",
       body: "Similar energy and pace support comfort with each other and a calm environment for children.",
       wealth: "Compatible temperament helps you handle setbacks without blame, an underrated part of building wealth.",
     },
@@ -1665,14 +1665,14 @@ const CONSULTATIONS: Record<KootaName, Record<ConsultationBand, Consultation>> =
       wealth: "Different appetites for risk can balance each other when large decisions require both signatures.",
     },
     support: {
-      bond: "Your basic temperaments contrast strongly and Remedial Support is Recommended. Without care, one partner may feel overwhelmed and the other restrained. Calm ground rules, time apart to cool down and professional guidance where needed are wise.",
+      bond: "Your basic temperaments contrast strongly, so this area needs conscious care. Without care, one partner may feel overwhelmed and the other restrained. Calm ground rules, time apart to cool down and professional guidance where needed are wise.",
       body: "Differences in intensity can affect comfort and closeness. Go gently, and settle expectations about family life together before major steps.",
       wealth: "Impulsive choices made in the heat of disagreement are the main risk. Use a waiting period for large purchases.",
     },
   },
   Bhakoot: {
     strong: {
-      bond: "Your Moon signs stand in a supportive relationship, or the dosha is cancelled by friendship between their lords. This reads as an ability to grow in the same direction and to feel part of one family.",
+      bond: "This koota reads supportively for your Moon signs. This reads as an ability to grow in the same direction and to feel part of one family.",
       body: "Tradition links this koota to family growth and welfare, and the reading is supportive. Medical advice remains the guide for health and conception.",
       wealth: "This is the koota most associated with household prosperity. The reading favours building assets together through steady, shared planning.",
     },
@@ -1689,7 +1689,7 @@ const CONSULTATIONS: Record<KootaName, Record<ConsultationBand, Consultation>> =
   },
   Nadi: {
     strong: {
-      bond: "Your Nadis complement each other, or the dosha is cancelled under a stated rule. This reads as constitutions that can steady one another under stress.",
+      bond: "This koota reads supportively for your Nadis. This reads as constitutions that can steady one another under stress.",
       body: "This is the weightiest koota for vitality and progeny, and it reads supportively. It is not a medical assessment; ordinary preconception checks remain sensible.",
       wealth: "Nadi has no direct money reading. Good shared routines protect health, and health protects earning and savings.",
     },

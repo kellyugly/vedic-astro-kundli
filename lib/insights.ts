@@ -124,13 +124,15 @@ export function readings(k: Kundli): Reading[] {
     const planet = k.siderealPlanets[lord];
     const at = houseOf(k, planet.signIndex);
     const strength = dignity(lord, planet.signIndex);
-    return `Your ${ordinal(house)} house is ${ZODIAC_SIGNS[sign]}. Its ruler ${lord} sits in the ${ordinal(at)} house, linking this area with ${AREA[at]}.${strength === "—" ? "" : ` ${lord} is ${strength.toLowerCase()}.`}`;
+    const note = strength.startsWith("Exalted") ? ` ${lord} is exalted there, which strengthens this.` : strength.startsWith("Debilitated") ? ` ${lord} is weak there, so this area needs extra effort.` : strength.startsWith("Own") ? ` ${lord} is in its own sign, which strengthens this.` : "";
+    return `This area is likely to grow through ${AREA[at]}.${note} (Why: your ${ordinal(house)} house is ${ZODIAC_SIGNS[sign]} and its ruler ${lord} is in your ${ordinal(at)} house.)`;
   };
   return [
     { title: "Personality (rising sign)", text: LAGNA_READING[lagna] },
     { title: `Inner nature (${NAKSHATRAS[moon.nakshatraIndex]} birth star)`, text: `Tradition describes people of this star as ${STAR_READING[moon.nakshatraIndex]}.` },
     { title: "Career", text: lordPlacement(10) },
-    { title: "Money", text: `${lordPlacement(2)} ${lordPlacement(11)}` },
+    { title: "Savings", text: lordPlacement(2) },
+    { title: "Income", text: lordPlacement(11) },
     { title: "Marriage and partnership", text: lordPlacement(7) },
     { title: "Education and children", text: lordPlacement(5) },
     { title: "Health routines", text: `${lordPlacement(1)} Treat this as a prompt for good habits, never as a diagnosis.` },
