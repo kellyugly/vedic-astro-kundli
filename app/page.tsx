@@ -87,11 +87,11 @@ export default function Home() {
 
       <section className="grid gap-4 sm:grid-cols-3">
         {FEATURES.map(([icon, title, text], i) => (
-          <Link key={title} href={i === 2 ? "/#kundli" : "/matching"} className="rounded-3xl border border-white/10 bg-white/[0.04] p-6 transition hover:-translate-y-1 hover:border-amber-300/40">
+          <a key={title} href={["/matching#gunas", "/matching#pandit", "#kundli"][i]} className="rounded-3xl border border-white/10 bg-white/[0.04] p-6 transition hover:-translate-y-1 hover:border-amber-300/40">
             <span aria-hidden className="text-2xl text-amber-300">{icon}</span>
             <h2 className="mt-3 font-serif text-lg font-semibold">{t(title)}</h2>
             <p className="mt-2 text-sm leading-6 text-zinc-400">{t(text)}</p>
-          </Link>
+          </a>
         ))}
       </section>
 

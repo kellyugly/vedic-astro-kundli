@@ -7,7 +7,7 @@
  * cancellations, Manglik audit, koota-by-koota consultation, Vedic Upayas.
  */
 
-import { useState } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { useT } from "@/lib/i18n";
 import { FAMILY_CHECKLIST, panditChecks } from "@/lib/pandit";
@@ -576,6 +576,17 @@ const TABS: [string, string][] = [
   ["connection", "Connection"], ["charts", "Charts"], ["people", "Each person"], ["advice", "Advice"], ["remedies", "Remedies"],
 ];
 
+/** What a home page card promised, shown until the report exists. */
+const TOPICS: Record<string, [string, string]> = {
+  "#gunas": ["36 Guna Milan", "Eight tests are scored out of 36: respect, attraction, birth stars, physical comfort, friendship of minds, temperament, family and health. Fill in both birth details and the report opens on this score table."],
+  "#pandit": ["Pandit checks", "Beyond the 36 points: Rajju, Vedha, Mahendra, Stree Deergha, the 7th house of marriage, life periods, Sade Sati, Kaal Sarp and a family checklist. Fill in both birth details and the report opens on these checks."],
+};
+
+function onHashChange(notify: () => void) {
+  window.addEventListener("hashchange", notify);
+  return () => window.removeEventListener("hashchange", notify);
+}
+
 /** One tab's content; every tab prints. */
 function Panel({ id, tab, children }: { id: string; tab: string; children: ReactNode }) {
   return <div role="tabpanel" aria-label={id} className={tab === id ? "block" : "hidden print:block"}>{children}</div>;
@@ -583,7 +594,16 @@ function Panel({ id, tab, children }: { id: string; tab: string; children: React
 
 function ReportView({ report }: { report: Report }) {
   const { t, lang } = useT();
-  const [tab, setTab] = useState("overview");
+  const [tab, setTab] = useState(() => {
+    const asked = window.location.hash.slice(1);
+    return TABS.some(([id]) => id === asked) ? asked : "overview";
+  });
+  const tabsTop = useRef<HTMLDivElement>(null);
+  const openTab = (id: string) => {
+    setTab(id);
+    // Bring the chosen content into view, so the change is visible.
+    tabsTop.current?.scrollIntoView({ behavior: "smooth" });
+  };
   const result = report.ashtaKoota;
   const english = buildHighlights(result.list, report.manglik.match);
   const line = (k: (typeof result.list)[number]) => `${t(KOOTA_PROFESSIONAL[k.koota].kootaLabel)} ${k.effectiveScore}/${k.max}`;
@@ -623,9 +643,10 @@ function ReportView({ report }: { report: Report }) {
         ) : null}
       </header>
 
+      <div ref={tabsTop} className="scroll-mt-[57px] max-sm:scroll-mt-[101px]" />
       <div role="tablist" className="sticky top-[57px] z-30 flex gap-2 overflow-x-auto border-t border-[#d9c7a0] bg-[#fbf7ee]/95 px-4 py-3 text-sm backdrop-blur max-sm:top-[101px] print:hidden">
         {TABS.map(([id, label]) => (
-          <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)}
+          <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => openTab(id)}
             className={`shrink-0 rounded-full px-4 py-2 font-semibold transition ${tab === id ? "bg-[#6d1f2b] text-white shadow" : "text-[#6d1f2b] hover:bg-[#6d1f2b]/10"}`}>
             {t(label)}
           </button>
@@ -678,6 +699,8 @@ function ReportView({ report }: { report: Report }) {
 
 export default function MatchingPage() {
   const { t } = useT();
+  const hash = useSyncExternalStore(onHashChange, () => window.location.hash, () => "");
+  const topic = TOPICS[hash];
   const [boy, setBoy] = useState<PersonForm>(EMPTY_PERSON);
   const [girl, setGirl] = useState<PersonForm>(EMPTY_PERSON);
   const [report, setReport] = useState<Report | null>(null);
@@ -730,6 +753,13 @@ export default function MatchingPage() {
             </button>
           ) : null}
         </header>
+
+        {topic && !report ? (
+          <div className="mx-auto mb-6 max-w-2xl rounded-2xl border border-amber-300/30 bg-amber-300/[0.06] p-5 text-center print:hidden">
+            <h2 className="font-serif text-xl font-semibold text-amber-200">{t(topic[0])}</h2>
+            <p className="mt-2 text-sm leading-6 text-zinc-300">{t(topic[1])}</p>
+          </div>
+        ) : null}
 
         <form onSubmit={onMatch} noValidate className="flex flex-col gap-6 print:hidden">
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
