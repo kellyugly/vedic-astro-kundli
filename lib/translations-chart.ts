@@ -1,6 +1,7 @@
 /** Birth chart, matching and interface text: [English, Hindi, Marathi, Kannada]. */
 
 export const CHART_TEXT: [string, string, string, string][] = [
+  ["Clear details", "विवरण मिटाएँ", "माहिती पुसा", "ವಿವರ ಅಳಿಸಿ"],
   /* ---- composed values ---- */
   ["{a}, ruled by {b}", "{a}, स्वामी {b}", "{a}, स्वामी {b}", "{a}, ಅಧಿಪತಿ {b}"],
   ["{a}, pada {n}, ruled by {b}", "{a}, चरण {n}, स्वामी {b}", "{a}, चरण {n}, स्वामी {b}", "{a}, ಪಾದ {n}, ಅಧಿಪತಿ {b}"],

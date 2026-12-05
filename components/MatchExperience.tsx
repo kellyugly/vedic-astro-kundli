@@ -834,6 +834,15 @@ export function MatchExperience({ mode }: { mode: Mode }) {
   const [error, setError] = useState<string | null>(null);
 
   const canMatch = Boolean(boy.date && boy.place && girl.date && girl.place);
+  const hasDetails = [boy, girl].some((p) => p.name || p.date || p.time || p.place);
+
+  function clearDetails() {
+    storeBoy(EMPTY_PERSON);
+    storeGirl(EMPTY_PERSON);
+    storeRemarriage(false);
+    setReport(null);
+    setError(null);
+  }
 
   async function onMatch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -896,6 +905,11 @@ export function MatchExperience({ mode }: { mode: Mode }) {
               {t(loading ? "Preparing report…" : "Generate Consultation Report")}
             </button>
             {!canMatch ? <p className="text-xs text-stone-500">{t("Enter a birth date and select a birth place for both partners.")}</p> : null}
+            {hasDetails ? (
+              <button type="button" onClick={clearDetails} className="text-sm font-semibold text-orange-700 underline">
+                {t("Clear details")}
+              </button>
+            ) : null}
           </div>
           {error ? <p role="alert" className="mx-auto w-full max-w-2xl rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-700">{t(error)}</p> : null}
         </form>

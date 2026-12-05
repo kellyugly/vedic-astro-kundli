@@ -574,6 +574,8 @@ export function BirthPlaceSearch({
   if (value !== prevValue) {
     setPrevValue(value);
     if (value) setQuery(value.label);
+    // The form was cleared from outside: empty the box too (but keep what is being typed).
+    else if (prevValue && query === prevValue.label) setQuery("");
   }
 
   // Close on outside click.
