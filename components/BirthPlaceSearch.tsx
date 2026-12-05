@@ -383,7 +383,7 @@ export function extractBirthPlace(feature: PhotonFeature): BirthPlace | null {
 
   const administrativeHierarchy = administrativeHierarchyOf(p);
   const label =
-    formatPlaceLabel(p) || `${latitude.toFixed(6)}, ${longitude.toFixed(6)}`;
+    formatPlaceShortLabel(p) || `${latitude.toFixed(6)}, ${longitude.toFixed(6)}`;
 
   return {
     id,
@@ -456,11 +456,18 @@ export async function searchPhotonPlaces(
     .map(extractBirthPlace)
     .filter((p): p is BirthPlace => p !== null);
 
-  // Prioritize Administrative Level 3 (Tehsil / Block); stable sort; cap.
+  // Places whose name matches what was typed come first, then the search engine's own order.
+  const typed = q.split(",")[0].trim().toLowerCase();
+  const rank = (place: BirthPlace) => {
+    const name = place.cityOrVillage.toLowerCase();
+    if (name === typed) return 0;
+    if (name.startsWith(typed)) return 1;
+    return place.label.toLowerCase().includes(typed) ? 2 : 3;
+  };
   const limit = options.limit ?? DEFAULT_LIMIT;
   return places
     .map((place, index) => ({ place, index }))
-    .sort((a, b) => adminLevel3Score(b.place) - adminLevel3Score(a.place) || a.index - b.index)
+    .sort((a, b) => rank(a.place) - rank(b.place) || a.index - b.index)
     .map(({ place }) => place)
     .slice(0, limit);
 }
