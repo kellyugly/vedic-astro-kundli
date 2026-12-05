@@ -5,6 +5,7 @@ import type { FormEvent, ReactNode } from "react";
 import { useT } from "@/lib/i18n";
 import { PLANET_REMEDY, numberHarmony, numerologyProfile } from "@/lib/insights";
 import { numerologyReport, type Sum } from "@/lib/numerology-report";
+import { LIFE, LOVE, MONEY, TIP } from "@/lib/numerology-meanings";
 
 const INPUT =
   "w-full rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-stone-900 outline-none transition focus:border-orange-500 focus:ring-2 focus:ring-orange-500/25";
@@ -60,6 +61,17 @@ function Card({ title, note, children }: { title: string; note?: string; childre
   );
 }
 
+function Working({ lines }: { lines: string[] }) {
+  const { t } = useT();
+  return (
+    <details className="mt-3 text-sm">
+      <summary className="cursor-pointer font-semibold text-orange-700">{t("How we got this number")}</summary>
+      <p className="mt-2 text-stone-600">{t("We add the digits together, and keep adding until one digit is left.")}</p>
+      {lines.map((line) => <p key={line} className="break-words font-mono text-xs leading-6 text-stone-600">{line}</p>)}
+    </details>
+  );
+}
+
 function CoreNumber({ title, note, sum }: { title: string; note: string; sum: Sum }) {
   const { t } = useT();
   const i = sum.value - 1;
@@ -70,10 +82,17 @@ function CoreNumber({ title, note, sum }: { title: string; note: string; sum: Su
       <div className="flex items-center gap-4">
         <span className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-[#6d1f2b] font-serif text-3xl font-semibold text-white">{sum.value}</span>
         <div>
-          <p className="font-mono text-sm text-stone-600">{sum.steps}</p>
           <p className="font-semibold">{t("Ruled by {p}: {n}.", { p: planet, n: NATURE[i] })}</p>
         </div>
       </div>
+      <dl className="mt-5 flex flex-col gap-4 leading-7">
+        {([["In everyday life", LIFE], ["In love and family", LOVE], ["With money", MONEY], ["One tip for you", TIP]] as const).map(([label, rows]) => (
+          <div key={label}>
+            <dt className="text-sm font-bold uppercase tracking-wider text-[#8a6a1f]">{t(label)}</dt>
+            <dd>{t(rows[i][0])}</dd>
+          </div>
+        ))}
+      </dl>
       <dl className="mt-4 grid gap-3 text-sm leading-6 sm:grid-cols-3">
         {([["Strengths", STRENGTHS[i]], ["Be mindful of", WATCH[i]], ["Suited work", CAREERS[i]]] as const).map(([label, text]) => (
           <div key={label} className="rounded-2xl bg-orange-50 p-4">
@@ -85,6 +104,7 @@ function CoreNumber({ title, note, sum }: { title: string; note: string; sum: Su
       <p className="mt-3 text-sm text-stone-600">
         {t("Colours: {x}", { x: remedy.colour })} · {t("Day: {x}", { x: remedy.day })} · {t("Gem: {x}", { x: remedy.gem })}
       </p>
+      <Working lines={[sum.steps]} />
     </Card>
   );
 }
@@ -102,6 +122,19 @@ function Report({ date, name }: { date: string; name: string }) {
 
   return (
     <div className="mt-8 flex flex-col gap-6">
+      <Card title="Your numbers at a glance">
+        <ul className="grid gap-3 sm:grid-cols-3">
+          {([["Who you are", r.mulank], ["Where life is taking you", r.bhagyank], ["How others see you", r.nameNumber]] as const).map(([label, sum]) =>
+            sum ? (
+              <li key={label} className="rounded-2xl bg-orange-50 p-4 text-center">
+                <span className="block text-sm font-semibold text-orange-800">{t(label)}</span>
+                <span className="block font-serif text-5xl font-semibold text-[#6d1f2b]">{sum.value}</span>
+                <span className="text-sm">{t(NATURE[sum.value - 1])}</span>
+              </li>
+            ) : null,
+          )}
+        </ul>
+      </Card>
       <CoreNumber title="Mulank (psychic number: how you are)" note="From the day of the month you were born." sum={r.mulank} />
       <CoreNumber title="Bhagyank (destiny number: your path)" note="From every digit of your date of birth." sum={r.bhagyank} />
       {r.nameNumber ? (
@@ -121,8 +154,8 @@ function Report({ date, name }: { date: string; name: string }) {
                 ([label, sum]) => sum ? (
                   <div key={label} className="rounded-2xl bg-orange-50 p-4 text-sm leading-6">
                     <dt className="font-semibold text-orange-800">{t(label)}: {sum.value}</dt>
-                    <dd className="font-mono text-stone-600">{sum.steps}</dd>
                     <dd>{t(NATURE[sum.value - 1])}</dd>
+                    <dd><Working lines={[sum.steps]} /></dd>
                   </div>
                 ) : null,
               )}
@@ -167,22 +200,26 @@ function Report({ date, name }: { date: string; name: string }) {
         ) : null}
       </Card>
 
-      <Card title="Your timing now" note="Personal year: birth day and month added to the current calendar year. Month and day build on it.">
-        <dl className="grid gap-3 sm:grid-cols-3">
-          {([["Personal year", r.personalYear], ["Personal month", r.personalMonth], ["Personal day", r.personalDay]] as const).map(([label, sum]) => (
-            <div key={label} className="rounded-2xl bg-orange-50 p-4 text-sm leading-6">
-              <dt className="font-semibold text-orange-800">{t(label)}: {sum.value}</dt>
-              <dd className="break-words font-mono text-xs text-stone-600">{sum.steps}</dd>
-              <dd>{t(CYCLE[sum.value - 1])}</dd>
-            </div>
+      <Card title="What this time is about for you" note="Numerology says life moves in a repeating round of nine themes. Here is the theme for you this year, this month and today.">
+        <ul className="flex flex-col gap-3">
+          {([["Your year", r.personalYear], ["This month", r.personalMonth], ["Today for you", r.personalDay]] as const).map(([label, sum]) => (
+            <li key={label} className="rounded-2xl bg-orange-50 p-4">
+              <span className="block text-sm font-semibold text-orange-800">{t(label)}</span>
+              <span className="text-lg leading-8">{t(CYCLE[sum.value - 1])}</span>
+            </li>
           ))}
-        </dl>
+        </ul>
+        <Working lines={[r.personalYear.steps, r.personalMonth.steps, r.personalDay.steps]} />
+        <ul className="mt-1 text-xs leading-6 text-stone-500">
+          <li>{t("Year: your birth day and month added to this year.")}</li>
+          <li>{t("Month: your year number added to this month.")}</li>
+          <li>{t("Day: your month number added to today's date.")}</li>
+        </ul>
         <h3 className="mt-5 font-semibold">{t("The next nine years")}</h3>
         <ul className="mt-2 flex flex-col gap-2 text-sm">
           {r.cycle.map((c) => (
             <li key={c.year} className="flex gap-3 border-t border-stone-200 pt-2">
               <span className="tabular-nums text-stone-500">{c.year}</span>
-              <strong>{c.value}</strong>
               <span>{t(CYCLE[c.value - 1])}</span>
             </li>
           ))}
