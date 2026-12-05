@@ -1,0 +1,157 @@
+"use client";
+
+/** Detailed birth chart for one person, on a light "paper" surface. */
+
+import { useState } from "react";
+import type { ReactNode } from "react";
+import type { Kundli, SiderealPlanetName } from "@/lib/vedic-math";
+import {
+  basicDetails,
+  degrees,
+  dignity,
+  gemstones,
+  hasKaalSarp,
+  houseOf,
+  numerologyProfile,
+  readings,
+  vimshottari,
+} from "@/lib/insights";
+
+const PLANETS: SiderealPlanetName[] = ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Rahu", "Ketu"];
+
+function Block({ title, hint, children, open = false }: { title: string; hint: string; children: ReactNode; open?: boolean }) {
+  return (
+    <details open={open} className="rounded-xl border border-[#d9c7a0] bg-white/60 p-4">
+      <summary className="cursor-pointer">
+        <span className="font-serif text-lg font-semibold text-[#6d1f2b]">{title}</span>
+        <span className="block text-sm text-stone-600">{hint}</span>
+      </summary>
+      <div className="mt-4 text-sm text-stone-700">{children}</div>
+    </details>
+  );
+}
+
+function Table({ head, rows }: { head: string[]; rows: (string | number)[][] }) {
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full min-w-[420px] text-left">
+        <thead className="text-xs uppercase tracking-wider text-stone-500">
+          <tr>{head.map((h) => <th key={h} className="py-1 pr-3">{h}</th>)}</tr>
+        </thead>
+        <tbody>
+          {rows.map((row, i) => (
+            <tr key={i} className="border-t border-stone-200">
+              {row.map((cell, j) => <td key={j} className="py-1.5 pr-3">{cell}</td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+export function KundliDetails({ kundli, name, birthDate, timeKnown }: {
+  kundli: Kundli; name: string; birthDate: string | null; timeKnown: boolean;
+}) {
+  const [now] = useState(() => Date.now());
+  const today = new Date(now).toISOString().slice(0, 10);
+  const dashas = vimshottari(kundli, now);
+  const running = dashas.find((d) => d.current);
+  const sub = running?.sub.find((s) => s.current);
+  const sadeSati = kundli.sadeSati.filter((p) => p.end >= today).slice(0, 9);
+  const inSadeSati = kundli.sadeSati.find((p) => p.start <= today && p.end >= today);
+
+  return (
+    <div className="flex flex-col gap-3 text-left [color-scheme:light]">
+      {!timeKnown ? (
+        <p className="rounded-lg bg-amber-100 p-3 text-sm text-amber-900">
+          Birth time is missing, so anything based on the rising sign (houses, readings, gemstones) is unreliable.
+        </p>
+      ) : null}
+
+      <Block open title="Basic details" hint="Your birth star, signs and the lunar calendar on the day you were born.">
+        <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
+          {basicDetails(kundli, birthDate).map(([label, value]) => (
+            <div key={label} className="flex justify-between gap-3 border-b border-stone-200 pb-1">
+              <dt className="text-stone-500">{label}</dt>
+              <dd className="text-right font-medium text-stone-900">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </Block>
+
+      <Block open title="What the chart says" hint="Plain-language tendencies, not fixed predictions.">
+        {readings(kundli).map((r) => (
+          <div key={r.title} className="mb-3 max-w-3xl">
+            <h4 className="font-semibold text-stone-900">{r.title}</h4>
+            <p className="leading-6">{r.text}</p>
+          </div>
+        ))}
+      </Block>
+
+      <Block title="Planet positions" hint="Where each planet was. R means it appeared to move backwards.">
+        <Table
+          head={["Planet", "Sign", "Degree", "Birth star · pada", "House", "Navamsa", "Strength"]}
+          rows={PLANETS.map((n) => {
+            const p = kundli.siderealPlanets[n];
+            return [`${n}${p.retrograde ? " (R)" : ""}`, p.sign, degrees(p.degreeInSign), `${p.nakshatra} · ${p.pada}`, houseOf(kundli, p.signIndex), p.navamsa.d9Sign, dignity(n, p.signIndex)];
+          })}
+        />
+      </Block>
+
+      <Block title="Gemstones, metals and colours" hint="Based on the rulers of your 1st, 5th and 9th houses.">
+        <div className="grid gap-3 md:grid-cols-3">
+          {gemstones(kundli).map((g) => (
+            <div key={g.purpose} className="rounded-lg border border-stone-200 p-3">
+              <p className="text-xs uppercase tracking-wider text-[#8a6a1f]">{g.purpose}</p>
+              <p className="mt-1 font-serif text-lg font-semibold text-stone-900">{g.gem}</p>
+              <p>Planet: {g.planet}</p>
+              <p>Metal: {g.metal}</p>
+              <p>Wear on: {g.finger}, {g.day}</p>
+              <p>Colours: {g.colour}</p>
+              <p className="italic">{g.mantra} (108×)</p>
+            </div>
+          ))}
+        </div>
+        <p className="mt-3 text-xs text-stone-500">Ask a qualified astrologer before buying or wearing a stone, especially blue sapphire. Other methods (for example Moon-sign lucky stones) give different answers.</p>
+      </Block>
+
+      <Block title="Life periods (Vimshottari Dasha)" hint={running ? `Now running: ${running.lord} period${sub ? `, ${sub.lord} sub-period until ${sub.end}` : ""}.` : "The planetary periods of your life."}>
+        <Table head={["Main period", "From", "To", ""]} rows={dashas.map((d) => [d.lord, d.start, d.end, d.current ? "◀ now" : ""])} />
+        {running ? (
+          <>
+            <h4 className="mb-1 mt-4 font-semibold">Sub-periods inside {running.lord}</h4>
+            <Table head={["Sub-period", "From", "To", ""]} rows={running.sub.map((d) => [d.lord, d.start, d.end, d.current ? "◀ now" : ""])} />
+          </>
+        ) : null}
+      </Block>
+
+      <Block title="Sade Sati (Saturn's 7½ years)" hint={inSadeSati ? `Active now: ${inSadeSati.phase} phase until about ${inSadeSati.end}.` : "Not active today."}>
+        <p className="mb-2">A slower period that tradition links with responsibility and patience. Saturn can step back and forth, so a phase may appear twice.</p>
+        <Table head={["Phase", "From", "To"]} rows={sadeSati.map((p) => [p.phase, p.start, p.end])} />
+      </Block>
+
+      <Block title="Kaal Sarp check" hint={hasKaalSarp(kundli) ? "All planets fall on one side of Rahu and Ketu." : "Not present in this chart."}>
+        <p>Checked using the seven visible planets against the Rahu–Ketu line. Astrologers differ on how much weight it deserves.</p>
+      </Block>
+
+      {birthDate ? (
+        <Block open title="Numerology" hint="Numbers from your date of birth and name.">
+          <div className="grid gap-3 md:grid-cols-3">
+            {numerologyProfile(birthDate, name).map((n) => (
+              <div key={n.label} className="rounded-lg border border-stone-200 p-3">
+                <p className="text-xs uppercase tracking-wider text-[#8a6a1f]">{n.label}</p>
+                <p className="font-serif text-3xl font-semibold text-[#6d1f2b]">{n.number}</p>
+                <p>Ruled by {n.planet}: {n.nature}.</p>
+                <p>Friendly numbers: {n.friends.join(", ")}</p>
+                <p>Colours: {n.colour}</p>
+                <p>Day: {n.day}</p>
+                <p>Gem: {n.gem}</p>
+              </div>
+            ))}
+          </div>
+        </Block>
+      ) : null}
+    </div>
+  );
+}

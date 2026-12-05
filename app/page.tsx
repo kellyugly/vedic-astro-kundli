@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import Link from "next/link";
 import { KundliChart } from "@/components/KundliChart";
+import { KundliDetails } from "@/components/KundliDetails";
 import { BirthPlaceSearch, type BirthPlace } from "@/components/BirthPlaceSearch";
 import type { BirthRecord } from "@/lib/birth-record";
 import { NumerologyCards } from "@/components/NumerologyCards";
@@ -394,6 +395,17 @@ export default function Home() {
                       })}
                     </tbody>
                   </table>
+                </div>
+
+                {/* Detailed reading */}
+                <div className="rounded-2xl bg-[#fbf7ee] p-4 text-stone-800 sm:p-6">
+                  <h2 className="mb-3 font-serif text-xl font-semibold text-[#6d1f2b]">Your detailed Kundli</h2>
+                  <KundliDetails
+                    kundli={kundli}
+                    name={birthRecord?.name ?? form.name}
+                    birthDate={birthRecord?.date ?? null}
+                    timeKnown={Boolean(birthRecord?.time)}
+                  />
                 </div>
               </section>
             ) : null}

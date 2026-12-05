@@ -13,6 +13,8 @@ import Link from "next/link";
 
 import { BirthPlaceSearch, type BirthPlace } from "@/components/BirthPlaceSearch";
 import { KundliChart, type KundliPlanet } from "@/components/KundliChart";
+import { KundliDetails } from "@/components/KundliDetails";
+import { numberHarmony, numerologyProfile } from "@/lib/insights";
 import type { AshtaKootaResult } from "@/lib/gun-milan";
 import type { ManglikMatch, ManglikResult } from "@/lib/dosha";
 import type { Kundli, SiderealPlanetName } from "@/lib/vedic-math";
@@ -118,9 +120,9 @@ function PersonColumn({ title, value, onChange }: {
 
 /* ---------------- Report building blocks ---------------- */
 
-function Section({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
+function Section({ id, title, note, children }: { id?: string; title: string; note?: string; children: ReactNode }) {
   return (
-    <section aria-label={title} className="border-t border-[#d9c7a0] px-5 py-8 sm:px-10 print:px-0">
+    <section id={id} aria-label={title}className="border-t border-[#d9c7a0] px-5 py-8 sm:px-10 print:px-0">
       <h2 className="font-serif text-2xl font-semibold text-[#6d1f2b]">{title}</h2>
       {note ? <p className="mt-1 max-w-3xl text-sm text-stone-600">{note}</p> : null}
       <div className="mt-5">{children}</div>
@@ -165,6 +167,7 @@ function Charts({ report }: { report: Report }) {
   ];
   return (
     <Section
+      id="charts"
       title="Birth Charts"
       note="North Indian style. The top diamond is the 1st house and houses run anticlockwise; the small number in each house is the sign (1 Aries to 12 Pisces)."
     >
@@ -233,9 +236,39 @@ function Glossary() {
   );
 }
 
+function PersonalKundlis({ report }: { report: Report }) {
+  const partners = [
+    { name: report.boyName, data: report.boy },
+    { name: report.girlName, data: report.girl },
+  ];
+  const [a, b] = partners.map((p) => numerologyProfile(p.data.birth.date ?? "2000-01-01", p.name));
+  return (
+    <Section id="people" title="Each Person in Detail" note="Tap a heading to open it.">
+      <p className="mb-6 rounded-xl border border-[#d9c7a0] bg-white/60 p-4 text-sm">
+        <strong>Numerology match:</strong> Mulank {a[0].number} with {b[0].number}: {numberHarmony(a[0].number, b[0].number)}.
+        Bhagyank {a[1].number} with {b[1].number}: {numberHarmony(a[1].number, b[1].number)}. This is separate from the 36 gunas.
+      </p>
+      <div className="flex flex-col gap-8">
+        {partners.map((p, i) => (
+          <div key={i}>
+            <h3 className="mb-3 font-serif text-xl font-semibold text-stone-900">{p.name}</h3>
+            <KundliDetails kundli={p.data.kundli} name={p.name} birthDate={p.data.birth.date} timeKnown={Boolean(p.data.birth.time)} />
+          </div>
+        ))}
+      </div>
+    </Section>
+  );
+}
+
+const JUMPS: [string, string][] = [
+  ["highlights", "Highlights"], ["gunas", "36 Gunas"], ["manglik", "Manglik"], ["charts", "Charts"],
+  ["people", "Each person"], ["advice", "Advice"], ["remedies", "Remedies"],
+];
+
 function KootaTable({ result }: { result: AshtaKootaResult }) {
   return (
     <Section
+      id="gunas"
       title="Ashta Koota (36 Gunas)"
       note="A zero in Gana, Bhakoot or Nadi is a dosha. Its points are restored only when a named cancellation rule (Bhanga) applies."
     >
@@ -252,7 +285,12 @@ function KootaTable({ result }: { result: AshtaKootaResult }) {
                   <span className="block text-xs font-normal text-stone-500">{KOOTA_DISPLAY_TITLES[k.koota]}: {PLAIN_MEANING[k.koota]}</span>
                 </td>
                 <td className="py-3 pr-3 tabular-nums">{k.rawScore} / {k.max}</td>
-                <td className="py-3 pr-3 font-semibold tabular-nums">{k.effectiveScore} / {k.max}</td>
+                <td className="py-3 pr-3 font-semibold tabular-nums">
+                  {k.effectiveScore} / {k.max}
+                  <span className="mt-1 block h-1.5 w-16 rounded bg-stone-200">
+                    <span className="block h-full rounded bg-[#6d1f2b]" style={{ width: `${(k.effectiveScore / k.max) * 100}%` }} />
+                  </span>
+                </td>
                 <td className="py-3">
                   {k.dosha && k.bhanga ? (
                     <>
@@ -287,6 +325,7 @@ function ManglikAudit({ report }: { report: Report }) {
   ];
   return (
     <Section
+      id="manglik"
       title="Manglik Audit"
       note="Mars is checked from the Lagna, the Moon and Venus (houses 1, 2, 4, 7, 8, 12). Five cancellations are applied: P1 Mars in own or exalted sign, P2 house-and-sign exceptions, P3 Jupiter joining or aspecting Mars, P4 Mars with the Moon, P5 both partners Manglik. Traditions differ on this list."
     >
@@ -320,7 +359,7 @@ function ManglikAudit({ report }: { report: Report }) {
 
 function ConsultationSection({ result }: { result: AshtaKootaResult }) {
   return (
-    <Section title="Consultation, Koota by Koota">
+    <Section id="advice" title="Consultation, Koota by Koota">
       <div className="flex flex-col gap-8">
         {result.list.map((k) => {
           const text = kootaConsultation(k);
@@ -383,7 +422,7 @@ function Upayas({ report }: { report: Report }) {
   }
 
   return (
-    <Section title="Vedic Upayas (Remedies)" note="Shown only for doshas that remain after cancellation. Perform them with a learned pandit; they complement, and never replace, medical care and honest conversation.">
+    <Section id="remedies" title="Vedic Upayas (Remedies)" note="Shown only for doshas that remain after cancellation. Perform them with a learned pandit; they complement, and never replace, medical care and honest conversation.">
       {groups.length ? (
         <div className="flex flex-col gap-6">
           {groups.map((g) => <RemedyGroup key={g.title} {...g} />)}
@@ -425,7 +464,15 @@ function ReportView({ report }: { report: Report }) {
         ) : null}
       </header>
 
-      <Section title="Match Highlights">
+      <nav aria-label="Report sections" className="flex flex-wrap justify-center gap-2 px-5 pb-6 text-xs print:hidden">
+        {JUMPS.map(([id, label]) => (
+          <a key={id} href={`#${id}`} className="rounded-full border border-[#b8922f] px-3 py-1.5 font-semibold text-[#6d1f2b] hover:bg-[#6d1f2b] hover:text-white">
+            {label}
+          </a>
+        ))}
+      </nav>
+
+      <Section id="highlights" title="Match Highlights">
         <div className="grid gap-5 md:grid-cols-2">
           {[
             { heading: "🌟 Strengths", items: strengths, tone: "border-emerald-700/30 bg-emerald-50", empty: "No koota reaches three quarters of its points." },
@@ -441,9 +488,10 @@ function ReportView({ report }: { report: Report }) {
         </div>
       </Section>
 
-      <Charts report={report} />
       <KootaTable result={result} />
       <ManglikAudit report={report} />
+      <Charts report={report} />
+      <PersonalKundlis report={report} />
       <ConsultationSection result={result} />
       <Upayas report={report} />
       <Glossary />

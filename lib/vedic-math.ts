@@ -118,6 +118,8 @@ export type SiderealPlanetName =
   | "Ketu";
 
 export interface SiderealPlanet {
+  /** Apparently moving backwards. */
+  retrograde?: boolean;
   /** Body name. */
   name: SiderealPlanetName;
   /**
@@ -248,6 +250,8 @@ export interface Kundli {
   sunSiderealLongitude: number;
   /** NAVAMSA (D9) divisional chart for ALL planets + ascendant. */
   navamsa: NavamsaChart;
+  /** Sade Sati periods for 100 years from birth. */
+  sadeSati: SadeSatiPeriod[];
 }
 
 /** Accepted date inputs. */
@@ -608,13 +612,42 @@ const SWE_BODIES: ReadonlyArray<{ name: SiderealPlanetName; id: number }> = [
 
 /** One body. Fails loudly instead of silently using the lower-precision fallback. */
 function position(jdUt: number, id: number, sidereal: boolean) {
-  const flags = swe.constants.SEFLG_SWIEPH | (sidereal ? swe.constants.SEFLG_SIDEREAL : 0);
+  const flags =
+    swe.constants.SEFLG_SWIEPH | swe.constants.SEFLG_SPEED | (sidereal ? swe.constants.SEFLG_SIDEREAL : 0);
   const result = swe.calc_ut(jdUt, id, flags);
   const isNode = id === swe.constants.SE_MEAN_NODE;
   if (result.flag < 0 || (!isNode && !(result.flag & swe.constants.SEFLG_SWIEPH))) {
     throw new RangeError(`Swiss Ephemeris data unavailable for this date (supported: 1800-2399). ${result.error}`);
   }
-  return { longitude: normalizeDegrees(result.data[0]), latitude: result.data[1] };
+  return { longitude: normalizeDegrees(result.data[0]), latitude: result.data[1], speed: result.data[3] };
+}
+
+export interface SadeSatiPeriod {
+  /** Rising: Saturn 12th from the Moon; Peak: over the Moon sign; Setting: 2nd. */
+  phase: "Rising" | "Peak" | "Setting";
+  start: string;
+  end: string;
+}
+
+/** Saturn's passes through the 12th, 1st and 2nd signs from the Moon (to the nearest 5 days). */
+function sadeSatiPeriods(birthJd: number, moonSignIndex: number): SadeSatiPeriod[] {
+  const phases = ["Rising", "Peak", "Setting"] as const;
+  const isoOf = (jd: number) => new Date((jd - 2440587.5) * 86_400_000).toISOString().slice(0, 10);
+  const lastJd = Math.min(birthJd + 100 * 365.25, 2597000); // stay inside the data files
+  const periods: SadeSatiPeriod[] = [];
+  let current: SadeSatiPeriod | null = null;
+  for (let jd = birthJd; jd < lastJd; jd += 5) {
+    const sign = Math.floor(position(jd, swe.constants.SE_SATURN, true).longitude / 30);
+    const phase = phases[(sign - moonSignIndex + 13) % 12];
+    if (current && current.phase !== phase) current = null;
+    if (!phase) continue;
+    if (!current) {
+      current = { phase, start: isoOf(jd), end: isoOf(jd) };
+      periods.push(current);
+    }
+    current.end = isoOf(jd + 5);
+  }
+  return periods;
 }
 
 function makeSiderealPlanet(
@@ -974,7 +1007,9 @@ export function calculateKundli(
   const planets: SiderealPlanet[] = SWE_BODIES.map(({ name, id }) => {
     const sidereal = position(jdUt, id, true);
     const tropical = position(jdUt, id, false);
-    return makeSiderealPlanet(name, sidereal.longitude, tropical.longitude, sidereal.latitude, ayanamsaValue);
+    const planet = makeSiderealPlanet(name, sidereal.longitude, tropical.longitude, sidereal.latitude, ayanamsaValue);
+    planet.retrograde = sidereal.speed < 0;
+    return planet;
   });
   const rahu = planets[planets.length - 1];
   planets.push(
@@ -983,6 +1018,10 @@ export function calculateKundli(
 
   const siderealPlanets = {} as Record<SiderealPlanetName, SiderealPlanet>;
   for (const p of planets) siderealPlanets[p.name] = p;
+  // The mean nodes always move backwards.
+  siderealPlanets.Rahu.retrograde = true;
+  siderealPlanets.Ketu.retrograde = true;
+  const sadeSati = sadeSatiPeriods(jdUt, siderealPlanets.Moon.signIndex);
 
   /* ---- ascendant (lagna) ---- */
   const ascSidereal = normalizeDegrees(
@@ -1039,5 +1078,6 @@ export function calculateKundli(
     moonSiderealLongitude: moonSidereal,
     sunSiderealLongitude: siderealPlanets.Sun.siderealLongitude,
     navamsa,
+    sadeSati,
   };
 }
