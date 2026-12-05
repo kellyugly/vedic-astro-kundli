@@ -35,7 +35,7 @@ export function basicDetails(k: Kundli, birthDate: string | null): [string, stri
     : "—";
   const yoni = yoniOf(moon.nakshatraIndex);
   return [
-    ["Weekday", weekday],
+    ["Calendar weekday", weekday],
     ["Tithi (lunar day)", tithi === 14 ? "Purnima (full moon)" : tithi === 29 ? "Amavasya (new moon)" : `${tithi < 15 ? "Shukla" : "Krishna"} ${TITHIS[tithi % 15]}`],
     ["Yoga", yoga],
     ["Karana", karana],

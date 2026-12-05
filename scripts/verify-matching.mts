@@ -73,6 +73,13 @@ for (const boy of moons) {
   }
 }
 
+/* A koota-by-koota result checked against an AstroSage matching report: 21 of 36. */
+const reference = computeAshtaKoota(
+  { rashiIndex: 7, nakshatraIndex: 17, pada: 1, degreeInSign: 18.7 },
+  { rashiIndex: 3, nakshatraIndex: 7, pada: 1, degreeInSign: 4.3 },
+);
+assert.deepEqual(reference.list.map((k) => k.effectiveScore), [1, 1, 3, 3, 4, 1, 0, 8]);
+
 /* Manglik: Mars in the 7th (Libra) from an Aries Lagna with no relief is active. */
 const base = { marsSignIndex: 6, lagnaSignIndex: 0, moonSignIndex: 4, venusSignIndex: 4, jupiterSignIndex: 7 };
 assert.equal(computeManglik(base).manglik, true);

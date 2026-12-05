@@ -353,6 +353,13 @@ function ManglikAudit({ report }: { report: Report }) {
         ))}
       </div>
       <p className="mt-4 text-sm font-semibold text-stone-800">{report.manglik.match.note}</p>
+      {partners.some((p) => p.data.manglik.cancelled) ? (
+        <p className="mt-2 rounded-lg border border-amber-600/40 bg-amber-100 p-3 text-sm text-amber-900">
+          Please note: {partners.filter((p) => p.data.manglik.cancelled).map((p) => p.name).join(" and ")} has Mars in a Manglik
+          position that is cancelled by the rules above. Services that do not apply these cancellations may still report a low
+          Mangal Dosha, so confirm this point with your astrologer.
+        </p>
+      ) : null}
     </Section>
   );
 }
