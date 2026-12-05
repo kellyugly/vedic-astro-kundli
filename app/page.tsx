@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import type { FormEvent } from "react";
-import Link from "next/link";
 import { KundliChart } from "@/components/KundliChart";
 import { KundliDetails } from "@/components/KundliDetails";
 import { BirthPlaceSearch, type BirthPlace } from "@/components/BirthPlaceSearch";
@@ -79,10 +78,6 @@ export default function Home() {
         <p className="mx-auto mt-5 max-w-2xl text-base leading-7 text-zinc-400 sm:text-lg">
           {t("Accurate Swiss Ephemeris calculations and clear guidance for your birth chart and marriage matching.")}
         </p>
-        <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <a href="#kundli" className="rounded-full bg-gradient-to-r from-amber-300 to-orange-400 px-6 py-3 font-semibold text-zinc-950 transition hover:scale-105">{t("Make my Kundli")}</a>
-          <Link href="/matching" className="rounded-full border border-white/20 px-6 py-3 font-semibold transition hover:bg-white/10">{t("Match two Kundlis")}</Link>
-        </div>
       </section>
 
       <section className="grid gap-4 sm:grid-cols-3">

@@ -9,6 +9,7 @@ import { useRef, useState } from "react";
 import Link from "next/link";
 import type { FormEvent, ReactNode } from "react";
 import { useT } from "@/lib/i18n";
+import { useStored } from "@/lib/match-store";
 import { HEADINGS, READINGS } from "@/lib/consultations-i18n";
 import { FAMILY_CHECKLIST, panditChecks } from "@/lib/pandit";
 
@@ -424,25 +425,25 @@ function ConsultationSection({ result }: { result: AshtaKootaResult }) {
   const keys = Object.keys(CONSULTATION_HEADINGS) as (keyof Consultation)[];
   return (
     <Section id="advice" title="Consultation, Koota by Koota">
-      <div className="flex flex-col gap-8">
+      <div className="flex flex-col gap-3">
         {result.list.map((k) => {
           const band = consultationBand(k);
           const english = kootaConsultation(k);
           const bands = lang === "en" ? null : READINGS[lang][k.koota];
           const local = bands ? (band === "mixed" ? (bands.mixed ?? bands.support) : bands[band]) : null;
           return (
-            <article key={k.koota}>
-              <h3 className="flex flex-wrap items-baseline justify-between gap-2 border-b border-stone-200 pb-2 font-serif text-lg font-semibold text-stone-900">
+            <details key={k.koota} className="rounded-2xl border border-[#d9c7a0] bg-white/60 px-5 py-4">
+              <summary className="flex cursor-pointer flex-wrap items-baseline justify-between gap-2 font-serif text-lg font-semibold text-stone-900">
                 <span>{lang === "en" ? KOOTA_DISPLAY_TITLES[k.koota] : null} <span className={lang === "en" ? "text-sm font-normal text-stone-500" : ""}>{t(KOOTA_PROFESSIONAL[k.koota].kootaLabel)}</span></span>
                 <span className="text-base tabular-nums text-[#6d1f2b]">{k.effectiveScore} / {k.max}</span>
-              </h3>
+              </summary>
               {keys.map((key, i) => (
                 <div key={key} className="mt-3 max-w-3xl">
                   <h4 className="text-xs font-semibold uppercase tracking-wider text-[#8a6a1f]">{lang === "en" ? CONSULTATION_HEADINGS[key] : HEADINGS[lang][i]}</h4>
                   <p className="mt-1 text-[15px] leading-8 text-stone-700">{local ? local[i] : english[key]}</p>
                 </div>
               ))}
-            </article>
+            </details>
           );
         })}
       </div>
@@ -569,8 +570,8 @@ function PanditSection({ report }: { report: Report }) {
 }
 
 const TABS: [string, string][] = [
-  ["overview", "Overview"], ["gunas", "36 Gunas"], ["pandit", "Pandit checks"], ["manglik", "Manglik"],
-  ["connection", "Connection"], ["charts", "Charts"], ["people", "Each person"], ["advice", "Advice"], ["remedies", "Remedies"],
+  ["overview", "Overview"], ["gunas", "36 Gunas"], ["pandit", "Pandit checks"],
+  ["connection", "Connection"], ["charts", "Charts"], ["remedies", "Remedies"],
 ];
 
 /** One tab's content; every tab prints. */
@@ -581,6 +582,9 @@ function Panel({ id, tab, children }: { id: string; tab: string; children: React
 function ReportView({ report }: { report: Report }) {
   const { t, lang } = useT();
   const [tab, setTab] = useState("overview");
+  const [now] = useState(() => Date.now());
+  const checks = panditChecks(report.boy.kundli, report.girl.kundli, report.boyName, report.girlName,
+    [Boolean(report.boy.birth.time), Boolean(report.girl.birth.time)], now);
   const tabsTop = useRef<HTMLDivElement>(null);
   const openTab = (id: string) => {
     setTab(id);
@@ -607,14 +611,8 @@ function ReportView({ report }: { report: Report }) {
         <p className="mt-2 text-xs text-stone-500">
           {[report.boy, report.girl].map((p, i) => `${p.birth.date}${p.birth.time ? `, ${p.birth.time}` : ""}, ${i ? report.girlPlace : report.boyPlace}`).join("  ·  ")}
         </p>
-        <div className="mx-auto mt-6 grid h-40 w-40 place-items-center rounded-full" style={{ background: `conic-gradient(#6d1f2b ${(result.totalScore / 36) * 360}deg, #e7ddc7 0)` }}>
-          <div className="grid h-32 w-32 place-items-center rounded-full bg-[#fbf7ee]">
-            <p className="font-serif text-4xl font-semibold tabular-nums text-stone-900">
-              {result.totalScore}<span className="text-lg text-stone-400"> / 36</span>
-            </p>
-          </div>
-        </div>
-        <p className="mt-3 text-lg font-semibold text-[#6d1f2b]">{t(result.verdict)}</p>
+        {/* On screen the score is in the overview tile; paper has no tiles. */}
+        <p className="mt-3 hidden text-lg font-semibold print:block">{result.totalScore} / 36 · {t(result.verdict)}</p>
         {result.rawTotalScore !== result.totalScore ? (
           <p className="text-xs text-stone-500">{t("{n} / 36 before dosha cancellation", { n: result.rawTotalScore })}</p>
         ) : null}
@@ -637,6 +635,21 @@ function ReportView({ report }: { report: Report }) {
       </div>
 
       <Panel id="overview" tab={tab}>
+        <div className="grid gap-4 px-5 pt-8 sm:grid-cols-3 sm:px-10 print:hidden">
+          {[
+            { tab: "gunas", title: "36 Gunas", value: `${result.totalScore} / 36`, note: t(result.verdict) },
+            { tab: "pandit", title: "Manglik", value: match.compatible ? "✓" : "!", note: manglikLine },
+            { tab: "pandit", title: "Pandit checks", value: `${checks.filter((c) => c.good).length} / ${checks.length}`, note: t("Supportive") },
+          ].map((tile) => (
+            <button key={tile.title} type="button" onClick={() => openTab(tile.tab)}
+              className="group rounded-3xl border border-[#d9c7a0] bg-white p-5 text-left shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
+              <span className="text-xs font-bold uppercase tracking-widest text-[#8a6a1f]">{t(tile.title)}</span>
+              <span className="mt-2 block font-serif text-4xl font-semibold text-[#6d1f2b]">{tile.value}</span>
+              <span className="mt-1 block text-sm text-stone-600">{tile.note}</span>
+              <span aria-hidden className="mt-3 block text-[#6d1f2b] transition group-hover:translate-x-1">→</span>
+            </button>
+          ))}
+        </div>
       <Section id="highlights" title="Match Highlights">
         <div className="grid gap-5 md:grid-cols-2">
           {[
@@ -654,16 +667,22 @@ function ReportView({ report }: { report: Report }) {
       </Section>
 
       </Panel>
-      <Panel id="gunas" tab={tab}><KootaTable result={result} /></Panel>
-      <Panel id="pandit" tab={tab}><PanditSection report={report} /></Panel>
-      <Panel id="manglik" tab={tab}><ManglikAudit report={report} /></Panel>
+      <Panel id="gunas" tab={tab}>
+        <KootaTable result={result} />
+        <ConsultationSection result={result} />
+      </Panel>
+      <Panel id="pandit" tab={tab}>
+        <PanditSection report={report} />
+        <ManglikAudit report={report} />
+      </Panel>
       <Panel id="connection" tab={tab}>
         <Connection report={report} />
         {report.remarriage ? <Remarriage report={report} /> : null}
       </Panel>
-      <Panel id="charts" tab={tab}><Charts report={report} /></Panel>
-      <Panel id="people" tab={tab}><PersonalKundlis report={report} /></Panel>
-      <Panel id="advice" tab={tab}><ConsultationSection result={result} /></Panel>
+      <Panel id="charts" tab={tab}>
+        <Charts report={report} />
+        <PersonalKundlis report={report} />
+      </Panel>
       <Panel id="remedies" tab={tab}>
         <Upayas report={report} />
         <Glossary />
@@ -792,10 +811,23 @@ const PAGE_TITLES: Record<Mode, string> = { full: "Kundli Matching", gunas: "36 
 
 export function MatchExperience({ mode }: { mode: Mode }) {
   const { t } = useT();
-  const [boy, setBoy] = useState<PersonForm>(EMPTY_PERSON);
-  const [girl, setGirl] = useState<PersonForm>(EMPTY_PERSON);
-  const [report, setReport] = useState<Report | null>(null);
-  const [remarriage, setRemarriage] = useState(false);
+  const [boy, storeBoy] = useStored<PersonForm>("match-boy", EMPTY_PERSON);
+  const [girl, storeGirl] = useStored<PersonForm>("match-girl", EMPTY_PERSON);
+  const [report, setReport] = useStored<Report | null>("match-report", null);
+  const [remarriage, storeRemarriage] = useStored<boolean>("match-remarriage", false);
+  // Changing any detail clears the old result, so it can't be mistaken for the new one.
+  const setBoy = (next: PersonForm) => {
+    if (JSON.stringify(next) !== JSON.stringify(boy)) setReport(null);
+    storeBoy(next);
+  };
+  const setGirl = (next: PersonForm) => {
+    if (JSON.stringify(next) !== JSON.stringify(girl)) setReport(null);
+    storeGirl(next);
+  };
+  const setRemarriage = (next: boolean) => {
+    storeRemarriage(next);
+    if (report) setReport({ ...report, remarriage: next });
+  };
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
