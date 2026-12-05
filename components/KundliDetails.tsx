@@ -3,6 +3,7 @@
 /** Detailed birth chart for one person, on a light "paper" surface. */
 
 import { useState } from "react";
+import { useT } from "@/lib/i18n";
 import type { ReactNode } from "react";
 import type { Kundli, SiderealPlanetName } from "@/lib/vedic-math";
 import {
@@ -20,11 +21,12 @@ import {
 const PLANETS: SiderealPlanetName[] = ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Rahu", "Ketu"];
 
 function Block({ title, hint, children, open = false }: { title: string; hint: string; children: ReactNode; open?: boolean }) {
+  const { t, lang } = useT();
   return (
     <details open={open} className="rounded-xl border border-[#d9c7a0] bg-white/60 p-4">
       <summary className="cursor-pointer">
-        <span className="font-serif text-lg font-semibold text-[#6d1f2b]">{title}</span>
-        <span className="block text-sm text-stone-600">{hint}</span>
+        <span className="font-serif text-lg font-semibold text-[#6d1f2b]">{t(title)}</span>
+        {lang === "en" ? <span className="block text-sm text-stone-600">{hint}</span> : null}
       </summary>
       <div className="mt-4 text-sm text-stone-700">{children}</div>
     </details>
@@ -32,6 +34,7 @@ function Block({ title, hint, children, open = false }: { title: string; hint: s
 }
 
 function Table({ head, rows }: { head: string[]; rows: (string | number)[][] }) {
+  const { names } = useT();
   return (
     <div className="overflow-x-auto">
       <table className="w-full min-w-[420px] text-left">
@@ -41,7 +44,7 @@ function Table({ head, rows }: { head: string[]; rows: (string | number)[][] }) 
         <tbody>
           {rows.map((row, i) => (
             <tr key={i} className="border-t border-stone-200">
-              {row.map((cell, j) => <td key={j} className="py-1.5 pr-3">{cell}</td>)}
+              {row.map((cell, j) => <td key={j} className="py-1.5 pr-3">{typeof cell === "string" ? names(cell) : cell}</td>)}
             </tr>
           ))}
         </tbody>
@@ -53,6 +56,7 @@ function Table({ head, rows }: { head: string[]; rows: (string | number)[][] }) 
 export function KundliDetails({ kundli, name, birthDate, timeKnown }: {
   kundli: Kundli; name: string; birthDate: string | null; timeKnown: boolean;
 }) {
+  const { t, names } = useT();
   const [now] = useState(() => Date.now());
   const today = new Date(now).toISOString().slice(0, 10);
   const dashas = vimshottari(kundli, now);
@@ -73,8 +77,8 @@ export function KundliDetails({ kundli, name, birthDate, timeKnown }: {
         <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
           {basicDetails(kundli, birthDate).map(([label, value]) => (
             <div key={label} className="flex justify-between gap-3 border-b border-stone-200 pb-1">
-              <dt className="text-stone-500">{label}</dt>
-              <dd className="text-right font-medium text-stone-900">{value}</dd>
+              <dt className="text-stone-500">{t(label)}</dt>
+              <dd className="text-right font-medium text-stone-900">{names(value)}</dd>
             </div>
           ))}
         </dl>
