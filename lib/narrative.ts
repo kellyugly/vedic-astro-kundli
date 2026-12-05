@@ -291,7 +291,7 @@ const PROFILES: Record<KootaName, KootaProfile> = {
         "Zero Tara suggests picking financial dates carefully, avoiding reckless risk, and reading weak financial signs as a prompt for remedy rather than verdict; Vipat/Pratyari/Vadha name danger/obstacle/loss in timing, not guaranteed loss. No hard dosha; light shanti + careful muhurta suffice.",
     },
     classicalNote:
-      "Tara Koota, 3 points. Nakshatra distance counted BOTH ways; 9 taras; favourable 2,4,6,8,9; 1.5 per favourable side; Vipat/Pratyari/Vadha inauspicious; Janma neutral. No hard dosha; remedy = shanti + auspicious timing.",
+      "Tara Koota, 3 points. Nakshatra distance counted BOTH ways; 9 taras; favourable 1,2,4,6,8,9; 1.5 per favourable side; Vipat/Pratyari/Vadha inauspicious. No hard dosha; remedy = shanti + auspicious timing.",
   },
 
   /* ============================ 4. YONI (4) ============================ */
@@ -334,7 +334,7 @@ const PROFILES: Record<KootaName, KootaProfile> = {
         "Zero Yoni does not imply poverty; a physically draining mismatch can sap energy for work over time, which is addressed by communication, shared rest, and accommodation rather than ritual. Finances are read from Bhakoot/Tara/Graha Maitri/Gana.",
     },
     classicalNote:
-      "Yoni Koota, 4 points. 14 animals with sex; 7 classical enemy (vaira) pairs. 4 same-animal-opposite-sex / 3 same-animal-same-sex / 1 neutral / 0 enemy. Primary domain: physical & intimate compatibility; no health or wealth claims.",
+      "Yoni Koota, 4 points. 14 animals with sex; 7 classical enemy (vaira) pairs. Standard 14×14 table, 4 (same animal) down to 0 (enemy). Primary domain: physical & intimate compatibility; no health or wealth claims.",
   },
 
   /* ====================== 5. GRAHA MAITRI (5) ====================== */
@@ -1136,6 +1136,37 @@ export const MANGAL_DOSHA_REMEDIES: VedicRemedy[] = [
     note: "Both-clear or both-Manglik pairing; honest communication.",
   },
 ];
+
+/** Remedies for an uncancelled Gana Dosha. */
+export const GANA_DOSHA_REMEDIES: VedicRemedy[] = [
+  {
+    title: "Gauri-Shankar Puja",
+    dosha: "Koota",
+    deity: "Lord Shiva & Goddess Parvati",
+    mantra: "Om Gauri Shankaraya Namah (108×)",
+    practice: "Both partners offer Gauri-Shankar puja together for harmony of temperament.",
+    timing: "Mondays; before the wedding.",
+  },
+  {
+    title: "Ganesha Invocation & Calm Conduct",
+    dosha: "Koota",
+    deity: "Lord Ganesha",
+    mantra: "Om Gam Ganapataye Namah (108×)",
+    practice: "Invoke Ganesha before shared undertakings, and agree to pause any quarrel before it escalates.",
+    timing: "Wednesdays.",
+  },
+];
+
+/** Planetary (beej) mantra remedy for Mars. */
+export const MANGAL_BEEJ_REMEDY: VedicRemedy = {
+  title: "Mangal Beej Mantra & Tuesday Daan",
+  dosha: "Mangal",
+  deity: "Mars (Mangal)",
+  mantra: "Om Kraam Kreem Kraum Sah Bhaumaya Namah (108×)",
+  practice: "The Manglik partner recites the Mars seed mantra and offers charity on Tuesdays.",
+  donation: "Red lentils (masoor dal); jaggery; red cloth.",
+  timing: "Tuesdays.",
+};
 
 /* ---------------------------------------------------------------------------
  * Base narratives + score-keyed grids (built after remedy tables)

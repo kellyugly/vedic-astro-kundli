@@ -1,49 +1,21 @@
 /**
- * lib/vedic-math.ts
+ * lib/vedic-math.ts  (server only: uses the native Swiss Ephemeris)
  * ---------------------------------------------------------------------------
- * Vedic (Jyotish) astronomical mathematics built on top of `astronomy-engine`.
+ * calculateKundli(date, time, lat, lon) -> Kundli
  *
- * Core export:
- *   calculateKundli(date, time, lat, lon) -> Kundli
- *
- * What it computes
- *   - Sidereal planets (Lahiri Ayanamsa): apparent geocentric ecliptic
- *     longitudes from astronomy-engine, converted from the tropical zodiac to
- *     the sidereal zodiac by subtracting the Lahiri (Chitrapaksha) ayanamsa.
- *   - Ascendant / Lagna: ecliptic-of-date longitude rising on the eastern
- *     horizon, derived from Local Sidereal Time (LST = Greenwich apparent
- *     sidereal time + observer longitude), latitude and true obliquity.
- *     Both tropical and sidereal values are returned.
- *   - Moon Nakshatra: the 27-fold lunar mansion of the sidereal Moon
- *     (Ashwini ... Revati), including pada (quarter), index, lord, and the
- *     Moon's position within the nakshatra.
- *   - NAVAMSA (D9): the 9-fold divisional chart. Every sign is split into 9
- *     parts of 3 deg 20'; D9 signs are found by rashi modality (Movable /
- *     Fixed / Dual), using integer arcseconds for boundary safety. D9
- *     positions are computed for ALL planets (classical + Rahu/Ketu + outer)
- *     AND the ascendant; see `kundli.navamsa` (NavamsaChart) and per-planet
- *     `planet.navamsa` (NavamsaPlacement). Helpers: `getNavamsa`,
- *     `navamsaSignIndex`, `navamsaNumber`, `navamsaStartSign`,
- *     `rashiModality`, `computeNavamsaChart`, `NAVAMSA_SPAN_DEG`, ...
- *
- * Time system
- *   `date` + `time` are interpreted as **UTC** (Universal Time) unless an
- *   explicit UTC offset is embedded in the strings (e.g. "1990-05-15" +
- *   "14:30+05:30", or ISO "1990-05-15T14:30:00+05:30"). No civil-timezone
- *   database is applied; callers in a local timezone must convert to UTC (or
- *   include an offset) themselves. `lon` is geographic longitude, east
- *   positive, used for LST; it is NOT used to infer a timezone.
- *
- * Conventions
- *   - All angles are in degrees; longitudes are normalized to [0, 360).
- *   - Ecliptic longitude is apparent geocentric, ecliptic-of-date.
- *   - Tropical longitude minus sidereal longitude == ayanamsa (mod 360).
- *   - Latitude `lat` is geographic degrees north (+) / south (-), [-90, 90].
- *   - Longitude `lon` is geographic degrees east (+) / west (-).
+ * Positions, ascendant and Chitra Paksha (Lahiri) ayanamsa come from the
+ * Swiss Ephemeris with the data files in ./ephe (years 1800-2399).
+ * Rahu is the mean lunar node. Houses are whole-sign.
+ * `date` + `time` are UTC unless they carry an offset such as "+05:30".
  * ---------------------------------------------------------------------------
  */
 
-import * as Astronomy from "astronomy-engine";
+import path from "node:path";
+import * as swe from "sweph";
+import { NAKSHATRAS, NAKSHATRA_LORDS, ZODIAC_SIGNS, type NakshatraName, type ZodiacSign } from "./zodiac.ts";
+
+export { NAKSHATRAS, NAKSHATRA_LORDS, ZODIAC_SIGNS };
+export type { NakshatraName, ZodiacSign };
 
 /* ---------------------------------------------------------------------------
  * Constants
@@ -123,196 +95,8 @@ export const JULIAN_YEAR_DAYS = 365.25;
 /** Days in a Julian century. */
 export const JULIAN_CENTURY_DAYS = 36525;
 
-/* ---------------------------------------------------------------------------
- * Lahiri Ayanamsa (Chitrapaksha) — HIGH PRECISION
- *
- * The Lahiri ayanamsa is the angular offset between the tropical and sidereal
- * zodiacs. siderealLongitude = tropicalLongitude - ayanamsa (mod 360).
- *
- * The sidereal zodiac is anchored so that the star Spica (Chitra, alpha
- * Virginis) sits at 180 deg sidereal longitude. Official Lahiri tables
- * (e.g. the Indian Calendar Reform Committee, 1955; Swiss Ephemeris
- * SE_SIDM_LAHIRI; Indian Astronomical Ephemeris) publish a smooth value.
- *
- * CLASSICAL LAHIRI ANCHOR (full double precision, nothing rounded):
- *   value(J2000.0) = 23 deg 51' 11.0"  = 23.85305556... deg   (Spica @ 180°)
- *   nominal classical rate = 50.2564 arcsec / Julian year
- *                    (Indian Astronomical Ephemeris precession; ~1° / 71.6 yr)
- *
- * HIGH-PRECISION MODEL implemented here:
- *   ayanamsa(T) = LAHIRI_AYANAMSA_J2000_DEG + accumulatedPrecessionArcsec(T)/3600
- *
- *   accumulatedPrecessionArcsec(T) =
- *       CLASSICAL Lahiri rate (50.2564″/yr × 100 = 5025.64″/cy, applied
- *       linearly — matches Swiss-Ephemeris Lahiri / ICRC-1955 / Indian
- *       Astronomical Ephemeris; this is the rate AstroSage uses)
- *     + IAU-2006 higher-order curvature from the precession-in-longitude
- *       p_A series (Capitaine, Wallace & Chapront 2003 / P03; SOFA iauP06e):
- *           + 1.1054348 T² + 0.00007964 T³ − 0.000023857 T⁴ − 0.0000000383 T⁵
- *
- *   with T = Julian centuries of Terrestrial Time (TT) since J2000.0.
- *   Pure IAU-2006 p_A(T) (rate ~5028.796195″/cy) is also exported as
- *   `iau2006PrecessionArcsec`. No rounding anywhere; time uses
- *   astronomy-engine's Terrestrial Time (AstroTime.tt, days since J2000.0
- *   TT); tropical apparent-of-date longitudes already carry nutation.
- *
- * J2000.0 = 2000-01-01 12:00 TT.
- * Verified: reproduces 23°51'11.0" at J2000.0, accumulated precession is
- * smooth back to 1956, and sidereal Moon is in Uttara Ashadha for
- * 1990-05-15 08:30 Delhi (IST) — matching AstroSage's Lahiri.
- * ------------------------------------------------------------------------- */
-
 /** Ayanamsa name. */
 export const AYANAMSA_NAME = "Lahiri";
-
-/** Lahiri ayanamsa at J2000.0 in degrees (23°51'11.0" = 23.85305556...). */
-export const LAHIRI_AYANAMSA_J2000_DEG = 23.85305556;
-
-/** Classical nominal Lahiri precession, arcseconds per Julian year. */
-export const LAHIRI_PRECESSION_ARCSEC_PER_YEAR = 50.2564;
-
-/** Classical nominal Lahiri precession, degrees per Julian year. */
-export const LAHIRI_PRECESSION_DEG_PER_YEAR =
-  LAHIRI_PRECESSION_ARCSEC_PER_YEAR / 3600;
-
-/* ---- IAU-2006 precession in longitude p_A(T), accumulated, arcseconds ---- */
-
-/** p_A coefficient of T¹, arcseconds per Julian century (5028.796195). */
-export const IAU2006_PA_T1_ARCSEC_PER_CENTURY = 5028.796195;
-/** p_A coefficient of T² (1.1054348). */
-export const IAU2006_PA_T2 = 1.1054348;
-/** p_A coefficient of T³ (0.00007964). */
-export const IAU2006_PA_T3 = 0.00007964;
-/** p_A coefficient of T⁴ (-0.000023857). */
-export const IAU2006_PA_T4 = -0.000023857;
-/** p_A coefficient of T⁵ (-0.0000000383). */
-export const IAU2006_PA_T5 = -0.0000000383;
-
-/**
- * Pure IAU-2006 accumulated precession in longitude p_A(T), arcseconds
- * (full P03 series; rate ~5028.796195″/cy). Exposed for reference/parity.
- */
-export function iau2006PrecessionArcsec(julianCenturiesTT: number): number {
-  if (!Number.isFinite(julianCenturiesTT)) {
-    throw new TypeError(`T must be finite, got ${julianCenturiesTT}`);
-  }
-  const T = julianCenturiesTT;
-  const T2 = T * T;
-  return (
-    IAU2006_PA_T1_ARCSEC_PER_CENTURY * T +
-    IAU2006_PA_T2 * T2 +
-    IAU2006_PA_T3 * T2 * T +
-    IAU2006_PA_T4 * T2 * T2 +
-    IAU2006_PA_T5 * T2 * T2 * T
-  );
-}
-
-/** Days per Julian century for T scaling (T in centuries). */
-const YEARS_PER_CENTURY = 100;
-
-/**
- * HIGH-PRECISION accumulated precession for LAHIRI, arcseconds.
- *
- * = classical Lahiri rate (50.2564″/yr, ICRC-1955 / Indian Astronomical
- *   Ephemeris; matches Swiss-Ephemeris Lahiri) applied LINEARLY,
- * + IAU-2006 higher-order curvature (T²..T⁵) so it is not a naive linear
- *   extrapolation. No rounding; T in Julian centuries TT since J2000.0.
- */
-export function accumulatedPrecessionArcsec(julianCenturiesTT: number): number {
-  if (!Number.isFinite(julianCenturiesTT)) {
-    throw new TypeError(`T must be finite, got ${julianCenturiesTT}`);
-  }
-  const T = julianCenturiesTT;
-  const T2 = T * T;
-  const classicalLinearArcsec = LAHIRI_PRECESSION_ARCSEC_PER_YEAR * YEARS_PER_CENTURY * T; // 5025.64″/cy
-  const iau2006CurvatureArcsec =
-    IAU2006_PA_T2 * T2 +
-    IAU2006_PA_T3 * T2 * T +
-    IAU2006_PA_T4 * T2 * T2 +
-    IAU2006_PA_T5 * T2 * T2 * T;
-  return classicalLinearArcsec + iau2006CurvatureArcsec;
-}
-
-/** Lahiri ayanamsa in degrees at Julian centuries TT since J2000.0. */
-export function lahiriAyanamsaAtJulianCenturies(julianCenturiesTT: number): number {
-  return (
-    LAHIRI_AYANAMSA_J2000_DEG +
-    accumulatedPrecessionArcsec(julianCenturiesTT) / 3600
-  );
-}
-
-/* ---------------------------------------------------------------------------
- * Zodiac signs (rashis) — sidereal, Aries = 0
- * ------------------------------------------------------------------------- */
-
-export const ZODIAC_SIGNS = [
-  "Aries",
-  "Taurus",
-  "Gemini",
-  "Cancer",
-  "Leo",
-  "Virgo",
-  "Libra",
-  "Scorpio",
-  "Sagittarius",
-  "Capricorn",
-  "Aquarius",
-  "Pisces",
-] as const;
-
-export type ZodiacSign = (typeof ZODIAC_SIGNS)[number];
-
-/* ---------------------------------------------------------------------------
- * Nakshatras — 27 lunar mansions, Ashwini = 0 at sidereal 0° Aries
- * ------------------------------------------------------------------------- */
-
-export const NAKSHATRAS = [
-  "Ashwini",
-  "Bharani",
-  "Krittika",
-  "Rohini",
-  "Mrigashira",
-  "Ardra",
-  "Punarvasu",
-  "Pushya",
-  "Ashlesha",
-  "Magha",
-  "Purva Phalguni",
-  "Uttara Phalguni",
-  "Hasta",
-  "Chitra",
-  "Swati",
-  "Vishakha",
-  "Anuradha",
-  "Jyeshtha",
-  "Mula",
-  "Purva Ashadha",
-  "Uttara Ashadha",
-  "Shravana",
-  "Dhanishta",
-  "Shatabhisha",
-  "Purva Bhadrapada",
-  "Uttara Bhadrapada",
-  "Revati",
-] as const;
-
-export type NakshatraName = (typeof NAKSHATRAS)[number];
-
-/**
- * Nakshatra ruling planets (Vimshottari dasa lords), repeating every 9.
- * Order begins with Ketu for Ashwini.
- */
-export const NAKSHATRA_LORDS = [
-  "Ketu",
-  "Venus",
-  "Sun",
-  "Moon",
-  "Mars",
-  "Rahu",
-  "Jupiter",
-  "Saturn",
-  "Mercury",
-] as const;
 
 /* ---------------------------------------------------------------------------
  * Types
@@ -416,14 +200,11 @@ export interface AyanamsaInfo {
   value: number;
   /** Alias of `value`. */
   degrees: number;
-  /** Ayanamsa at J2000.0, degrees. */
-  atJ2000: number;
-  /** Nominal classical precession rate, arcsec per Julian year. */
-  precessionArcsecPerYear: number;
+  /** Mean ayanamsa (without nutation), degrees. */
+  meanValue: number;
+
   /** Precision model identifier. */
   model?: string;
-  /** High-precision accumulated precession applied this instant, arcsec. */
-  accumulatedPrecessionArcsec?: number;
 }
 
 export interface Kundli {
@@ -497,25 +278,6 @@ export function normalizeHours(hours: number): number {
   }
   const wrapped = hours % HOURS_PER_DAY;
   return wrapped < 0 ? wrapped + HOURS_PER_DAY : wrapped;
-}
-
-/* ---------------------------------------------------------------------------
- * Ayanamsa
- * ------------------------------------------------------------------------- */
-
-/** Julian centuries (TT) elapsed since J2000.0 for an astronomy-engine time. */
-function julianCenturiesSinceJ2000(time: Astronomy.AstroTime): number {
-  return time.tt / JULIAN_CENTURY_DAYS;
-}
-
-/**
- * HIGH-PRECISION Lahiri (Chitrapaksha) ayanamsa in degrees at the given
- * instant. Classical Lahiri anchor + accumulated IAU-2006 precession in
- * longitude p_A(T); no rounding; Terrestrial Time; Spica-anchored at 180°.
- * @param time astronomy-engine time.
- */
-export function lahiriAyanamsa(time: Astronomy.AstroTime): number {
-  return lahiriAyanamsaAtJulianCenturies(julianCenturiesSinceJ2000(time));
 }
 
 /* ---------------------------------------------------------------------------
@@ -617,7 +379,7 @@ export function navamsaStartSign(rashiIndex: number): number {
   const i = wrapSign(rashiIndex);
   switch (RASHI_MODALITY[i]) {
     case "Movable": return i;
-    case "Fixed": return (i + SIGN_COUNT - 1) % SIGN_COUNT; // +8 mod 12
+    case "Fixed": return (i + 8) % SIGN_COUNT; // 9th sign from itself
     case "Dual": return (i + 4) % SIGN_COUNT;
     default: return i;
   }
@@ -827,62 +589,42 @@ export function computeNavamsaChart(
 }
 
 /* ---------------------------------------------------------------------------
- * Planetary positions
+ * Swiss Ephemeris
  * ------------------------------------------------------------------------- */
 
-/** Bodies pulled directly from astronomy-engine (geocentric apparent). */
-const ASTRONOMY_BODIES: ReadonlyArray<{
-  name: SiderealPlanetName;
-  body: Astronomy.Body;
-}> = [
-  { name: "Sun", body: Astronomy.Body.Sun },
-  { name: "Moon", body: Astronomy.Body.Moon },
-  { name: "Mercury", body: Astronomy.Body.Mercury },
-  { name: "Venus", body: Astronomy.Body.Venus },
-  { name: "Mars", body: Astronomy.Body.Mars },
-  { name: "Jupiter", body: Astronomy.Body.Jupiter },
-  { name: "Saturn", body: Astronomy.Body.Saturn },
-  { name: "Uranus", body: Astronomy.Body.Uranus },
-  { name: "Neptune", body: Astronomy.Body.Neptune },
-  { name: "Pluto", body: Astronomy.Body.Pluto },
+const SWE_BODIES: ReadonlyArray<{ name: SiderealPlanetName; id: number }> = [
+  { name: "Sun", id: swe.constants.SE_SUN },
+  { name: "Moon", id: swe.constants.SE_MOON },
+  { name: "Mercury", id: swe.constants.SE_MERCURY },
+  { name: "Venus", id: swe.constants.SE_VENUS },
+  { name: "Mars", id: swe.constants.SE_MARS },
+  { name: "Jupiter", id: swe.constants.SE_JUPITER },
+  { name: "Saturn", id: swe.constants.SE_SATURN },
+  { name: "Uranus", id: swe.constants.SE_URANUS },
+  { name: "Neptune", id: swe.constants.SE_NEPTUNE },
+  { name: "Pluto", id: swe.constants.SE_PLUTO },
+  { name: "Rahu", id: swe.constants.SE_MEAN_NODE },
 ];
 
-/** Apparent geocentric ecliptic-of-date position of a body. */
-function apparentGeocentric(
-  body: Astronomy.Body,
-  time: Astronomy.AstroTime,
-): { longitude: number; latitude: number } {
-  // aberration = true: apparent direction, and GeoVector always corrects
-  // for light travel time. Converted from EQJ to true ecliptic-of-date.
-  const ecl = Astronomy.Ecliptic(Astronomy.GeoVector(body, time, true));
-  return { longitude: normalizeDegrees(ecl.elon), latitude: ecl.elat };
-}
-
-/**
- * Mean longitude of the Moon's ascending node (Rahu), tropical ecliptic-of-date.
- * Meeus, Astronomical Algorithms, ch. 47 (mean node). T in Julian centuries TT.
- */
-function meanLunarNodeTropical(time: Astronomy.AstroTime): number {
-  const T = time.tt / JULIAN_CENTURY_DAYS;
-  const T2 = T * T;
-  const T3 = T2 * T;
-  const T4 = T3 * T;
-  return normalizeDegrees(
-    125.0445479 -
-      1934.1362891 * T +
-      0.0020754 * T2 +
-      T3 / 467441 -
-      T4 / 60616000,
-  );
+/** One body. Fails loudly instead of silently using the lower-precision fallback. */
+function position(jdUt: number, id: number, sidereal: boolean) {
+  const flags = swe.constants.SEFLG_SWIEPH | (sidereal ? swe.constants.SEFLG_SIDEREAL : 0);
+  const result = swe.calc_ut(jdUt, id, flags);
+  const isNode = id === swe.constants.SE_MEAN_NODE;
+  if (result.flag < 0 || (!isNode && !(result.flag & swe.constants.SEFLG_SWIEPH))) {
+    throw new RangeError(`Swiss Ephemeris data unavailable for this date (supported: 1800-2399). ${result.error}`);
+  }
+  return { longitude: normalizeDegrees(result.data[0]), latitude: result.data[1] };
 }
 
 function makeSiderealPlanet(
   name: SiderealPlanetName,
+  longitude: number,
   tropicalLongitude: number,
   latitude: number,
   ayanamsa: number,
 ): SiderealPlanet {
-  const siderealLongitude = normalizeDegrees(tropicalLongitude - ayanamsa);
+  const siderealLongitude = normalizeDegrees(longitude);
   const sign = getSign(siderealLongitude);
   const nak = getNakshatra(siderealLongitude);
   return {
@@ -917,9 +659,8 @@ function makeSiderealPlanet(
  *   lambda_asc = atan2( -cos(theta),
  *                        sin(eps)*tan(phi) + cos(eps)*sin(theta) )
  *
- * normalized to [0, 360). Verified against a numerical search for the ecliptic
- * point with altitude 0 rising on the eastern horizon (astronomy-engine
- * Horizon). Latitude is clamped just inside the poles to keep tan(phi) finite.
+ * normalized to [0, 360). scripts/verify-matching.mts checks it against Swiss
+ * Ephemeris. Latitude is clamped just inside the poles to keep tan(phi) finite.
  */
 export function ascendantTropical(
   lstDegrees: number,
@@ -932,8 +673,8 @@ export function ascendantTropical(
   const phi =
     Math.max(-89.999999, Math.min(89.999999, latitudeDeg)) * DEG2RAD;
   const eps = obliquityDeg * DEG2RAD;
-  const y = -Math.cos(theta);
-  const x = Math.sin(eps) * Math.tan(phi) + Math.cos(eps) * Math.sin(theta);
+  const y = Math.cos(theta);
+  const x = -(Math.sin(eps) * Math.tan(phi) + Math.cos(eps) * Math.sin(theta));
   return normalizeDegrees(Math.atan2(y, x) / DEG2RAD);
 }
 
@@ -1204,39 +945,50 @@ export function calculateKundli(
   }
   /* ---- instant ---- */
   const instant = parseKundliInstant(date, time);
-  const astroTime = Astronomy.MakeTime(instant);
+  swe.set_ephe_path(path.join(process.cwd(), "ephe"));
+  swe.set_sid_mode(swe.constants.SE_SIDM_LAHIRI, 0, 0);
+  const julian = swe.utc_to_jd(
+    instant.getUTCFullYear(),
+    instant.getUTCMonth() + 1,
+    instant.getUTCDate(),
+    instant.getUTCHours(),
+    instant.getUTCMinutes(),
+    instant.getUTCSeconds() + instant.getUTCMilliseconds() / 1000,
+    swe.constants.SE_GREG_CAL,
+  );
+  const jdUt = julian.data[1];
 
   /* ---- sidereal time ---- */
-  const gast = normalizeHours(Astronomy.SiderealTime(astroTime)); // hours, Greenwich apparent
-  // `lon / 15` hours east; normalizeHours wraps any longitude range.
-  const lst = normalizeHours(gast + lon / 15); // hours, local apparent
-  const lstDegrees = normalizeDegrees(lst * 15); // RAMC
-  const obliquity = Astronomy.e_tilt(astroTime).tobl; // true obliquity, deg
+  const gast = normalizeHours(swe.sidtime(jdUt));
+  const lst = normalizeHours(gast + lon / 15);
+  const lstDegrees = normalizeDegrees(lst * 15);
+  const obliquity = swe.calc_ut(jdUt, swe.constants.SE_ECL_NUT, 0).data[0];
 
-  /* ---- ayanamsa ---- */
-  const ayanamsaValue = lahiriAyanamsa(astroTime);
+  /* ---- ayanamsa: mean value for display; applied value includes nutation ---- */
+  const meanAyanamsa = swe.get_ayanamsa_ex_ut(jdUt, swe.constants.SEFLG_SWIEPH | swe.constants.SEFLG_NONUT).data;
+  const sunTropical = position(jdUt, swe.constants.SE_SUN, false).longitude;
+  const sunSidereal = position(jdUt, swe.constants.SE_SUN, true).longitude;
+  const ayanamsaValue = normalizeDegrees(sunTropical - sunSidereal);
 
-  /* ---- sidereal planets ---- */
-  const planets: SiderealPlanet[] = [];
-
-  for (const { name, body } of ASTRONOMY_BODIES) {
-    const { longitude, latitude } = apparentGeocentric(body, astroTime);
-    planets.push(makeSiderealPlanet(name, longitude, latitude, ayanamsaValue));
-  }
-
-  // Rahu (mean ascending lunar node) & Ketu (opposite). Vedic kundli grahas.
-  const rahuTropical = meanLunarNodeTropical(astroTime);
-  planets.push(makeSiderealPlanet("Rahu", rahuTropical, 0, ayanamsaValue));
+  /* ---- sidereal planets (classical, outer, Rahu, then Ketu opposite) ---- */
+  const planets: SiderealPlanet[] = SWE_BODIES.map(({ name, id }) => {
+    const sidereal = position(jdUt, id, true);
+    const tropical = position(jdUt, id, false);
+    return makeSiderealPlanet(name, sidereal.longitude, tropical.longitude, sidereal.latitude, ayanamsaValue);
+  });
+  const rahu = planets[planets.length - 1];
   planets.push(
-    makeSiderealPlanet("Ketu", normalizeDegrees(rahuTropical + 180), 0, ayanamsaValue),
+    makeSiderealPlanet("Ketu", rahu.siderealLongitude + 180, rahu.tropicalLongitude + 180, 0, ayanamsaValue),
   );
 
   const siderealPlanets = {} as Record<SiderealPlanetName, SiderealPlanet>;
   for (const p of planets) siderealPlanets[p.name] = p;
 
-  /* ---- ascendant (lagna) from LST ---- */
-  const ascTropical = ascendantTropical(lstDegrees, lat, obliquity);
-  const ascSidereal = normalizeDegrees(ascTropical - ayanamsaValue);
+  /* ---- ascendant (lagna) ---- */
+  const ascSidereal = normalizeDegrees(
+    swe.houses_ex2(jdUt, swe.constants.SEFLG_SIDEREAL, lat, lon, "W").data.points[0],
+  );
+  const ascTropical = normalizeDegrees(swe.houses_ex2(jdUt, 0, lat, lon, "W").data.points[0]);
   const ascSign = getSign(ascSidereal);
   const ascendant: Ascendant = {
     siderealLongitude: ascSidereal,
@@ -1270,10 +1022,8 @@ export function calculateKundli(
       name: AYANAMSA_NAME,
       value: ayanamsaValue,
       degrees: ayanamsaValue,
-      atJ2000: LAHIRI_AYANAMSA_J2000_DEG,
-      precessionArcsecPerYear: LAHIRI_PRECESSION_ARCSEC_PER_YEAR,
-      model: "Lahiri (Chitrapaksha) high-precision: J2000 anchor + classical Lahiri rate + IAU-2006 higher-order curvature; TT; Spica@180°; no rounding",
-      accumulatedPrecessionArcsec: accumulatedPrecessionArcsec(julianCenturiesSinceJ2000(astroTime)),
+      meanValue: meanAyanamsa,
+      model: "Swiss Ephemeris SE_SIDM_LAHIRI",
     },
     lst,
     lstDegrees,

@@ -7,17 +7,18 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "verify:ascendant": "node --experimental-strip-types scripts/verify-ascendant-offset.mts"
+    "verify:ascendant": "node --experimental-strip-types scripts/verify-ascendant-offset.mts",
+    "verify:matching": "node --experimental-strip-types scripts/verify-matching.mts"
   },
   "dependencies": {
-    "astronomy-engine": "^2.1.19",
     "geo-tz": "^8.1.11",
     "leaflet": "^1.9.4",
     "lucide-react": "^1.87.0",
     "next": "16.5.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "react-leaflet": "^5.0.0"
+    "react-leaflet": "^5.0.0",
+    "sweph": "^2.10.4"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",

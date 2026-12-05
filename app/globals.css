@@ -228,6 +228,20 @@ body {
     linear-gradient(135deg, rgba(34, 211, 238, 0.5), rgba(167, 139, 250, 0.5), rgba(245, 197, 66, 0.4)) border-box;
 }
 
+/* Printing the report: drop the dark page background, keep the paper colours. */
+@media print {
+  body.obsidian-bg {
+    background: #fff;
+  }
+  .obsidian-grid::before {
+    display: none;
+  }
+  * {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}
+
 /* ---------------------------------------------------------------------------
  * Scrollbar
  * ------------------------------------------------------------------------- */
@@ -249,6 +263,12 @@ body {
 
 .birth-place-dropdown {
   position: absolute !important;
+}
+
+/* A card holding an open list must sit above the cards that follow it. */
+.glass:has(.birth-place-dropdown) {
+  position: relative;
+  z-index: 9999;
 }
 
 /* Never let ancestors clip or re-order the floating dropdown. */

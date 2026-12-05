@@ -8,7 +8,7 @@
  *
  *   - North Indian (Diamond): fixed houses, signs rotate with the ascendant.
  *       outer square + two diagonals + inner diamond; house 1 (Lagna) is the
- *       top-center kite; houses run CLOCKWISE.
+ *       top-center kite; houses run ANTICLOCKWISE; numbers are sign numbers.
  *   - South Indian (Fixed Grid): signs are FIXED in a 4x4 grid (Aries in the
  *       2nd cell of the top row, clockwise); house 1 sits in the ascendant
  *       sign's cell; houses run CLOCKWISE; the centre 2x2 holds a caption.
@@ -114,32 +114,32 @@ export const ZODIAC_SIGNS: readonly string[] = [
 const SIGN_COUNT = 12;
 const HOUSE_COUNT = 12;
 
-/** Verified 12-house North Indian tiling (viewBox 0..100). House 1 first, clockwise. */
+/** 12-house North Indian tiling (viewBox 0..100). House 1 first, anticlockwise. */
 const HOUSE_POLYGONS: ReadonlyArray<ReadonlyArray<readonly [number, number]>> = [
-  // 1: top-center kite (Lagna)
-  [[50, 0], [75, 25], [50, 50], [25, 25]],
-  // 2: top-right triangle (top edge)
-  [[100, 0], [50, 0], [75, 25]],
-  // 3: right-upper triangle
-  [[100, 50], [100, 0], [75, 25]],
-  // 4: right kite
-  [[50, 50], [75, 75], [100, 50], [75, 25]],
-  // 5: right-lower triangle
-  [[100, 100], [100, 50], [75, 75]],
-  // 6: bottom-right triangle
-  [[50, 100], [100, 100], [75, 75]],
-  // 7: bottom-center kite
-  [[75, 75], [50, 50], [25, 75], [50, 100]],
-  // 8: bottom-left triangle
-  [[0, 100], [50, 100], [25, 75]],
-  // 9: left-lower triangle
-  [[0, 50], [0, 100], [25, 75]],
-  // 10: left kite
-  [[50, 50], [25, 25], [0, 50], [25, 75]],
-  // 11: left-upper triangle
-  [[0, 0], [0, 50], [25, 25]],
-  // 12: top-left triangle (top edge)
-  [[50, 0], [0, 0], [25, 25]],
+  [[50, 0], [75, 25], [50, 50], [25, 25]], // 1: top kite (Lagna)
+  [[50, 0], [0, 0], [25, 25]], // 2: top-left
+  [[0, 0], [0, 50], [25, 25]], // 3: left-upper
+  [[50, 50], [25, 25], [0, 50], [25, 75]], // 4: left kite
+  [[0, 50], [0, 100], [25, 75]], // 5: left-lower
+  [[0, 100], [50, 100], [25, 75]], // 6: bottom-left
+  [[75, 75], [50, 50], [25, 75], [50, 100]], // 7: bottom kite
+  [[50, 100], [100, 100], [75, 75]], // 8: bottom-right
+  [[100, 100], [100, 50], [75, 75]], // 9: right-lower
+  [[50, 50], [75, 75], [100, 50], [75, 25]], // 10: right kite
+  [[100, 50], [100, 0], [75, 25]], // 11: right-upper
+  [[100, 0], [50, 0], [75, 25]], // 12: top-right
+];
+
+/** Where each house prints its sign number (near the inner corner). */
+const SIGN_NUMBER_AT: ReadonlyArray<readonly [number, number]> = [
+  [50, 44], [25, 19], [19, 25], [44, 50], [19, 75], [25, 81],
+  [50, 56], [75, 81], [81, 75], [56, 50], [81, 25], [75, 19],
+];
+
+/** Where each house centres its planets. */
+const PLANETS_AT: ReadonlyArray<readonly [number, number]> = [
+  [50, 24], [25, 8], [9, 25], [24, 50], [9, 75], [25, 92],
+  [50, 76], [75, 92], [91, 75], [76, 50], [91, 25], [75, 8],
 ];
 
 /**
@@ -276,17 +276,6 @@ function resolveAscendant(
     }
   }
   return 0;
-}
-
-/** Polygon centroid. */
-function centroid(poly: ReadonlyArray<readonly [number, number]>): [number, number] {
-  let x = 0;
-  let y = 0;
-  for (const [px, py] of poly) {
-    x += px;
-    y += py;
-  }
-  return [x / poly.length, y / poly.length];
 }
 
 function pointsAttr(poly: ReadonlyArray<readonly [number, number]>): string {
@@ -509,67 +498,42 @@ function NorthIndianSvg({
 
       {/* Houses */}
       {HOUSE_POLYGONS.map((poly, houseIndex) => {
-        const [cx, cy] = centroid(poly);
         const names = byHouse[houseIndex];
         const signIndex = houseSigns[houseIndex];
-        const signName = ZODIAC_SIGNS[signIndex] ?? "";
+        const [signX, signY] = SIGN_NUMBER_AT[houseIndex];
+        const [cx, cy] = PLANETS_AT[houseIndex];
 
-        // sign label anchored toward a polygon vertex, inset 22% toward centroid
-        const anchorVertex = poly[0];
-        const labelX = anchorVertex[0] + (cx - anchorVertex[0]) * 0.22;
-        const labelY = anchorVertex[1] + (cy - anchorVertex[1]) * 0.22;
-
-        // planet block centered on centroid
-        const planetLineHeight = 2.6;
-        const blockHeight = names.length * planetLineHeight;
-        const planetStartY = cy - blockHeight / 2 + planetLineHeight * 0.75 + (names.length > 0 ? 1.2 : 0);
+        // Side triangles are narrow; short names (2 letters) can share a line elsewhere.
+        const narrow = [2, 4, 8, 10].includes(houseIndex);
+        const short = names.every((n) => n.length <= 2);
+        const perRow = !short ? 1 : narrow ? (names.length > 3 ? 2 : 1) : names.length > 4 ? 3 : 2;
+        const rows: string[] = [];
+        for (let i = 0; i < names.length; i += perRow) rows.push(names.slice(i, i + perRow).join(" "));
+        const fontSize = !short ? 3 : rows.length > 3 || (narrow && perRow === 2) ? 3.2 : 4;
 
         return (
           <g key={houseIndex}>
             <polygon points={pointsAttr(poly)} />
 
-            {/* house number (faint, classic small mark) */}
-            <text
-              x={labelX}
-              y={labelY}
-              fontSize={2}
-              fill="currentColor"
-              stroke="none"
-              opacity={0.35}
-              textAnchor="middle"
-              dominantBaseline="central"
-            >
-              {houseIndex + 1}
+            {/* sign number: 1 = Aries .. 12 = Pisces */}
+            <text x={signX} y={signY} fontSize={3.4} fill="currentColor" stroke="none" opacity={0.55} textAnchor="middle" dominantBaseline="central">
+              <title>{ZODIAC_SIGNS[signIndex]}</title>
+              {signIndex + 1}
             </text>
 
-            {/* sign name */}
-            <text
-              x={labelX + 3.2}
-              y={labelY}
-              fontSize={2.2}
-              fill="currentColor"
-              stroke="none"
-              opacity={0.55}
-              textAnchor="start"
-              dominantBaseline="central"
-            >
-              {signName}
-            </text>
-
-            {/* planets in this house/sign */}
-            {names.map((name, i) => (
+            {rows.map((row, i) => (
               <text
-                key={`${name}-${i}`}
+                key={`${row}-${i}`}
                 x={cx}
-                y={planetStartY + i * planetLineHeight}
-                fontSize={2.8}
+                y={cy + (i - (rows.length - 1) / 2) * fontSize * 1.05}
+                fontSize={fontSize}
                 fontWeight={600}
                 fill="currentColor"
                 stroke="none"
                 textAnchor="middle"
                 dominantBaseline="central"
               >
-                {name}
+                {row}
               </text>
             ))}
           </g>

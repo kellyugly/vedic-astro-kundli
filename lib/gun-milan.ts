@@ -20,21 +20,12 @@
  *   -----------   ---
  *   TOTAL         36
  *
- * DOSHA BHANGA (exception logic) — "cancellation of dosha":
- *
- *   NADI DOSHA BHANGA (koota 8):
- *     If Nadi dosha exists (both share the same Nadi -> raw score 0) BUT the
- *     nakshatras are DIFFERENT PADAS OF THE SAME RASHI (same Moon rashi, and
- *     the nakshatra+pada positions differ; identical star+pada does NOT
- *     cancel) -> dosha is CANCELLED and the full 8 points are restored.
- *     (additional classical bhanga conditions are listed in
- *      `NADI_BHANGA_CLASSICAL_NOTES`, not auto-applied.)
- *
- *   BHAKOOT DOSHA BHANGA (koota 7):
- *     If Bhakoot scores 0 (relative Moon-sign distance 2-12 / 5-9 / 6-8) BUT
- *     the Moon rashi LORDS are FRIENDS (mutual natural friendship per the
- *     graha-maitri table, or the same lord rules both signs) -> dosha is
- *     CANCELLED and the full 7 points are restored.
+ * DOSHA BHANGA (cancellation). A 0 in Gana, Bhakoot or Nadi is a dosha.
+ *   - GRAHA MAITRI rule (all three): the Moon-sign lords are the same planet
+ *     or mutual natural friends -> cancelled, full points restored.
+ *   - Nadi also: same rashi/different nakshatra; same nakshatra/different
+ *     rashi; same nakshatra/different pada. Identical star+pada never cancels.
+ * A 0 in any other koota is not a dosha and its points are not restored.
  *
  * SCORING CONVENTIONS (classical sources vary; choices below are explicit
  * and data-driven so cells can be re-tuned against a reference text):
@@ -47,13 +38,8 @@
  * ---------------------------------------------------------------------------
  */
 
-import {
-  NAKSHATRAS,
-  NAKSHATRA_LORDS,
-  ZODIAC_SIGNS,
-  type Kundli,
-  type ZodiacSign,
-} from "./vedic-math";
+import { NAKSHATRAS, NAKSHATRA_LORDS, ZODIAC_SIGNS, type ZodiacSign } from "./zodiac.ts";
+import type { Kundli } from "./vedic-math.ts";
 
 /* ---------------------------------------------------------------------------
  * Constants
@@ -90,10 +76,10 @@ export const VERDICT_THRESHOLDS = {
   EXCELLENT: 33, // 33-36
   GOOD: 25, // 25-32
   AVERAGE: 18, // 18-24
-  // BAD: 0-17
+  // Remedial Support Recommended: 0-17
 } as const;
 
-export type MatchVerdict = "Excellent" | "Good" | "Average" | "Bad";
+export type MatchVerdict = "Excellent" | "Good" | "Average" | "Remedial Support Recommended";
 
 /* ---------------------------------------------------------------------------
  * Planets & natural (naisargika) friendship
@@ -231,12 +217,11 @@ export function vashyaOf(rashiIndex: number, degreeInSign = 0): VashyaClass {
     case 4: return "Vanachara"; // Leo
     case 5: return "Nara"; // Virgo
     case 6: return "Nara"; // Libra
-    case 7: // Scorpio — classic halves: Keeta (0-15°) / Jalachara (15-30°)
-      return degreeInSign < 15 ? "Keeta" : "Jalachara";
+    case 7: return "Keeta"; // Scorpio
     case 8: // Sagittarius — classic halves: Nara (0-15°) / Chatushpada (15-30°)
       return degreeInSign < 15 ? "Nara" : "Chatushpada";
-    case 9: // Capricorn — classic halves: Jalachara (0-15°) / Chatushpada (15-30°)
-      return degreeInSign < 15 ? "Jalachara" : "Chatushpada";
+    case 9: // Capricorn — Chatushpada (0-15°) / Jalachara (15-30°)
+      return degreeInSign < 15 ? "Chatushpada" : "Jalachara";
     case 10: return "Nara"; // Aquarius
     case 11: return "Jalachara"; // Pisces
     default: return "Nara";
@@ -275,8 +260,8 @@ export const TARA_NAMES = [
 
 export type TaraName = (typeof TARA_NAMES)[number];
 
-/** Favorable tara numbers (1-9). 3 (Vipat), 5 (Pratyari), 7 (Vadha) are bad. */
-export const FAVORABLE_TARAS = new Set<number>([2, 4, 6, 8, 9]);
+/** Favorable tara numbers (1-9): all except 3 (Vipat), 5 (Pratyari), 7 (Vadha). */
+export const FAVORABLE_TARAS = new Set<number>([1, 2, 4, 6, 8, 9]);
 
 /** Count from `fromNak` to `toNak` inclusive, wrapping (1..27). */
 export function nakshatraCount(fromNak: number, toNak: number): number {
@@ -304,9 +289,7 @@ export function isFavorableTara(tara: number): boolean {
  * 4. YONI (4 points)
  * Nakshatra -> animal (+sex). 14 animals; 7 classical enemy pairs.
  * Table below is a clean canonical variant; classical sources vary slightly.
- * Scoring (documented simplification vs. some classical 5-tier tables):
- *   4 same animal + opposite sex | 3 same animal + same sex |
- *   1 different non-enemy animal | 0 classical enemy pair.
+ * Scored with the standard 14x14 table: 4 same animal ... 0 enemy pair.
  * ------------------------------------------------------------------------- */
 
 export const YONI_ANIMALS = [
@@ -353,38 +336,57 @@ export function yoniAreEnemies(a: YoniAnimal, b: YoniAnimal): boolean {
   return YONI_ENEMY_SET.has(`${a}|${b}`);
 }
 
-/**
- * Nakshatra -> yoni. Order matches NAKSHATRAS (Ashwini..Revati, 27 entries).
- * Clean canonical construction; every animal and every enemy pair present.
- */
+/** Nakshatra -> yoni, Ashwini..Revati. "Goat" = Mesha (sheep/ram). */
 export const NAKSHATRA_YONI: YoniInfo[] = [
   { animal: "Horse", sex: "M" }, // Ashwini
-  { animal: "Elephant", sex: "F" }, // Bharani
-  { animal: "Goat", sex: "M" }, // Krittika
-  { animal: "Snake", sex: "F" }, // Rohini
-  { animal: "Deer", sex: "M" }, // Mrigashira
+  { animal: "Elephant", sex: "M" }, // Bharani
+  { animal: "Goat", sex: "F" }, // Krittika
+  { animal: "Snake", sex: "M" }, // Rohini
+  { animal: "Snake", sex: "F" }, // Mrigashira
   { animal: "Dog", sex: "F" }, // Ardra
   { animal: "Cat", sex: "F" }, // Punarvasu
-  { animal: "Goat", sex: "F" }, // Pushya
-  { animal: "Mongoose", sex: "F" }, // Ashlesha
-  { animal: "Rat", sex: "F" }, // Magha
-  { animal: "Lion", sex: "M" }, // Purva Phalguni
-  { animal: "Lion", sex: "F" }, // Uttara Phalguni
-  { animal: "Buffalo", sex: "M" }, // Hasta
+  { animal: "Goat", sex: "M" }, // Pushya
+  { animal: "Cat", sex: "M" }, // Ashlesha
+  { animal: "Rat", sex: "M" }, // Magha
+  { animal: "Rat", sex: "F" }, // Purva Phalguni
+  { animal: "Cow", sex: "M" }, // Uttara Phalguni
+  { animal: "Buffalo", sex: "F" }, // Hasta
   { animal: "Tiger", sex: "F" }, // Chitra
-  { animal: "Buffalo", sex: "F" }, // Swati
+  { animal: "Buffalo", sex: "M" }, // Swati
   { animal: "Tiger", sex: "M" }, // Vishakha
   { animal: "Deer", sex: "F" }, // Anuradha
-  { animal: "Monkey", sex: "M" }, // Jyeshtha
-  { animal: "Monkey", sex: "F" }, // Mula
-  { animal: "Rat", sex: "M" }, // Purva Ashadha
-  { animal: "Cow", sex: "M" }, // Uttara Ashadha
-  { animal: "Cow", sex: "F" }, // Shravana
-  { animal: "Horse", sex: "M" }, // Dhanishta
+  { animal: "Deer", sex: "M" }, // Jyeshtha
+  { animal: "Dog", sex: "M" }, // Mula
+  { animal: "Monkey", sex: "M" }, // Purva Ashadha
+  { animal: "Mongoose", sex: "M" }, // Uttara Ashadha
+  { animal: "Monkey", sex: "F" }, // Shravana
+  { animal: "Lion", sex: "F" }, // Dhanishta
   { animal: "Horse", sex: "F" }, // Shatabhisha
-  { animal: "Elephant", sex: "M" }, // Purva Bhadrapada
-  { animal: "Snake", sex: "M" }, // Uttara Bhadrapada
+  { animal: "Lion", sex: "M" }, // Purva Bhadrapada
+  { animal: "Cow", sex: "F" }, // Uttara Bhadrapada
   { animal: "Elephant", sex: "F" }, // Revati
+];
+
+/** Standard 14x14 Yoni table; rows and columns follow YONI_TABLE_ORDER. */
+export const YONI_TABLE_ORDER: string[] = [
+  "Horse", "Elephant", "Goat", "Snake", "Dog", "Cat", "Rat",
+  "Cow", "Buffalo", "Tiger", "Deer", "Monkey", "Mongoose", "Lion",
+];
+export const YONI_TABLE: number[][] = [
+  [4, 2, 2, 3, 2, 2, 2, 1, 0, 1, 3, 3, 2, 1],
+  [2, 4, 3, 3, 2, 2, 2, 2, 3, 1, 2, 3, 2, 0],
+  [2, 3, 4, 2, 1, 2, 1, 3, 3, 1, 2, 0, 3, 1],
+  [3, 3, 2, 4, 2, 1, 1, 1, 1, 2, 2, 2, 0, 2],
+  [2, 2, 1, 2, 4, 2, 1, 2, 2, 1, 0, 2, 1, 1],
+  [2, 2, 2, 1, 2, 4, 0, 2, 2, 1, 3, 3, 2, 1],
+  [2, 2, 1, 1, 1, 0, 4, 2, 2, 2, 2, 2, 1, 2],
+  [1, 2, 3, 1, 2, 2, 2, 4, 3, 0, 3, 2, 2, 1],
+  [0, 3, 3, 1, 2, 2, 2, 3, 4, 1, 2, 2, 2, 1],
+  [1, 1, 1, 2, 1, 1, 2, 0, 1, 4, 1, 1, 2, 1],
+  [3, 2, 2, 2, 0, 3, 2, 3, 2, 1, 4, 2, 2, 1],
+  [3, 3, 0, 2, 2, 3, 2, 2, 2, 1, 2, 4, 3, 2],
+  [2, 2, 3, 0, 1, 2, 1, 2, 2, 2, 2, 3, 4, 2],
+  [1, 0, 1, 2, 1, 1, 2, 1, 1, 1, 1, 2, 2, 4],
 ];
 
 export const YONI_OF_NAKSHATRA: YoniInfo[] = NAKSHATRA_YONI;
@@ -564,6 +566,7 @@ export interface KootaResult {
 export interface DoshaBhangaSummary {
   nadi: { dosha: boolean; cancelled: boolean; reasons: string[] };
   bhakoot: { dosha: boolean; cancelled: boolean; reasons: string[] };
+  gana?: { dosha: boolean; cancelled: boolean; reasons: string[] };
 }
 
 export interface AshtaKootaResult {
@@ -591,7 +594,7 @@ export function matchVerdict(totalScore: number): MatchVerdict {
   if (totalScore >= VERDICT_THRESHOLDS.EXCELLENT) return "Excellent";
   if (totalScore >= VERDICT_THRESHOLDS.GOOD) return "Good";
   if (totalScore >= VERDICT_THRESHOLDS.AVERAGE) return "Average";
-  return "Bad";
+  return "Remedial Support Recommended";
 }
 
 /* ---------------------------------------------------------------------------
@@ -622,6 +625,15 @@ function koota(
     effectiveScore: effective,
     details: opts.details ?? {},
   };
+}
+
+/** "Friendly" Moon-sign lords: one planet rules both signs, or mutual natural friends. */
+export function moonLordFriendship(boyRashi: number, girlRashi: number): string | null {
+  const a = rashiLord(boyRashi);
+  const b = rashiLord(girlRashi);
+  if (a === b) return `${a} rules both Moon signs`;
+  if (areMutualFriends(a, b)) return `${a} and ${b} are mutual natural friends`;
+  return null;
 }
 
 /* ---- 1. Varna ---- */
@@ -662,7 +674,7 @@ export function computeTara(boy: MoonPlacement, girl: MoonPlacement): KootaResul
     details: {
       girlTaraFromBoy: { number: boyToGirl, name: taraName(boyToGirl), favorable: girlFavorable },
       boyTaraFromGirl: { number: girlToBoy, name: taraName(girlToBoy), favorable: boyFavorable },
-      rule: "1.5 per favorable side; favorable = 2,4,6,8,9",
+      rule: "1.5 per favorable side; favorable = every tara except 3,5,7",
     },
   });
 }
@@ -671,16 +683,9 @@ export function computeTara(boy: MoonPlacement, girl: MoonPlacement): KootaResul
 export function computeYoni(boy: MoonPlacement, girl: MoonPlacement): KootaResult {
   const boyYoni = yoniOf(boy.nakshatraIndex);
   const girlYoni = yoniOf(girl.nakshatraIndex);
-  let score: number;
-  let relation: string;
-  if (boyYoni.animal === girlYoni.animal) {
-    if (boyYoni.sex !== girlYoni.sex) { score = 4; relation = "same-animal-opposite-sex"; }
-    else { score = 3; relation = "same-animal-same-sex"; }
-  } else if (yoniAreEnemies(boyYoni.animal, girlYoni.animal)) {
-    score = 0; relation = "enemy";
-  } else {
-    score = 1; relation = "neutral"; // documented simplification
-  }
+  const score =
+    YONI_TABLE[YONI_TABLE_ORDER.indexOf(boyYoni.animal)][YONI_TABLE_ORDER.indexOf(girlYoni.animal)];
+  const relation = ["enemy", "unfriendly", "neutral", "friendly", "same-animal"][score];
   return koota("Yoni", score, KOOTA_MAX.Yoni, {
     details: { boyYoni, girlYoni, relation },
   });
@@ -728,7 +733,15 @@ export function computeGana(boy: MoonPlacement, girl: MoonPlacement): KootaResul
   else if (boyGana === "Manushya" && girlGana === "Deva") { score = 5; relation = "Manushya-groom + Deva-bride"; }
   else if (boyGana === "Rakshasa" && girlGana !== "Rakshasa") { score = 1; relation = "Rakshasa-groom"; }
   else { score = 0; relation = `${boyGana}-groom + ${girlGana}-bride`; }
-  return koota("Gana", score, KOOTA_MAX.Gana, { details: { boyGana, girlGana, relation } });
+  const dosha = score === 0;
+  const friendship = dosha ? moonLordFriendship(boy.rashiIndex, girl.rashiIndex) : null;
+  return koota("Gana", score, KOOTA_MAX.Gana, {
+    dosha,
+    bhanga: friendship !== null,
+    bhangaReasons: friendship ? [`Gana Dosha cancelled by Graha Maitri: ${friendship}.`] : [],
+    effectiveScore: friendship ? KOOTA_MAX.Gana : score,
+    details: { boyGana, girlGana, relation },
+  });
 }
 
 /* ---- 7. Bhakoot (+ Bhakoot Dosha Bhanga) ---- */
@@ -740,22 +753,11 @@ export function computeBhakoot(boyRashi: number, girlRashi: number): KootaResult
   const d2 = rashiDistance(girlRashi, boyRashi);
   const rawScore = dosha ? 0 : KOOTA_MAX.Bhakoot;
 
-  const bhangaReasons: string[] = [];
-  let cancelled = false;
-  if (dosha) {
-    if (boyLord === girlLord) {
-      // Same lord rules both Moon signs -> trivially "friends".
-      cancelled = true;
-      bhangaReasons.push(`Bhakoot dosha (${d1}-${d2}) cancelled: same Moon rashi lord (${boyLord}).`);
-    } else if (areMutualFriends(boyLord, girlLord)) {
-      // REQUIRED Dosha Bhanga: Bhakoot 0 but Moon lords are friends -> cancel.
-      cancelled = true;
-      bhangaReasons.push(
-        `Bhakoot dosha (${d1}-${d2}) cancelled: Moon rashi lords are friends ` +
-          `(${boyLord} & ${girlLord}, mutual naisargika maitri).`,
-      );
-    }
-  }
+  const friendship = dosha ? moonLordFriendship(boyRashi, girlRashi) : null;
+  const cancelled = friendship !== null;
+  const bhangaReasons = friendship
+    ? [`Bhakoot Dosha (${d1}-${d2}) cancelled by Graha Maitri: ${friendship}.`]
+    : [];
   const effectiveScore = cancelled ? KOOTA_MAX.Bhakoot : rawScore;
   return koota("Bhakoot", rawScore, KOOTA_MAX.Bhakoot, {
     dosha,
@@ -793,20 +795,21 @@ export function computeNadi(boy: MoonPlacement, girl: MoonPlacement): KootaResul
 
   const bhangaReasons: string[] = [];
   let cancelled = false;
-  if (dosha) {
-    // REQUIRED Dosha Bhanga:
-    // "Nakshatras are different Padas of same Rashi" -> cancel Nadi dosha.
-    // i.e. same Moon rashi AND nakshatra/pada positions differ AND the two
-    // (nakshatra,pada) combinations are not identical.
-    if (sameRashi && differentPada) {
-      cancelled = true;
-      bhangaReasons.push(
-        `Nadi dosha (both ${boyNadi}) cancelled: nakshatras are different padas ` +
-          `of the same rashi (${rashiName(boy.rashiIndex)}; ` +
-          `${nakName(boy.nakshatraIndex)} pada ${boy.pada} vs ` +
-          `${nakName(girl.nakshatraIndex)} pada ${girl.pada}).`,
-      );
+  // Identical star AND pada is never cancelled, not even by friendly lords.
+  if (dosha && differentPada) {
+    const star = `${nakName(boy.nakshatraIndex)} pada ${boy.pada} and ${nakName(girl.nakshatraIndex)} pada ${girl.pada}`;
+    if (sameRashi && !sameNakshatra) {
+      bhangaReasons.push(`Nadi Dosha cancelled: same Moon sign with different birth stars (${star}).`);
+    } else if (sameNakshatra && !sameRashi) {
+      bhangaReasons.push(`Nadi Dosha cancelled: same birth star falling in different Moon signs (${star}).`);
+    } else if (sameNakshatra && !samePada) {
+      bhangaReasons.push(`Nadi Dosha cancelled: same birth star with different padas (${star}).`);
     }
+    const friendship = moonLordFriendship(boy.rashiIndex, girl.rashiIndex);
+    if (friendship) {
+      bhangaReasons.push(`Nadi Dosha cancelled by Graha Maitri: ${friendship} (followed by some schools, not all).`);
+    }
+    cancelled = bhangaReasons.length > 0;
   }
   const effectiveScore = cancelled ? KOOTA_MAX.Nadi : rawScore;
   return koota("Nadi", rawScore, KOOTA_MAX.Nadi, {
@@ -865,6 +868,7 @@ export function computeAshtaKoota(boy: MoonPlacement, girl: MoonPlacement): Asht
     kootas,
     list,
     doshaBhanga: {
+      gana: { dosha: Gana.dosha, cancelled: Gana.bhanga, reasons: Gana.bhangaReasons },
       nadi: {
         dosha: Nadi.dosha,
         cancelled: Nadi.bhanga,
@@ -895,11 +899,10 @@ function round2(n: number): number {
  * ------------------------------------------------------------------------- */
 
 export const NADI_BHANGA_CLASSICAL_NOTES = [
-  "Same Nadi but different nakshatras -> many classical schools cancel Nadi dosha.",
-  "Same nakshatra but different pada -> cancellation in several schools.",
-  "Same Nadi but one/both in nadi-canceling signs/nakshatras -> cancellation in several schools.",
-  "Moon rashi lords friendly -> cancellation in several schools.",
-  "REQUIRED rule implemented: different padas of the same rashi -> cancel.",
+  "Same Moon sign, different birth stars (applied).",
+  "Same birth star, different Moon signs (applied).",
+  "Same birth star, different padas (applied).",
+  "Friendly Moon-sign lords (applied; followed by some schools only).",
 ] as const;
 
 export const BHAKOOT_BHANGA_CLASSICAL_NOTES = [

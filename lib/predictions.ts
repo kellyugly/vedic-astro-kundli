@@ -182,7 +182,7 @@ const KOOTA_PREDICTIONS_CORE: Record<KootaName, KootaPrediction> = {
       "Tara checks birth-star (nakshatra) compatibility, counted BOTH ways. " +
       "Nine taras repeat: Janma(1), Sampat(2), Vipat(3), Kshema(4), " +
       "Pratyari(5), Sadhaka(6), Vadha(7), Mitra(8), Ati-Mitra(9). Favorable " +
-      "taras are 2,4,6,8,9; unfavorable are 1 (Janma, own star), 3 (Vipat, " +
+      "taras are 1,2,4,6,8,9; unfavorable are 3 (Vipat, " +
       "danger), 5 (Pratyari, obstacle), 7 (Vadha, harm). 1.5 points per " +
       "favorable direction, 3 total.",
     inPlainEnglish:
@@ -199,7 +199,7 @@ const KOOTA_PREDICTIONS_CORE: Record<KootaName, KootaPrediction> = {
     fullScore: "3 points — favorable tara in BOTH directions.",
     partialScore: "1.5 points — favorable in ONE direction only; asymmetric luck, still acceptable.",
     zeroScore: "0 points — unfavorable tara in BOTH directions (Vipat/Pratyari/Vadha/Janma). No hard dosha, but fortune-reading cautions apply.",
-    classicalNote: "Tara koota (3 pts; 1.5 per favorable side). Favorable = 2,4,6,8,9; unfavorable = 1,3,5,7.",
+    classicalNote: "Tara koota (3 pts; 1.5 per favorable side). Favorable = 1,2,4,6,8,9; unfavorable = 3,5,7.",
   },
 
   /* -------------------------------- 4. YONI ------------------------------ */
@@ -604,8 +604,9 @@ function yoniText(v: unknown): string {
 }
 
 const YONI_RELATION_TEXT: Record<string, string> = {
-  "same-animal-opposite-sex": "same animal, opposite sex — peak physical harmony (4 pts)",
-  "same-animal-same-sex": "same animal, same sex — strong rapport (3 pts)",
+  "same-animal": "same animal — natural physical harmony (4 pts)",
+  friendly: "friendly animals (3 pts)",
+  unfriendly: "unfriendly animals (1 pt)",
   enemy: "classical enemy animal pair — physical temperament clash (0 pts)",
   neutral: "different but non-enemy animals — fine with communication (1 pt)",
 };
@@ -801,49 +802,6 @@ export const MANGLIK_EXPLANATION =
   "as a caution for marital harmony and suggests pairing both partners with equal status, timing, or remedies. It is a " +
   "SEPARATE advisory layer — it does NOT change the 36-point Ashta Koota score.";
 
-/** Explanation per parihara key (cancellation reasons). */
-export const MANGLIK_PARIHARA_EXPLANATIONS: Record<string, string> = {
-  MarsInOwnSign:
-    "P1 — Mars in own sign: Mars sits in Aries (Mesha) or Scorpio (Vrishchika), its natural home; classically this cancels " +
-    "(parihara) Mangal Dosha because Mars is strong and 'well-behaved'.",
-  MarsExalted:
-    "P2 — Mars exalted: Mars sits in Capricorn (Makara), its exaltation sign; classically this cancels (parihara) Mangal " +
-    "Dosha because Mars is at peak strength.",
-  MarsSecondHouseGeminiVirgo:
-    "P3 — Mars in 2nd house of Gemini/Virgo: Mars occupies the 2nd house counted from Lagna AND sits in (or the 2nd house " +
-    "is) Gemini or Virgo; classically this cancels (parihara) Mangal Dosha.",
-};
-
-/** Plain-English reading of one partner's Manglik result. */
-export function explainManglik(result: ManglikResult, roleLabel = "Partner"): string {
-  const manglikHouses = (result.housesChecked ?? [1, 2, 4, 7, 8, 12]).join(", ");
-  const refs = [
-    `from Lagna (house ${result.marsHouseFromLagna})`,
-    `from Moon (house ${result.marsHouseFromMoon})`,
-    `from Venus (house ${result.marsHouseFromVenus})`,
-  ].join(", ");
-  const flags: string[] = [];
-  if (result.manglikFromLagna) flags.push("Manglik from Lagna");
-  if (result.manglikFromMoon) flags.push("Manglik from Moon");
-  if (result.manglikFromVenus) flags.push("Manglik from Venus");
-
-  let text =
-    `${roleLabel}: Mars in ${result.marsSign}; Lagna ${result.lagnaSign}; Moon ${result.moonSign}; Venus ${result.venusSign}. ` +
-    `Mars house ${refs}; Manglik houses checked: ${manglikHouses}. `;
-
-  if (!result.rawManglik) {
-    text += `Mars is not in a Manglik house from any reference -> NO raw Mangal Dosha; final status SAFE.`;
-  } else {
-    text += `Raw Manglik condition TRIGGERED (${flags.join(", ") || "at least one reference"}).`;
-    if (result.cancelled) {
-      text += ` CANCELLED (parihara): final status SAFE. Reasons: ${result.parihara.reasons.join(" ")}`;
-    } else {
-      text += ` No classical cancellation applies -> final status MANGLIK.`;
-    }
-  }
-  return text;
-}
-
 /* ---------------------------------------------------------------------------
  * 4b. SIMPLE MANGLIK (Mangal Dosha) SUMMARIES — hide the math rules
  * ------------------------------------------------------------------------- */
@@ -903,13 +861,13 @@ export function manglikMatchSummary(
     };
   }
 
-  // Exactly one partner Manglik -> classically mismatched; not safe.
+  // Exactly one partner Manglik.
   const who = boyManglik ? boyName : girlName;
   const other = boyManglik ? girlName : boyName;
   return {
     safe: false,
-    title: "Match Needs Care",
-    message: `Match is not safe because ${who} is Manglik while ${other} is not`,
+    title: "Remedial Support Recommended",
+    message: `${who} is Manglik while ${other} is not`,
   };
 }
 
@@ -954,7 +912,7 @@ const VERDICT_HEADLINE: Record<MatchVerdict, string> = {
   Excellent: "Excellent match",
   Good: "Good match",
   Average: "Average match — workable with care",
-  Bad: "Poor match — not recommended",
+  "Remedial Support Recommended": "Remedial Support Recommended",
 };
 
 /** Human, professional verdict label, e.g. "Excellent Match". */
@@ -962,7 +920,7 @@ export const VERDICT_MATCH_LABEL: Record<MatchVerdict, string> = {
   Excellent: "Excellent Match",
   Good: "Good Match",
   Average: "Average Match",
-  Bad: "Poor Match",
+  "Remedial Support Recommended": "Remedial Support Recommended",
 };
 
 /** Map a `MatchVerdict` to a clean verdict string (e.g. "Excellent Match"). */
@@ -974,7 +932,7 @@ const VERDICT_BAND_TEXT: Record<MatchVerdict, string> = {
   Excellent: `Excellent band (${VERDICT_THRESHOLDS.EXCELLENT}-36)`,
   Good: `Good band (${VERDICT_THRESHOLDS.GOOD}-${VERDICT_THRESHOLDS.EXCELLENT - 1})`,
   Average: `Average band (${VERDICT_THRESHOLDS.AVERAGE}-${VERDICT_THRESHOLDS.GOOD - 1})`,
-  Bad: `Below-average band (0-${VERDICT_THRESHOLDS.AVERAGE - 1})`,
+  "Remedial Support Recommended": `remedial-support band (0-${VERDICT_THRESHOLDS.AVERAGE - 1})`,
 };
 
 /** Build Section-1 verdict summary paragraph + strengths/concerns. */
@@ -1066,7 +1024,7 @@ function round2(n: number): number {
 /**
  * Nuanced marriage recommendation. There is intentionally no hard negative value: low scores and uncancelled doshas map to remedial, nuanced guidance.
  */
-export type MarriageRecommendation = "Marry" | "Marry with remedial support";
+export type MarriageRecommendation = "Naturally Harmonious" | "Remedial Support Recommended";
 
 export interface Conclusion {
   recommendation: MarriageRecommendation;
@@ -1123,7 +1081,7 @@ export function buildConclusion(input: ConclusionInput): Conclusion {
   const pairedManglik = Boolean(input.manglik?.match.boyManglik && input.manglik?.match.girlManglik);
 
   const blockers: string[] = [];
-  if (input.verdict === "Bad" || totalScore < VERDICT_THRESHOLDS.AVERAGE) {
+  if (totalScore < VERDICT_THRESHOLDS.AVERAGE) {
     blockers.push(
       `Overall Ashta Koota score ${fmt(totalScore)}/${fmt(maxScore)} is below the classical minimum of ${VERDICT_THRESHOLDS.AVERAGE}/36.`,
     );
@@ -1155,23 +1113,21 @@ export function buildConclusion(input: ConclusionInput): Conclusion {
   else if (totalScore >= VERDICT_THRESHOLDS.GOOD) strengths.unshift("Good overall score");
   if (!mixedManglik && input.manglik && !pairedManglik) strengths.push("No Manglik (Mangal Dosha) mismatch");
 
-  const recommendation: MarriageRecommendation = blockers.length === 0 ? "Marry" : "Marry with remedial support";
-  const headline =
-    recommendation === "Marry"
-      ? `Marry — ${boyName} & ${girlName}`
-      : `Marry with remedial support — ${boyName} & ${girlName}`;
+  const recommendation: MarriageRecommendation =
+    blockers.length === 0 ? "Naturally Harmonious" : "Remedial Support Recommended";
+  const headline = `${recommendation} — ${boyName} & ${girlName}`;
 
   const summary =
-    recommendation === "Marry"
+    recommendation === "Naturally Harmonious"
       ? `On the classical Ashta Koota + Manglik reading, ${boyName} and ${girlName} (${fmt(totalScore)}/${fmt(maxScore)}, ` +
         `${input.verdict}) have no hard blocker: no uncancelled Nadi Dosha, no uncancelled Bhakoot Dosha, no score below ` +
-        `${VERDICT_THRESHOLDS.AVERAGE}, and no mixed Manglik. The recommendation is MARRY` +
+        `${VERDICT_THRESHOLDS.AVERAGE}, and no mixed Manglik. The chart reading is Naturally Harmonious` +
         (warnings.length ? `, noting ${warnings.length} caution${warnings.length === 1 ? "" : "s"} listed below` : "") +
         `. This reflects chart harmony only; consult a learned pandit and honour both partners' free choice.`
       : `On the classical Ashta Koota + Manglik reading, ${boyName} and ${girlName} (${fmt(totalScore)}/${fmt(maxScore)}, ` +
         `${input.verdict}) have ${blockers.length} significant consideration${blockers.length === 1 ? "" : "s"} to consciously tend (see below). ` +
-        `The recommendation is MARRY WITH REMEDIAL SUPPORT: verify Dosha Bhanga, apply classical Vedic remedies (upaya), ` +
-        `timing adjustments, honest conduct, and a learned pandit's review; no hard negative marriage label applies. ` +
+        `Remedial Support Recommended: classical Vedic remedies (upaya), auspicious timing, honest conduct ` +
+        `and a learned pandit's review. ` +
         `This reflects chart harmony only and never overrides personal free choice.`;
 
   return { recommendation, headline, summary, blockers, warnings, strengths };
@@ -1201,7 +1157,7 @@ export function buildConclusion(input: ConclusionInput): Conclusion {
 export type MatchSummaryCategory = "Strengths" | "Challenges";
 
 /** Verdict Meter bands on the final total score. */
-export type VerdictMeter = "Poor" | "Average" | "Good" | "Excellent";
+export type VerdictMeter = "Remedial Support" | "Average" | "Good" | "Excellent";
 
 /** Verdict Meter thresholds (final total out of 36). */
 export const VERDICT_METER_THRESHOLDS = {
@@ -1219,7 +1175,7 @@ export const VERDICT_METER_THRESHOLDS = {
 
 /** Human-readable Verdict Meter ranges, e.g. Good -> "25-30". */
 export const VERDICT_METER_RANGES: Record<VerdictMeter, string> = {
-  Poor: `<${VERDICT_METER_THRESHOLDS.POOR_BELOW}`,
+  "Remedial Support": `<${VERDICT_METER_THRESHOLDS.POOR_BELOW}`,
   Average: `${VERDICT_METER_THRESHOLDS.AVERAGE_MIN}-${VERDICT_METER_THRESHOLDS.AVERAGE_MAX}`,
   Good: `${VERDICT_METER_THRESHOLDS.GOOD_MIN}-${VERDICT_METER_THRESHOLDS.GOOD_MAX}`,
   Excellent: `${VERDICT_METER_THRESHOLDS.EXCELLENT_MIN}+`,
@@ -1227,11 +1183,11 @@ export const VERDICT_METER_RANGES: Record<VerdictMeter, string> = {
 
 /** Map a final 0-36 total onto the Verdict Meter. */
 export function verdictMeterForScore(totalScore: number): VerdictMeter {
-  if (!Number.isFinite(totalScore)) return "Poor";
+  if (!Number.isFinite(totalScore)) return "Remedial Support";
   if (totalScore >= VERDICT_METER_THRESHOLDS.EXCELLENT_MIN) return "Excellent";
   if (totalScore >= VERDICT_METER_THRESHOLDS.GOOD_MIN) return "Good";
   if (totalScore >= VERDICT_METER_THRESHOLDS.AVERAGE_MIN) return "Average";
-  return "Poor";
+  return "Remedial Support";
 }
 
 /** Final union status in the Astro-Advice box. */
@@ -1315,7 +1271,7 @@ export const KOOTA_PROFESSIONAL: Record<KootaName, KootaProfessionalTerminology>
     kootaLabel: "Nadi Koota",
     indicates: "Nadi Koota indicates constitutional compatibility, physiological harmony and progeny.",
     strengthTitle: "Health & Constitutional Harmony",
-    challengeTitle: "Health Risks",
+    challengeTitle: "Constitutional Care",
     doshaName: "Nadi Dosha",
   },
 };
@@ -1529,7 +1485,7 @@ export function getMatchSummary(
     girlName,
   });
   const unionStatus: UnionStatus =
-    conclusion.recommendation === "Marry" ? UNION_STATUS_NATURALLY_HARMONIOUS : UNION_STATUS_REQUIRES_REMEDIAL_SUPPORT;
+    conclusion.recommendation === "Naturally Harmonious" ? UNION_STATUS_NATURALLY_HARMONIOUS : UNION_STATUS_REQUIRES_REMEDIAL_SUPPORT;
 
   const boy = boyName?.trim() || "the groom";
   const girl = girlName?.trim() || "the bride";
@@ -1582,6 +1538,200 @@ export function getMatchSummary(
     astroAdvice,
     considerations: conclusion.blockers,
   };
+}
+
+/* ---------------------------------------------------------------------------
+ * 8. CONSULTATION — three paragraphs for every koota
+ * ------------------------------------------------------------------------- */
+
+export interface Consultation {
+  /** Psychological Bond & Mental Health. */
+  bond: string;
+  /** Physical Harmony & Progeny. */
+  body: string;
+  /** Financial Growth & Stability. */
+  wealth: string;
+}
+
+export const CONSULTATION_HEADINGS: Record<keyof Consultation, string> = {
+  bond: "Psychological Bond & Mental Health",
+  body: "Physical Harmony & Progeny",
+  wealth: "Financial Growth & Stability",
+};
+
+/** strong: 75% or more (including cancelled doshas); mixed: 50-74%; support: below 50%. */
+export type ConsultationBand = "strong" | "mixed" | "support";
+
+export function consultationBand(k: KootaResult): ConsultationBand {
+  const share = k.effectiveScore / k.max;
+  return share >= 0.75 ? "strong" : share >= 0.5 ? "mixed" : "support";
+}
+
+const CONSULTATIONS: Record<KootaName, Record<ConsultationBand, Consultation>> = {
+  Varna: {
+    strong: {
+      bond: "Your temperaments meet on level ground in this koota, which tradition reads as an easy basis for mutual respect. Neither of you is likely to feel that your outlook is being talked down. Keep that ease alive by asking each other's opinion before important decisions.",
+      body: "Varna does not measure the body or fertility. Its gift here is indirect: a home without a contest over status is usually a calmer place for closeness and for raising children. Physical matters are read from Yoni and Nadi.",
+      wealth: "Tradition reads this as a comfortable division of responsibilities, where each can support the other's work without rivalry. Agree early how money decisions are shared, so goodwill turns into a steady plan.",
+    },
+    mixed: {
+      bond: "Varna is scored as all or nothing, so treat this as a gentle note about mutual regard. Listen to each other with curiosity and avoid comparing whose way of thinking is better.",
+      body: "No physical or progeny effect is read from Varna. Look to Yoni and Nadi for those themes.",
+      wealth: "Share financial decisions openly and value both partners' contributions, paid or unpaid.",
+    },
+    support: {
+      bond: "The traditional temperament grades differ in the direction this koota does not reward. In daily life this can show as one partner feeling unheard or judged. It is the lightest koota (1 point) and is not a dosha: deliberate respect, especially during disagreement, answers it well.",
+      body: "Varna says nothing about health, intimacy or children. The only care needed is that questions of pride stay out of private life and family planning.",
+      wealth: "Take care that income or family background does not decide who has the final word. A written household budget that you both approve keeps decisions fair.",
+    },
+  },
+  Vashya: {
+    strong: {
+      bond: "There is a natural pull between you and a willingness to be persuaded by one another. This supports emotional safety, because requests can be made without a struggle. Let influence flow both ways so neither partner quietly gives in.",
+      body: "Attraction and responsiveness tend to come readily. Vashya does not judge fertility, yet warmth between partners is a good foundation for family life.",
+      wealth: "You are likely to be able to align on goals and carry each other along. This helps with large choices such as a home or a business, provided both understand the figures.",
+    },
+    mixed: {
+      bond: "Attraction is present, though your instincts for giving way differ. One of you may need more explanation before agreeing. Patient conversation protects peace of mind on both sides.",
+      body: "Rhythms of affection may not always match. Speak plainly about what helps each of you feel close; children and health are read mainly from other kootas.",
+      wealth: "Agreement on spending may take a little longer. Fixed review dates for savings and large purchases prevent small differences from building up.",
+    },
+    support: {
+      bond: "Your natures do not easily yield to each other, so disagreements can turn into contests. This is not a dosha. Naming it early, taking a pause when tempers rise and deciding areas where each leads will protect both partners' wellbeing.",
+      body: "Closeness may need to be built on purpose rather than assumed. Unhurried time together helps; Vashya makes no statement about the ability to have children.",
+      wealth: "Avoid decisions made by one person to settle an argument. Separate personal allowances plus a joint fund work well for couples with strong individual wills.",
+    },
+  },
+  Tara: {
+    strong: {
+      bond: "Your birth stars support each other in both directions. Tradition reads this as reassurance: each partner's presence tends to steady the other in uncertain times. Notice and acknowledge that support, as it strengthens with attention.",
+      body: "Tara is associated with general wellbeing and longevity of the bond, and your reading is favourable. It is an encouraging sign for family life, though it never replaces medical care.",
+      wealth: "Shared ventures are read as well supported. Choosing an auspicious date for major beginnings, together with ordinary diligence, suits this combination.",
+    },
+    mixed: {
+      bond: "The birth stars are favourable one way and testing the other, so one partner may feel supported more often than the other. Check in regularly with whoever is carrying more worry.",
+      body: "A moderate reading for wellbeing. Sensible routines of sleep, food and health checks for both partners are the practical response.",
+      wealth: "Fortune is read as uneven rather than absent. Keep an emergency reserve and time large commitments with care.",
+    },
+    support: {
+      bond: "Both directions fall on testing stars. Tradition advises patience during stressful periods, when each may find it harder to comfort the other. Outside support from family or a counsellor is a strength, not a defeat.",
+      body: "This calls for attention to health and rest, without implying any particular illness. Plan pregnancy and recovery with good medical guidance.",
+      wealth: "Favour caution over speculation: savings, insurance and well-chosen timing give the stability this koota asks you to build.",
+    },
+  },
+  Yoni: {
+    strong: {
+      bond: "Your instinctive natures understand one another, which helps each partner relax and feel accepted. That comfort is a quiet protection for emotional health.",
+      body: "This is the main koota for physical compatibility, and it reads very well: similar needs for affection and closeness. It supports a warm intimate life, a good setting for family planning.",
+      wealth: "Yoni is not a money koota. Contentment at home does, however, leave more energy for work and long-term goals.",
+    },
+    mixed: {
+      bond: "Instincts are neither opposed nor identical. Understanding grows with familiarity, especially when feelings are described rather than guessed.",
+      body: "Physical compatibility is moderate. Honest, kind conversation about affection and pace usually closes the gap; fertility is a medical matter.",
+      wealth: "No direct financial reading. Protect shared rest time even in busy earning years, so closeness is not the first thing traded away.",
+    },
+    support: {
+      bond: "Instinctive reactions differ noticeably, and small habits may irritate more than expected. Respect for personal space and gentle speech prevent this from turning into distance.",
+      body: "Needs for closeness may differ. This is a matter for patience and consent-based, open conversation, and it carries no claim about disease or the ability to have children.",
+      wealth: "No direct effect on prosperity. Do not let work or spending become a place to retreat from difficult conversations.",
+    },
+  },
+  GrahaMaitri: {
+    strong: {
+      bond: "The rulers of your Moon signs are well disposed to each other. This is the clearest sign in the chart of mental friendship: similar ways of weighing things, and an ability to recover after disagreement. It is a major support for both partners' peace of mind.",
+      body: "Emotional friendship makes physical closeness easier and helps a couple face questions about children as one team.",
+      wealth: "You are likely to share priorities about security and ambition. Turn that agreement into concrete goals with amounts and dates.",
+    },
+    mixed: {
+      bond: "Your minds are compatible in parts and independent in others. Some topics will be effortless and others will need translating. Curiosity serves you better than persuasion.",
+      body: "Closeness is best when both feel heard first. Discuss hopes about children and timing explicitly.",
+      wealth: "Attitudes to saving and spending may differ moderately. Agree a budget and revisit it at set intervals.",
+    },
+    support: {
+      bond: "The Moon-sign rulers are not natural friends, so you may reach different conclusions from the same facts and feel misunderstood. It is not a dosha. Regular unhurried conversation, and counselling when stuck, protect mental health.",
+      body: "Emotional distance can carry into intimacy. Rebuild warmth before expecting closeness, and make family-planning decisions only when both are settled.",
+      wealth: "Expect different money instincts. Clear written agreements and neutral advice on major investments reduce friction.",
+    },
+  },
+  Gana: {
+    strong: {
+      bond: "Your temperaments blend well, or the difference between them is cancelled by friendly Moon lords. Day-to-day reactions are likely to be manageable, which keeps the home emotionally steady.",
+      body: "Similar energy and pace support comfort with each other and a calm environment for children.",
+      wealth: "Compatible temperament helps you handle setbacks without blame, an underrated part of building wealth.",
+    },
+    mixed: {
+      bond: "Temperaments differ to a workable degree. One partner may be more intense or more direct. Agree how disagreements are conducted, not only how they end.",
+      body: "Energy levels may not always match; plan rest and affection with that in mind.",
+      wealth: "Different appetites for risk can balance each other when large decisions require both signatures.",
+    },
+    support: {
+      bond: "Your basic temperaments contrast strongly and Remedial Support is Recommended. Without care, one partner may feel overwhelmed and the other restrained. Calm ground rules, time apart to cool down and professional guidance where needed are wise.",
+      body: "Differences in intensity can affect comfort and closeness. Go gently, and settle expectations about family life together before major steps.",
+      wealth: "Impulsive choices made in the heat of disagreement are the main risk. Use a waiting period for large purchases.",
+    },
+  },
+  Bhakoot: {
+    strong: {
+      bond: "Your Moon signs stand in a supportive relationship, or the dosha is cancelled by friendship between their lords. This reads as an ability to grow in the same direction and to feel part of one family.",
+      body: "Tradition links this koota to family growth and welfare, and the reading is supportive. Medical advice remains the guide for health and conception.",
+      wealth: "This is the koota most associated with household prosperity. The reading favours building assets together through steady, shared planning.",
+    },
+    mixed: {
+      bond: "Bhakoot is scored as all or nothing; treat any middle reading as a call for steady communication about family expectations.",
+      body: "Plan family matters together and keep health checks current.",
+      wealth: "Keep finances transparent and review them jointly.",
+    },
+    support: {
+      bond: "The Moon signs stand in a Bhakoot Dosha position that is not cancelled, so Remedial Support is Recommended. Tradition associates it with differing emotional rhythms and in-law strain. Agree boundaries with both families and make time to reconnect.",
+      body: "Traditional texts advise care for family welfare and timing of children under this placement. It is a prompt for health checks and planning, not a prediction.",
+      wealth: "Be deliberate about money: a joint budget, an emergency fund, limited debt and no lending without both partners agreeing.",
+    },
+  },
+  Nadi: {
+    strong: {
+      bond: "Your Nadis complement each other, or the dosha is cancelled under a stated rule. This reads as constitutions that can steady one another under stress.",
+      body: "This is the weightiest koota for vitality and progeny, and it reads supportively. It is not a medical assessment; ordinary preconception checks remain sensible.",
+      wealth: "Nadi has no direct money reading. Good shared routines protect health, and health protects earning and savings.",
+    },
+    mixed: {
+      bond: "Nadi is scored as all or nothing; read a middle value as a call to look after rest and stress for both partners.",
+      body: "Keep health checks current and discuss family planning with a doctor.",
+      wealth: "Budget for health cover as part of ordinary planning.",
+    },
+    support: {
+      bond: "You share the same Nadi and no cancellation applies, so Remedial Support is Recommended. Similar constitutions may react to stress in the same way at the same time. Build calming routines and know whom you will turn to when both are depleted.",
+      body: "Tradition gives this particular care in matters of health and progeny. Consider preconception counselling, including genetic screening where a doctor advises it, alongside the remedies below.",
+      wealth: "There is no direct financial prediction. Health insurance and a medical reserve give practical peace of mind.",
+    },
+  },
+};
+
+export function kootaConsultation(k: KootaResult): Consultation {
+  return CONSULTATIONS[k.koota][consultationBand(k)];
+}
+
+export interface Highlights {
+  strengths: string[];
+  challenges: string[];
+}
+
+/** Short, plain bullet points for the top of the report. */
+export function buildHighlights(kootas: KootaResult[], manglik: ManglikMatch): Highlights {
+  const strengths: string[] = [];
+  const challenges: string[] = [];
+  for (const k of kootas) {
+    const title = KOOTA_DISPLAY_TITLES[k.koota];
+    const score = `${KOOTA_PROFESSIONAL[k.koota].kootaLabel} ${fmt(k.effectiveScore)}/${fmt(k.max)}`;
+    if (consultationBand(k) === "strong") {
+      strengths.push(`${title} (${score})${k.bhanga ? " — dosha cancelled" : ""}`);
+    } else if (consultationBand(k) === "support") {
+      challenges.push(`${title} (${score})${k.dosha && !k.bhanga ? " — Remedial Support Recommended" : ""}`);
+    }
+  }
+  if (manglik.mutualCancellation) strengths.push("Mangal Dosha balanced: both partners are Manglik");
+  else if (manglik.compatible) strengths.push("No uncancelled Mangal Dosha in either chart");
+  else challenges.push("Mangal Dosha in one chart — Remedial Support Recommended");
+  return { strengths, challenges };
 }
 
 /* ---------------------------------------------------------------------------

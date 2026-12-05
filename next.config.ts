@@ -8,9 +8,11 @@ const nextConfig: NextConfig = {
      make sure those files are traced into server output. */
   outputFileTracingIncludes: {
     "/api/timezone": ["./node_modules/geo-tz/data/**/*"],
-    "/api/kundli": ["./node_modules/geo-tz/data/**/*"],
-    "/api/match": ["./node_modules/geo-tz/data/**/*"],
+    "/api/kundli": ["./node_modules/geo-tz/data/**/*", "./ephe/**/*", "./node_modules/sweph/prebuilds/**/*"],
+    "/api/match": ["./node_modules/geo-tz/data/**/*", "./ephe/**/*", "./node_modules/sweph/prebuilds/**/*"],
   },
+  /* Swiss Ephemeris is a native module; load it from node_modules, don't bundle it. */
+  serverExternalPackages: ["sweph"],
   /* geo-tz resolves its data dir relative to its own __dirname, which
      bundling rewrites; point it explicitly at node_modules (cwd = project
      root for `next dev` / `next start` / standalone server). An explicit
