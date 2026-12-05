@@ -693,8 +693,7 @@ function ReportView({ report }: { report: Report }) {
       </Panel>
 
       <footer className="border-t border-[#d9c7a0] px-5 py-6 text-xs leading-relaxed text-stone-500 sm:px-10">
-        {t("Sidereal zodiac, Chitra Paksha (Lahiri) ayanamsa, whole-sign houses, mean lunar node. Astrology describes tendencies, not certainties, and traditions differ on some rules. The decision belongs to the couple. Calculated with the Swiss Ephemeris (Astrodienst AG), used under the AGPL.")}{" "}
-        <a className="underline" href="https://github.com/kellyugly/vedic-astro-kundli">{t("Source code")}</a>
+        {t("Sidereal zodiac, Chitra Paksha (Lahiri) ayanamsa, whole-sign houses, mean lunar node. Astrology describes tendencies, not certainties, and traditions differ on some rules. The decision belongs to the couple. Calculated with the Swiss Ephemeris (Astrodienst AG), used under the AGPL.")}
       </footer>
     </article>
   );

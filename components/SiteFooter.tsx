@@ -25,7 +25,6 @@ export function SiteFooter() {
           {LINKS.map(([href, label]) => (
             <li key={href}><Link href={href} className="hover:underline">{t(label)}</Link></li>
           ))}
-          <li><a href="https://github.com/kellyugly/vedic-astro-kundli" className="hover:underline">{t("Source code")}</a></li>
         </ul>
       </div>
       <p className="border-t border-white/10 px-4 py-4 text-center text-xs text-orange-100/70">
