@@ -6,6 +6,7 @@ import { useT } from "@/lib/i18n";
 const LINKS: [string, string][] = [
   ["/#kundli", "Birth Chart"],
   ["/horoscope", "Daily Rashifal"],
+  ["/numerology", "Numerology"],
   ["/matching", "Kundli Matching"],
   ["/guna-milan", "36 Guna Milan"],
   ["/pandit-checks", "Pandit checks"],

@@ -24,6 +24,7 @@ const INPUT =
 const SERVICES: [string, string, string, string][] = [
   ["/#kundli", "◎", "Detailed Kundli", "Charts, planets, dasha, Sade Sati, gemstones and numerology."],
   ["/horoscope", "☀", "Daily Rashifal", "Today and tomorrow by your Moon sign, from real planet transits."],
+  ["/numerology", "№", "Numerology", "Mulank, Bhagyank, name numbers, Lo Shu grid and your yearly cycle, with every sum shown."],
   ["/matching", "♡", "Kundli Matching", "The full report for a couple: score, checks, charts and remedies."],
   ["/guna-milan", "36", "36 Guna Milan", "Eight tests with dosha cancellation rules shown openly."],
   ["/pandit-checks", "✓", "Pandit checks", "Manglik, Rajju, Vedha, 7th house, life periods and more."],
@@ -154,7 +155,7 @@ export default function Home() {
 
         <section>
           <h2 className="font-serif text-2xl font-semibold text-[#6d1f2b]">{t("Our services")}</h2>
-          <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {SERVICES.map(([href, icon, title, text]) => (
               <Link key={title} href={href} className="group rounded-2xl border border-orange-200 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:border-orange-400 hover:shadow-lg">
                 <span aria-hidden className="grid h-11 w-11 place-items-center rounded-xl bg-orange-100 text-lg font-bold text-orange-700">{icon}</span>
