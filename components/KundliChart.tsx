@@ -475,6 +475,7 @@ function NorthIndianSvg({
   layout: ChartLayout;
 }) {
   const { houseSigns, byHouse } = layout;
+  const { t } = useT();
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -482,14 +483,14 @@ function NorthIndianSvg({
       width={size}
       height={size}
       role="img"
-      aria-label={title ? `${title} — North Indian kundli chart` : "North Indian kundli chart"}
+      aria-label={t(title ?? "Kundli")}
       className="h-auto max-w-full"
       fill="none"
       stroke="currentColor"
       strokeWidth={0.5}
       strokeLinejoin="round"
     >
-      {title ? <title>{title}</title> : null}
+      {title ? <title>{t(title)}</title> : null}
 
       {/* Frame */}
       <rect x={0.5} y={0.5} width={99} height={99} />
@@ -515,7 +516,7 @@ function NorthIndianSvg({
 
             {/* sign number: 1 = Aries .. 12 = Pisces */}
             <text x={signX} y={signY} fontSize={3.4} fill="currentColor" stroke="none" opacity={0.55} textAnchor="middle" dominantBaseline="central">
-              <title>{ZODIAC_SIGNS[signIndex]}</title>
+              <title>{t(ZODIAC_SIGNS[signIndex])}</title>
               {signIndex + 1}
             </text>
 
@@ -557,6 +558,7 @@ function SouthIndianSvg({
   bySign: string[][];
 }) {
   const C = SOUTH_CELL; // cell size
+  const { t } = useT();
   const ascendantSignName = ZODIAC_SIGNS[asc] ?? "";
 
   return (
@@ -566,14 +568,14 @@ function SouthIndianSvg({
       width={size}
       height={size}
       role="img"
-      aria-label={title ? `${title} — South Indian kundli chart` : "South Indian kundli chart"}
+      aria-label={t(title ?? "Kundli")}
       className="h-auto max-w-full"
       fill="none"
       stroke="currentColor"
       strokeWidth={0.5}
       strokeLinejoin="round"
     >
-      {title ? <title>{title}</title> : null}
+      {title ? <title>{t(title)}</title> : null}
 
       {/* Frame */}
       <rect x={0.5} y={0.5} width={99} height={99} />
@@ -601,7 +603,7 @@ function SouthIndianSvg({
               y={y}
               width={C}
               height={C}
-              stroke={isLagna ? "#22d3ee" : "currentColor"}
+              stroke={isLagna ? "#ea580c" : "currentColor"}
               strokeWidth={isLagna ? 1 : 0.5}
             />
 
@@ -616,7 +618,7 @@ function SouthIndianSvg({
               textAnchor="start"
               dominantBaseline="central"
             >
-              {signName}
+              {t(signName)}
             </text>
 
             {/* house number */}
@@ -624,7 +626,7 @@ function SouthIndianSvg({
               x={x + C - 1.6}
               y={y + 4.4}
               fontSize={2}
-              fill={isLagna ? "#22d3ee" : "currentColor"}
+              fill={isLagna ? "#ea580c" : "currentColor"}
               stroke="none"
               opacity={isLagna ? 0.95 : 0.4}
               fontWeight={isLagna ? 700 : 400}
@@ -640,12 +642,12 @@ function SouthIndianSvg({
                 x={x + 1.6}
                 y={y + C - 2}
                 fontSize={1.8}
-                fill="#22d3ee"
+                fill="#ea580c"
                 stroke="none"
                 textAnchor="start"
                 dominantBaseline="central"
               >
-                Lagna
+                {t("Lagna")}
               </text>
             ) : null}
 
@@ -689,7 +691,7 @@ function SouthIndianSvg({
         x={C * 2}
         y={C * 2 + (title ? 1 : -1)}
         fontSize={2.2}
-        fill="#22d3ee"
+        fill="#ea580c"
         stroke="none"
         textAnchor="middle"
         dominantBaseline="central"
@@ -706,7 +708,7 @@ function SouthIndianSvg({
         textAnchor="middle"
         dominantBaseline="central"
       >
-        {ascendantSignName}
+        {t(ascendantSignName)}
       </text>
     </svg>
   );

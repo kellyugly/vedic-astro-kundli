@@ -43,12 +43,12 @@ function find(column: number, text: string, depth: number): string | null {
   for (const { key, names, pattern } of TEMPLATES) {
     const match = pattern.exec(text);
     // A part never spans two sentences.
-    if (!match || match.slice(1).some((part) => /[.!?] [A-Z]/.test(part))) continue;
+    if (!match || match.slice(1).some((part) => /[.!?]\)? \S| · /.test(part))) continue;
     const parts = Object.fromEntries(names.map((name, i) => [name, find(column, match[i + 1], depth + 1) ?? match[i + 1]]));
     return fill(TEXT[key][column], parts);
   }
   const separators: [RegExp, string][] = [
-    [/(?<=[.!?]) (?=\S)/, " "], [/ · /, " · "], [/ and /, AND[column]], [/, /, ", "],
+    [/(?<=[.!?]|[.!?]\)) (?=\S)/, " "], [/ · /, " · "], [/ and /, AND[column]], [/, /, ", "],
   ];
   for (const [separator, joiner] of separators) {
     const pieces = text.split(separator);
