@@ -24,6 +24,7 @@
  * -------------------------------------------------------------------------
  */
 
+import { useT } from "@/lib/i18n";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 import { PrecisionMap } from "@/components/PrecisionMap";
@@ -541,6 +542,7 @@ export function BirthPlaceSearch({
   showPrecisionMap = true,
   autoTimezone = true,
 }: BirthPlaceSearchProps) {
+  const { t } = useT();
   const [query, setQuery] = useState<string>(value?.label ?? "");
   const [results, setResults] = useState<BirthPlace[]>([]);
   const [open, setOpen] = useState<boolean>(false);
@@ -894,7 +896,7 @@ export function BirthPlaceSearch({
         </div>
       ) : (
         <p className="text-xs text-stone-500">
-          Type at least {minLength} characters; pick a result (Village, Tehsil, District, State) to set coordinates.
+          {t("Type a few letters, then pick your place from the list.")}
         </p>
       )}
 

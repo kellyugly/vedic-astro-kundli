@@ -420,7 +420,7 @@ export function KundliChart({
         <div
           role="group"
           aria-label="Chart style"
-          className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-black/30 p-1 text-xs font-medium backdrop-blur-md"
+          className="inline-flex items-center gap-1 rounded-full border border-orange-200 bg-white p-1 text-xs font-medium"
         >
           {TOGGLE_OPTIONS.map((opt) => {
             const active = style === opt.value;
@@ -434,8 +434,8 @@ export function KundliChart({
                 className={[
                   "rounded-full px-3 py-1.5 transition",
                   active
-                    ? "bg-gradient-to-r from-cyan-400/90 to-violet-500/90 text-zinc-950 shadow-lg shadow-cyan-500/20"
-                    : "text-zinc-400 hover:text-zinc-100",
+                    ? "bg-[#6d1f2b] text-white"
+                    : "text-stone-600 hover:text-[#6d1f2b]",
                 ].join(" ")}
               >
                 {opt.label}

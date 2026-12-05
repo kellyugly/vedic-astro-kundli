@@ -145,7 +145,7 @@ export default function Home() {
               {[result.birth?.date, result.birth?.time, result.birth?.placeLabel, result.birth?.timezone].filter(Boolean).join(" · ")}
             </p>
             <div className="mx-auto mb-6 max-w-[460px] text-[#6d1f2b]">
-              <KundliChart planets={result.kundli.planets.slice()} ascendantSignIndex={result.kundli.ascendant.signIndex} size={460} title="Kundli" />
+              <KundliChart planets={result.kundli.planets.filter((p) => !["Uranus", "Neptune", "Pluto"].includes(p.name))} ascendantSignIndex={result.kundli.ascendant.signIndex} size={460} title="Kundli" />
             </div>
             <KundliDetails kundli={result.kundli} name={result.birth?.name ?? ""} birthDate={result.birth?.date ?? null} timeKnown={Boolean(result.birth?.time)} />
           </section>
