@@ -19,6 +19,7 @@
  * -------------------------------------------------------------------------
  */
 
+import { useT } from "@/lib/i18n";
 import { useCallback, useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { Check, MapPin, X } from "lucide-react";
@@ -30,10 +31,15 @@ const PrecisionMapCanvas = dynamic(() => import("./PrecisionMapCanvas").then((m)
   ssr: false,
   loading: () => (
     <div className="flex h-full w-full items-center justify-center rounded-xl border border-stone-200 bg-white text-sm text-stone-600">
-      Loading map…
+      <MapLoading />
     </div>
   ),
 });
+
+function MapLoading() {
+  const { t } = useT();
+  return <>{t("Loading map…")}</>;
+}
 
 export interface PrecisionMapCoordinates {
   /** Latitude, 6-dp precision. */
@@ -82,6 +88,7 @@ export function PrecisionMap({
   buttonClassName,
   zoom = 17,
 }: PrecisionMapProps) {
+  const { t } = useT();
   const [open, setOpen] = useState(false);
   const [position, setPosition] = useState<PrecisionMapCoordinates>(() => normalizeCoordinates(latitude, longitude));
 
@@ -143,37 +150,37 @@ export function PrecisionMap({
           .join(" ")}
       >
         <MapPin className="h-3.5 w-3.5" aria-hidden />
-        {buttonLabel}
+        {t(buttonLabel)}
       </button>
 
       {open ? (
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="Pick exact location on map"
+          aria-label={t("Pick exact location on map")}
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
           onMouseDown={(e) => {
             if (e.target === e.currentTarget) close();
           }}
         >
-          <div className="flex h-[min(80vh,640px)] w-[min(92vw,880px)] flex-col overflow-hidden rounded-2xl border border-stone-200 bg-zinc-950 shadow-2xl">
+          <div className="flex h-[min(80vh,640px)] w-[min(92vw,880px)] flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-2xl">
             {/* Header */}
             <div className="flex items-center justify-between gap-3 border-b border-stone-200 px-4 py-3">
               <div className="flex min-w-0 items-center gap-2">
                 <MapPin className="h-4 w-4 shrink-0 text-orange-700" aria-hidden />
                 <div className="min-w-0">
                   <p className="truncate text-sm font-semibold text-stone-900">
-                    Pick your exact location
+                    {t("Pick your exact location")}
                   </p>
                   <p className="truncate text-xs text-stone-500">
-                    {placeLabel ?? `${formatCoordinate6(latitude)}, ${formatCoordinate6(longitude)}`} · drag the pin to your house · 6-decimal precision
+                    {placeLabel ?? `${formatCoordinate6(latitude)}, ${formatCoordinate6(longitude)}`} · {t("Drag the pin to your house")}
                   </p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={close}
-                aria-label="Close map"
+                aria-label={t("Close map")}
                 className="rounded-lg p-1.5 text-stone-600 transition hover:bg-orange-50 hover:text-orange-700"
               >
                 <X className="h-4 w-4" aria-hidden />
@@ -196,8 +203,7 @@ export function PrecisionMap({
             {/* Footer */}
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-stone-200 px-4 py-3">
               <p className="text-[11px] tabular-nums text-stone-600">
-                lat {formatCoordinate6(position.latitude)} · lon {formatCoordinate6(position.longitude)}
-                <span className="ml-2 text-stone-500">6 dp ≈ 0.11 m</span>
+                {t("Latitude")} {formatCoordinate6(position.latitude)} · {t("Longitude")} {formatCoordinate6(position.longitude)}
               </p>
               <div className="flex items-center gap-2">
                 <button
@@ -205,15 +211,15 @@ export function PrecisionMap({
                   onClick={close}
                   className="rounded-lg border border-stone-200 px-3 py-1.5 text-xs font-medium text-stone-700 transition hover:bg-orange-50"
                 >
-                  Cancel
+                  {t("Cancel")}
                 </button>
                 <button
                   type="button"
                   onClick={apply}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-cyan-400 to-violet-500 px-3 py-1.5 text-xs font-semibold text-white transition hover:brightness-110"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-orange-500 to-orange-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:brightness-110"
                 >
                   <Check className="h-3.5 w-3.5" aria-hidden />
-                  {confirmLabel}
+                  {t(confirmLabel)}
                 </button>
               </div>
             </div>

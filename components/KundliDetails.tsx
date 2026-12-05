@@ -21,12 +21,12 @@ import {
 const PLANETS: SiderealPlanetName[] = ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Rahu", "Ketu"];
 
 function Block({ title, hint, children, open = false }: { title: string; hint: string; children: ReactNode; open?: boolean }) {
-  const { t, lang } = useT();
+  const { t } = useT();
   return (
     <details open={open} className="rounded-xl border border-[#d9c7a0] bg-white/60 p-4">
       <summary className="cursor-pointer">
         <span className="font-serif text-lg font-semibold text-[#6d1f2b]">{t(title)}</span>
-        {lang === "en" ? <span className="block text-sm text-stone-600">{hint}</span> : null}
+        <span className="block text-sm text-stone-600">{t(hint)}</span>
       </summary>
       <div className="mt-4 text-sm text-stone-700">{children}</div>
     </details>
@@ -34,17 +34,17 @@ function Block({ title, hint, children, open = false }: { title: string; hint: s
 }
 
 function Table({ head, rows }: { head: string[]; rows: (string | number)[][] }) {
-  const { names } = useT();
+  const { t } = useT();
   return (
     <div className="overflow-x-auto">
       <table className="w-full min-w-[420px] text-left">
         <thead className="text-xs uppercase tracking-wider text-stone-500">
-          <tr>{head.map((h) => <th key={h} className="py-1 pr-3">{h}</th>)}</tr>
+          <tr>{head.map((h) => <th key={h} className="py-1 pr-3">{h ? t(h) : h}</th>)}</tr>
         </thead>
         <tbody>
           {rows.map((row, i) => (
             <tr key={i} className="border-t border-stone-200">
-              {row.map((cell, j) => <td key={j} className="py-1.5 pr-3">{typeof cell === "string" ? names(cell) : cell}</td>)}
+              {row.map((cell, j) => <td key={j} className="py-1.5 pr-3">{typeof cell === "string" ? t(cell) : cell}</td>)}
             </tr>
           ))}
         </tbody>
@@ -56,7 +56,7 @@ function Table({ head, rows }: { head: string[]; rows: (string | number)[][] }) 
 export function KundliDetails({ kundli, name, birthDate, timeKnown }: {
   kundli: Kundli; name: string; birthDate: string | null; timeKnown: boolean;
 }) {
-  const { t, names } = useT();
+  const { t } = useT();
   const [now] = useState(() => Date.now());
   const today = new Date(now).toISOString().slice(0, 10);
   const dashas = vimshottari(kundli, now);
@@ -69,7 +69,7 @@ export function KundliDetails({ kundli, name, birthDate, timeKnown }: {
     <div className="flex flex-col gap-3 text-left [color-scheme:light]">
       {!timeKnown ? (
         <p className="rounded-lg bg-amber-100 p-3 text-sm text-amber-900">
-          Birth time is missing, so anything based on the rising sign (houses, readings, gemstones) is unreliable.
+          {t("Birth time is missing, so anything based on the rising sign (houses, readings, gemstones) is unreliable.")}
         </p>
       ) : null}
 
@@ -78,7 +78,7 @@ export function KundliDetails({ kundli, name, birthDate, timeKnown }: {
           {basicDetails(kundli, birthDate).map(([label, value]) => (
             <div key={label} className="flex justify-between gap-3 border-b border-stone-200 pb-1">
               <dt className="text-stone-500">{t(label)}</dt>
-              <dd className="text-right font-medium text-stone-900">{names(value)}</dd>
+              <dd className="text-right font-medium text-stone-900">{t(value)}</dd>
             </div>
           ))}
         </dl>
@@ -87,8 +87,8 @@ export function KundliDetails({ kundli, name, birthDate, timeKnown }: {
       <Block open title="What the chart says" hint="Plain-language tendencies, not fixed predictions.">
         {readings(kundli).map((r) => (
           <div key={r.title} className="mb-3 max-w-3xl">
-            <h4 className="font-semibold text-stone-900">{r.title}</h4>
-            <p className="leading-6">{r.text}</p>
+            <h4 className="font-semibold text-stone-900">{t(r.title)}</h4>
+            <p className="leading-6">{t(r.text)}</p>
           </div>
         ))}
       </Block>
@@ -107,36 +107,36 @@ export function KundliDetails({ kundli, name, birthDate, timeKnown }: {
         <div className="grid gap-3 md:grid-cols-3">
           {gemstones(kundli).map((g) => (
             <div key={g.purpose} className="rounded-lg border border-stone-200 p-3">
-              <p className="text-xs uppercase tracking-wider text-[#8a6a1f]">{g.purpose}</p>
-              <p className="mt-1 font-serif text-lg font-semibold text-stone-900">{g.gem}</p>
-              <p>Planet: {g.planet}</p>
-              <p>Metal: {g.metal}</p>
-              <p>Wear on: {g.finger}, {g.day}</p>
-              <p>Colours: {g.colour}</p>
-              <p className="italic">{g.mantra} (108×)</p>
+              <p className="text-xs uppercase tracking-wider text-[#8a6a1f]">{t(g.purpose)}</p>
+              <p className="mt-1 font-serif text-lg font-semibold text-stone-900">{t(g.gem)}</p>
+              <p>{t("Planet: {x}", { x: g.planet })}</p>
+              <p>{t("Metal: {x}", { x: g.metal })}</p>
+              <p>{t("Wear on: {f}, {d}", { f: g.finger, d: g.day })}</p>
+              <p>{t("Colours: {x}", { x: g.colour })}</p>
+              <p className="italic">{t(`${g.mantra} (108×)`)}</p>
             </div>
           ))}
         </div>
-        <p className="mt-3 text-xs text-stone-500">Ask a qualified astrologer before buying or wearing a stone, especially blue sapphire. Other methods (for example Moon-sign lucky stones) give different answers.</p>
+        <p className="mt-3 text-xs text-stone-500">{t("Ask a qualified astrologer before buying or wearing a stone, especially blue sapphire. Other methods (for example Moon-sign lucky stones) give different answers.")}</p>
       </Block>
 
-      <Block title="Life periods (Vimshottari Dasha)" hint={running ? `Now running: ${running.lord} period${sub ? `, ${sub.lord} sub-period until ${sub.end}` : ""}.` : "The planetary periods of your life."}>
+      <Block title="Life periods (Vimshottari Dasha)" hint={running && sub ? t("Now running: {a} period, {b} sub-period until {d}.", { a: running.lord, b: sub.lord, d: sub.end }) : "The planetary periods of your life."}>
         <Table head={["Main period", "From", "To", ""]} rows={dashas.map((d) => [d.lord, d.start, d.end, d.current ? "◀ now" : ""])} />
         {running ? (
           <>
-            <h4 className="mb-1 mt-4 font-semibold">Sub-periods inside {running.lord}</h4>
+            <h4 className="mb-1 mt-4 font-semibold">{t("Sub-periods inside {x}", { x: running.lord })}</h4>
             <Table head={["Sub-period", "From", "To", ""]} rows={running.sub.map((d) => [d.lord, d.start, d.end, d.current ? "◀ now" : ""])} />
           </>
         ) : null}
       </Block>
 
-      <Block title="Sade Sati (Saturn's 7½ years)" hint={inSadeSati ? `Active now: ${inSadeSati.phase} phase until about ${inSadeSati.end}.` : "Not active today."}>
-        <p className="mb-2">A slower period that tradition links with responsibility and patience. Saturn can step back and forth, so a phase may appear twice.</p>
+      <Block title="Sade Sati (Saturn's 7½ years)" hint={inSadeSati ? t("Active now: {p} phase until about {d}.", { p: inSadeSati.phase, d: inSadeSati.end }) : "Not active today."}>
+        <p className="mb-2">{t("A slower period that tradition links with responsibility and patience. Saturn can step back and forth, so a phase may appear twice.")}</p>
         <Table head={["Phase", "From", "To"]} rows={sadeSati.map((p) => [p.phase, p.start, p.end])} />
       </Block>
 
       <Block title="Kaal Sarp check" hint={hasKaalSarp(kundli) ? "All planets fall on one side of Rahu and Ketu." : "Not present in this chart."}>
-        <p>Checked using the seven visible planets against the Rahu–Ketu line. Astrologers differ on how much weight it deserves.</p>
+        <p>{t("Checked using the seven visible planets against the Rahu–Ketu line. Astrologers differ on how much weight it deserves.")}</p>
       </Block>
 
       {birthDate ? (
@@ -144,13 +144,13 @@ export function KundliDetails({ kundli, name, birthDate, timeKnown }: {
           <div className="grid gap-3 md:grid-cols-3">
             {numerologyProfile(birthDate, name).map((n) => (
               <div key={n.label} className="rounded-lg border border-stone-200 p-3">
-                <p className="text-xs uppercase tracking-wider text-[#8a6a1f]">{n.label}</p>
+                <p className="text-xs uppercase tracking-wider text-[#8a6a1f]">{t(n.label)}</p>
                 <p className="font-serif text-3xl font-semibold text-[#6d1f2b]">{n.number}</p>
-                <p>Ruled by {n.planet}: {n.nature}.</p>
-                <p>Friendly numbers: {n.friends.join(", ")}</p>
-                <p>Colours: {n.colour}</p>
-                <p>Day: {n.day}</p>
-                <p>Gem: {n.gem}</p>
+                <p>{t("Ruled by {p}: {n}.", { p: n.planet, n: n.nature })}</p>
+                <p>{t("Friendly numbers: {x}", { x: n.friends.join(", ") })}</p>
+                <p>{t("Colours: {x}", { x: n.colour })}</p>
+                <p>{t("Day: {x}", { x: n.day })}</p>
+                <p>{t("Gem: {x}", { x: n.gem })}</p>
               </div>
             ))}
           </div>

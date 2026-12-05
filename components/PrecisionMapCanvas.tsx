@@ -11,6 +11,7 @@
  * -------------------------------------------------------------------------
  */
 
+import { useT } from "@/lib/i18n";
 import { useCallback, useEffect, useMemo } from "react";
 import { MapContainer, Marker, TileLayer, useMap, useMapEvents } from "react-leaflet";
 import L from "leaflet";
@@ -83,6 +84,7 @@ function ClickToMove({ onMove }: { onMove: (coords: LatLng6) => void }) {
 
 /** Recenter button wired to the live map instance. */
 function RecenterButton({ center, onRecenter }: { center: LatLng6; onRecenter: () => void }) {
+  const { t } = useT();
   const map = useMap();
   return (
     <button
@@ -92,10 +94,10 @@ function RecenterButton({ center, onRecenter }: { center: LatLng6; onRecenter: (
         onRecenter();
       }}
       className="absolute right-2 top-2 z-[1000] inline-flex items-center gap-1.5 rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-xs font-medium text-stone-900 shadow-lg backdrop-blur transition hover:bg-orange-50"
-      title="Recenter on the search result"
+      title={t("Recenter on the search result")}
     >
       <Crosshair className="h-3.5 w-3.5" aria-hidden />
-      Recenter
+      {t("Recenter")}
     </button>
   );
 }
@@ -110,6 +112,7 @@ export function PrecisionMapCanvas({
   attribution = DEFAULT_ATTRIBUTION,
   className,
 }: PrecisionMapCanvasProps) {
+  const { t } = useT();
   const origin = useMemo(() => toLatLng6(latitude, longitude), [latitude, longitude]);
   const position: LatLng6 = value ? toLatLng6(value.latitude, value.longitude) : origin;
 
@@ -155,8 +158,8 @@ export function PrecisionMapCanvas({
 
       {/* 6-decimal precision readout */}
       <div className="pointer-events-none absolute bottom-2 left-2 z-[1000] rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-[11px] tabular-nums text-stone-900 shadow-lg backdrop-blur">
-        <span className="text-stone-600">lat</span> {formatCoordinate6(position.latitude)}{" "}
-        <span className="text-stone-600">lon</span> {formatCoordinate6(position.longitude)}
+        <span className="text-stone-600">{t("Latitude")}</span> {formatCoordinate6(position.latitude)}{" "}
+        <span className="text-stone-600">{t("Longitude")}</span> {formatCoordinate6(position.longitude)}
       </div>
     </div>
   );

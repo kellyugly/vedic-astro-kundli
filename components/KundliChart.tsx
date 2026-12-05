@@ -32,7 +32,8 @@
  * ---------------------------------------------------------------------------
  */
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
+import { useT } from "@/lib/i18n";
 
 /** A planet to place on the chart. */
 export interface KundliPlanet {
@@ -397,17 +398,14 @@ export function KundliChart({
   onStyleChange,
   showToggle = true,
 }: KundliChartProps) {
+  const { t } = useT();
   const [internalStyle, setInternalStyle] = useState<KundliChartStyle>(defaultStyle);
   const style: KundliChartStyle = chartStyle ?? internalStyle;
 
-  const layout = useMemo(
-    () => buildLayout(planets, houses, ascendantSignIndex),
-    [planets, houses, ascendantSignIndex],
-  );
-  const south = useMemo(
-    () => buildSignBuckets(planets, houses, ascendantSignIndex),
-    [planets, houses, ascendantSignIndex],
-  );
+  // Planet labels follow the chosen language.
+  const shown = normalizePlanets(planets).map((p) => ({ ...p, name: t(p.name) }));
+  const layout = buildLayout(shown, houses, ascendantSignIndex);
+  const south = buildSignBuckets(shown, houses, ascendantSignIndex);
 
   function setStyle(next: KundliChartStyle) {
     if (chartStyle === undefined) setInternalStyle(next);
@@ -419,7 +417,7 @@ export function KundliChart({
       {showToggle ? (
         <div
           role="group"
-          aria-label="Chart style"
+          aria-label={t("Chart style")}
           className="inline-flex items-center gap-1 rounded-full border border-orange-200 bg-white p-1 text-xs font-medium"
         >
           {TOGGLE_OPTIONS.map((opt) => {
@@ -438,7 +436,7 @@ export function KundliChart({
                     : "text-stone-600 hover:text-[#6d1f2b]",
                 ].join(" ")}
               >
-                {opt.label}
+                {t(opt.label)}
               </button>
             );
           })}

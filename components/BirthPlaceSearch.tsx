@@ -783,12 +783,12 @@ export function BirthPlaceSearch({
         {isSearching ? (
           <span className="absolute right-3 top-1/2 -translate-y-1/2">
             <span className="block h-4 w-4 animate-spin rounded-full border-2 border-orange-400 border-t-orange-400" aria-hidden />
-            <span className="sr-only">Searching…</span>
+            <span className="sr-only">{t("Searching…")}</span>
           </span>
         ) : query ? (
           <button
             type="button"
-            aria-label="Clear birth place"
+            aria-label={t("Clear birth place")}
             onClick={() => {
               selectionSeqRef.current += 1;
               setQuery("");
@@ -814,12 +814,12 @@ export function BirthPlaceSearch({
             style={{ position: "absolute", zIndex: 9999 }}
           >
             {error ? (
-              <p role="alert" className="px-4 py-3 text-sm text-red-700">{error}</p>
+              <p role="alert" className="px-4 py-3 text-sm text-red-700">{t(error)}</p>
             ) : isSearching && results.length === 0 ? (
-              <p className="px-4 py-3 text-sm text-stone-600">Searching…</p>
+              <p className="px-4 py-3 text-sm text-stone-600">{t("Searching…")}</p>
             ) : results.length === 0 ? (
               query.trim().length >= minLength && !(selected && query === selected.label) ? (
-                <p className="px-4 py-3 text-sm text-stone-600">No places found for “{query.trim()}”.</p>
+                <p className="px-4 py-3 text-sm text-stone-600">{t("No places found for “{q}”.", { q: query.trim() })}</p>
               ) : null
             ) : (
               <ul id={listboxId} role="listbox" aria-label={label} className="max-h-72 overflow-y-auto py-1" style={{ zIndex: 9999, position: "relative" }}>
@@ -845,12 +845,12 @@ export function BirthPlaceSearch({
                       {place.label}
                       {place.osmValue ? (
                         <span className="ml-2 rounded bg-white px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-stone-600">
-                          {place.osmValue}
+                          {t(place.osmValue)}
                         </span>
                       ) : null}
                       {place.administrativeHierarchy.adminLevel === ADMIN_LEVEL_TEHSIL_BLOCK ? (
                         <span className="ml-2 rounded bg-orange-100 px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-orange-700">
-                          Admin L3 · Tehsil/Block
+                          {t("Admin L3 · Tehsil/Block")}
                         </span>
                       ) : null}
                     </span>
@@ -869,14 +869,14 @@ export function BirthPlaceSearch({
             <span className="font-medium text-orange-700">{selected.placeLabel ?? selected.label}</span>
             {selected.tehsil ? (
               <span className="ml-2 rounded bg-orange-100 px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-orange-700">
-                Tehsil · {selected.tehsil}
+                {t("Tehsil · {x}", { x: selected.tehsil })}
               </span>
             ) : null}
           </p>
           {/* Hyper-local precision + auto timezone */}
           <p className="text-[11px] tabular-nums text-stone-500">
-            lat {selected.latitude.toFixed(6)} · lon {selected.longitude.toFixed(6)}
-            {selected.preciseCoordinates ? <span className="ml-2 text-orange-700">· exact house pin</span> : null}
+            {t("Latitude")} {selected.latitude.toFixed(6)} · {t("Longitude")} {selected.longitude.toFixed(6)}
+            {selected.preciseCoordinates ? <span className="ml-2 text-orange-700">· {t("exact house pin")}</span> : null}
             {selected.timezone ? <span className="ml-2">· {selected.timezone}</span> : null}
             {typeof selected.timezoneOffsetMinutes === "number" ? (
               <span className="ml-2">· UTC{selected.timezoneOffset ?? ""}</span>
@@ -901,7 +901,7 @@ export function BirthPlaceSearch({
       )}
 
       <span id={statusId} role="status" aria-live="polite" className="sr-only">
-        {isSearching ? "Searching places" : results.length > 0 ? `${results.length} places found` : ""}
+        {isSearching ? t("Searching places") : results.length > 0 ? t("{n} places found", { n: results.length }) : ""}
       </span>
     </div>
   );

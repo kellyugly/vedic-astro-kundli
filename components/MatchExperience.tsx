@@ -237,7 +237,7 @@ function Glossary() {
       <dl className="grid gap-3 text-sm md:grid-cols-2">
         {GLOSSARY.map(([term, meaning]) => (
           <div key={term}>
-            <dt className="font-semibold text-stone-900">{term}</dt>
+            <dt className="font-semibold text-stone-900">{t(term)}</dt>
             <dd className="text-stone-600">{t(meaning)}</dd>
           </div>
         ))}
@@ -266,27 +266,29 @@ function PersonalKundlis({ report }: { report: Report }) {
 }
 
 function LinkList({ heading, links, empty }: { heading: string; links: ChartLink[]; empty: string }) {
+  const { t } = useT();
   return (
     <div>
-      <h3 className="font-serif text-lg font-semibold text-stone-900">{heading}</h3>
+      <h3 className="font-serif text-lg font-semibold text-stone-900">{t(heading)}</h3>
       {links.length ? (
         <ul className="mt-3 grid gap-3 md:grid-cols-2">
           {links.map((l) => (
             <li key={l.title + l.fact} className="break-inside-avoid rounded-xl border border-[#d9c7a0] bg-white/60 p-4 text-sm text-stone-700">
-              <p className="font-semibold text-[#6d1f2b]">{l.title}</p>
-              <p className="mt-1"><strong>In the charts:</strong> {l.fact}</p>
-              <p className="mt-1"><strong>What it suggests:</strong> {l.meaning}</p>
+              <p className="font-semibold text-[#6d1f2b]">{t(l.title)}</p>
+              <p className="mt-1"><strong>{t("In the charts:")}</strong> {t(l.fact)}</p>
+              <p className="mt-1"><strong>{t("What it suggests:")}</strong> {t(l.meaning)}</p>
             </li>
           ))}
         </ul>
       ) : (
-        <p className="mt-2 text-sm text-stone-700">{empty}</p>
+        <p className="mt-2 text-sm text-stone-700">{t(empty)}</p>
       )}
     </div>
   );
 }
 
 function Connection({ report }: { report: Report }) {
+  const { t } = useT();
   const { boy, girl, boyName, girlName } = report;
   const known: [boolean, boolean] = [Boolean(boy.birth.time), Boolean(girl.birth.time)];
   const numbers = numerologyMatch(boy.birth.date ?? "", boyName, girl.birth.date ?? "", girlName);
@@ -302,14 +304,14 @@ function Connection({ report }: { report: Report }) {
         <LinkList heading="Partnership links" links={partnershipLinks(boy.kundli, boyName, girl.kundli, girlName, known)}
           empty="No extra partnership link is found by the rules checked here. This is neutral, not a warning." />
         <div>
-          <h3 className="font-serif text-lg font-semibold text-stone-900">Numerology match</h3>
+          <h3 className="font-serif text-lg font-semibold text-stone-900">{t("Numerology match")}</h3>
           <div className="mt-3 grid gap-3 md:grid-cols-3">
             {numbers.map((n) => (
               <div key={n.title} className="break-inside-avoid rounded-xl border border-[#d9c7a0] bg-white/60 p-4 text-sm text-stone-700">
-                <p className="text-xs uppercase tracking-wider text-[#8a6a1f]">{n.title}</p>
-                <p className="mt-1 font-serif text-lg font-semibold text-[#6d1f2b]">{n.verdict}</p>
-                <p className="text-xs text-stone-500">{n.numbers}</p>
-                <p className="mt-2 leading-6">{n.text}</p>
+                <p className="text-xs uppercase tracking-wider text-[#8a6a1f]">{t(n.title)}</p>
+                <p className="mt-1 font-serif text-lg font-semibold text-[#6d1f2b]">{t(n.verdict)}</p>
+                <p className="text-xs text-stone-500">{t(n.numbers)}</p>
+                <p className="mt-2 leading-6">{t(n.text)}</p>
               </div>
             ))}
           </div>
@@ -350,7 +352,7 @@ function KootaTable({ result }: { result: AshtaKootaResult }) {
                   {k.dosha && k.bhanga ? (
                     <>
                       <span className="font-semibold text-emerald-800">{t("Dosha Cancelled")}</span>
-                      {k.bhangaReasons.map((r) => <span key={r} className="block text-xs text-stone-600">{r}</span>)}
+                      {k.bhangaReasons.map((r) => <span key={r} className="block text-xs text-stone-600">{t(r)}</span>)}
                     </>
                   ) : k.dosha ? (
                     <span className="font-semibold text-amber-800">{t("Remedial Support Recommended")}</span>
@@ -401,7 +403,7 @@ function ManglikAudit({ report }: { report: Report }) {
                   <span className="font-semibold">{t("From {ref}: house {house}", { ref: t(c.reference), house: c.house })}</span>
                   {c.reference === "Lagna" && !birth.time ? ` (${t("Birth time unknown: not reliable")})` : ""} —{" "}
                   {t(c.active ? "dosha present" : c.triggered ? "cancelled" : "no dosha")}
-                  {c.cancelledBy.map((r) => <span key={r} className="block text-xs text-stone-600">{r}</span>)}
+                  {c.cancelledBy.map((r) => <span key={r} className="block text-xs text-stone-600">{t(r)}</span>)}
                 </li>
               ))}
             </ul>
@@ -452,18 +454,19 @@ function ConsultationSection({ result }: { result: AshtaKootaResult }) {
 }
 
 function RemedyGroup({ title, remedies }: { title: string; remedies: VedicRemedy[] }) {
+  const { t } = useT();
   return (
     <div>
-      <h3 className="font-serif text-lg font-semibold text-stone-900">{title}</h3>
+      <h3 className="font-serif text-lg font-semibold text-stone-900">{t(title)}</h3>
       <ul className="mt-3 grid gap-3 md:grid-cols-2">
         {remedies.map((r) => (
           <li key={r.title} className="break-inside-avoid rounded-xl border border-[#d9c7a0] bg-white/60 p-4 text-sm text-stone-700">
-            <p className="font-semibold text-[#6d1f2b]">{r.title}</p>
-            {r.deity ? <p className="text-xs text-stone-500">{r.deity}</p> : null}
-            {r.mantra ? <p className="mt-2 border-l-2 border-[#b8922f] pl-3 font-serif italic">{r.mantra}</p> : null}
-            <p className="mt-2">{r.practice}</p>
-            {r.donation ? <p className="mt-1"><strong>Daan:</strong> {r.donation}</p> : null}
-            {r.timing ? <p className="mt-1"><strong>When:</strong> {r.timing}</p> : null}
+            <p className="font-semibold text-[#6d1f2b]">{t(r.title)}</p>
+            {r.deity ? <p className="text-xs text-stone-500">{t(r.deity)}</p> : null}
+            {r.mantra ? <p className="mt-2 border-l-2 border-[#b8922f] pl-3 font-serif italic">{t(r.mantra)}</p> : null}
+            <p className="mt-2">{t(r.practice)}</p>
+            {r.donation ? <p className="mt-1"><strong>{t("Daan:")}</strong> {t(r.donation)}</p> : null}
+            {r.timing ? <p className="mt-1"><strong>{t("When:")}</strong> {t(r.timing)}</p> : null}
           </li>
         ))}
       </ul>
@@ -504,6 +507,7 @@ function Upayas({ report }: { report: Report }) {
 }
 
 function Remarriage({ report }: { report: Report }) {
+  const { t } = useT();
   const partners = [
     { name: report.boyName, data: report.boy },
     { name: report.girlName, data: report.girl },
@@ -521,13 +525,13 @@ function Remarriage({ report }: { report: Report }) {
             {p.data.birth.time ? (
               remarriageView(p.data.kundli).map((h) => (
                 <div key={h.house} className="mt-3 border-t border-stone-200 pt-3">
-                  <p className="font-semibold text-[#6d1f2b]">House {h.house}: {h.about}</p>
-                  <p className="mt-1">{h.reading}</p>
-                  <p className="mt-1 text-xs text-stone-500">{h.facts}</p>
+                  <p className="font-semibold text-[#6d1f2b]">{t("House {h}: {x}", { h: h.house, x: h.about })}</p>
+                  <p className="mt-1">{t(h.reading)}</p>
+                  <p className="mt-1 text-xs text-stone-500">{t(h.facts)}</p>
                 </div>
               ))
             ) : (
-              <p className="mt-2">Birth time is needed for this view.</p>
+              <p className="mt-2">{t("Birth time is needed for this view.")}</p>
             )}
           </div>
         ))}
@@ -607,7 +611,7 @@ function ReportView({ report }: { report: Report }) {
     <article className="mt-10 rounded-2xl border border-[#b8922f] bg-[#fbf7ee] text-stone-800 shadow-2xl [color-scheme:light] print:mt-0 print:border-0 print:shadow-none">
       <header className="px-5 py-8 text-center sm:px-10">
         <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[#8a6a1f]">{t("Wedding Consultation Report")}</p>
-        <h2 className="mt-2 font-serif text-3xl font-semibold text-[#6d1f2b] sm:text-4xl">{report.boyName} &amp; {report.girlName}</h2>
+        <h2 className="mt-2 font-serif text-3xl font-semibold text-[#6d1f2b] sm:text-4xl">{t(report.boyName)} &amp; {t(report.girlName)}</h2>
         <p className="mt-2 text-xs text-stone-500">
           {[report.boy, report.girl].map((p, i) => `${p.birth.date}${p.birth.time ? `, ${p.birth.time}` : ""}, ${i ? report.girlPlace : report.boyPlace}`).join("  ·  ")}
         </p>
@@ -616,7 +620,6 @@ function ReportView({ report }: { report: Report }) {
         {result.rawTotalScore !== result.totalScore ? (
           <p className="text-xs text-stone-500">{t("{n} / 36 before dosha cancellation", { n: result.rawTotalScore })}</p>
         ) : null}
-        {lang !== "en" ? <p className="mx-auto mt-3 max-w-xl text-xs text-stone-500">{t("Some long readings are still in English. Translations of them are coming next.")}</p> : null}
         {unknownTime.length ? (
           <p role="note" className="mx-auto mt-4 max-w-2xl rounded-lg border border-amber-600/40 bg-amber-100 px-4 py-2 text-sm text-amber-900">
             {unknownTime.join(", ")}: {t("Birth time is missing, so midnight was assumed. Lagna, D9 and Manglik results may be wrong.")}
@@ -689,9 +692,8 @@ function ReportView({ report }: { report: Report }) {
       </Panel>
 
       <footer className="border-t border-[#d9c7a0] px-5 py-6 text-xs leading-relaxed text-stone-500 sm:px-10">
-        Sidereal zodiac, Chitra Paksha (Lahiri) ayanamsa, whole-sign houses, mean lunar node. Astrology describes tendencies, not certainties,
-        and traditions differ on some rules. The decision belongs to the couple. Calculated with the Swiss Ephemeris (Astrodienst AG), used under the AGPL;{" "}
-        <a className="underline" href="https://github.com/kellyugly/vedic-astro-kundli">source code</a>.
+        {t("Sidereal zodiac, Chitra Paksha (Lahiri) ayanamsa, whole-sign houses, mean lunar node. Astrology describes tendencies, not certainties, and traditions differ on some rules. The decision belongs to the couple. Calculated with the Swiss Ephemeris (Astrodienst AG), used under the AGPL.")}{" "}
+        <a className="underline" href="https://github.com/kellyugly/vedic-astro-kundli">{t("Source code")}</a>
       </footer>
     </article>
   );
@@ -895,7 +897,7 @@ export function MatchExperience({ mode }: { mode: Mode }) {
             </button>
             {!canMatch ? <p className="text-xs text-stone-500">{t("Enter a birth date and select a birth place for both partners.")}</p> : null}
           </div>
-          {error ? <p role="alert" className="mx-auto w-full max-w-2xl rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-700">{error}</p> : null}
+          {error ? <p role="alert" className="mx-auto w-full max-w-2xl rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-700">{t(error)}</p> : null}
         </form>
 
         {report && mode === "full" ? <ReportView report={report} /> : null}

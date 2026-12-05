@@ -6,6 +6,7 @@ import { LANGUAGES, setLang, useT, type Lang } from "@/lib/i18n";
 
 const NAV: [string, string][] = [
   ["/#kundli", "Birth Chart"],
+  ["/horoscope", "Daily Rashifal"],
   ["/matching", "Kundli Matching"],
   ["/guna-milan", "36 Guna Milan"],
   ["/pandit-checks", "Pandit checks"],
@@ -20,7 +21,7 @@ export function SiteHeader() {
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-2.5 sm:px-6">
         <Link href="/" className="flex items-center gap-2 font-serif text-lg font-semibold text-[#6d1f2b]">
           <span aria-hidden className="grid h-8 w-8 place-items-center rounded-full bg-gradient-to-br from-amber-400 to-orange-600 text-white">✦</span>
-          Vedic Astro
+          {t("Vedic Astro")}
         </Link>
         <nav className="order-3 flex w-full gap-1 overflow-x-auto whitespace-nowrap text-sm lg:order-2 lg:w-auto">
           {NAV.map(([href, label]) => (

@@ -5,6 +5,7 @@ import { useT } from "@/lib/i18n";
 
 const LINKS: [string, string][] = [
   ["/#kundli", "Birth Chart"],
+  ["/horoscope", "Daily Rashifal"],
   ["/matching", "Kundli Matching"],
   ["/guna-milan", "36 Guna Milan"],
   ["/pandit-checks", "Pandit checks"],
@@ -17,7 +18,7 @@ export function SiteFooter() {
     <footer className="mt-16 bg-[#3f1219] text-sm text-orange-50 print:hidden">
       <div className="mx-auto grid max-w-6xl gap-6 px-4 py-10 sm:grid-cols-2 sm:px-6">
         <div>
-          <p className="font-serif text-lg font-semibold">✦ Vedic Astro</p>
+          <p className="font-serif text-lg font-semibold">✦ {t("Vedic Astro")}</p>
           <p className="mt-2 max-w-sm text-orange-100/80">{t("Astrology describes tendencies, not certainties.")}</p>
         </div>
         <ul className="grid grid-cols-2 gap-2">
@@ -28,7 +29,7 @@ export function SiteFooter() {
         </ul>
       </div>
       <p className="border-t border-white/10 px-4 py-4 text-center text-xs text-orange-100/70">
-        Swiss Ephemeris (Astrodienst AG), AGPL · Lahiri ayanamsa
+        {t("Swiss Ephemeris (Astrodienst AG), AGPL · Lahiri ayanamsa")}
       </p>
     </footer>
   );

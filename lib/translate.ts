@@ -1,0 +1,71 @@
+/**
+ * English → Hindi, Marathi, Kannada. The English text is the key. Text built from
+ * parts (names, signs, numbers) matches a key with {placeholders}, and each part
+ * is translated in turn. No React here, so any module can use it.
+ */
+
+import { TEXT as BASE } from "./translations.ts";
+import { CHART_TEXT } from "./translations-chart.ts";
+import { REMEDY_TEXT } from "./translations-remedies.ts";
+import { HOROSCOPE_TEXT } from "./translations-horoscope.ts";
+
+export type Lang = "en" | "hi" | "mr" | "kn";
+
+const TEXT: Record<string, string[]> = { ...BASE };
+for (const [en, ...rest] of [...CHART_TEXT, ...REMEDY_TEXT, ...HOROSCOPE_TEXT]) TEXT[en] = rest;
+
+const COLUMN = { hi: 0, mr: 1, kn: 2 } as const;
+const AND = [" और ", " आणि ", " ಮತ್ತು "];
+
+const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/** Keys with placeholders, the most specific (most fixed text) first. */
+const TEMPLATES = Object.keys(TEXT)
+  .filter((key) => /\{\w+\}/.test(key))
+  .map((key) => {
+    const names: string[] = [];
+    const source = key
+      .split(/\{(\w+)\}/)
+      .map((part, i) => (i % 2 ? (names.push(part), "(.+?)") : escape(part)))
+      .join("");
+    return { key, names, pattern: new RegExp(`^${source}$`), fixed: key.replace(/\{\w+\}/g, "").length };
+  })
+  .sort((a, b) => b.fixed - a.fixed);
+
+const fill = (text: string, values: Record<string, string | number>) =>
+  text.replace(/\{(\w+)\}/g, (match, name: string) => String(values[name] ?? match));
+
+/** Translation of a whole string, or null when there is none. */
+function find(column: number, text: string, depth: number): string | null {
+  const exact = TEXT[text]?.[column];
+  if (exact !== undefined) return exact;
+  if (depth > 4) return null;
+  for (const { key, names, pattern } of TEMPLATES) {
+    const match = pattern.exec(text);
+    // A part never spans two sentences.
+    if (!match || match.slice(1).some((part) => /[.!?] [A-Z]/.test(part))) continue;
+    const parts = Object.fromEntries(names.map((name, i) => [name, find(column, match[i + 1], depth + 1) ?? match[i + 1]]));
+    return fill(TEXT[key][column], parts);
+  }
+  const separators: [RegExp, string][] = [
+    [/(?<=[.!?]) (?=\S)/, " "], [/ · /, " · "], [/ and /, AND[column]], [/, /, ", "],
+  ];
+  for (const [separator, joiner] of separators) {
+    const pieces = text.split(separator);
+    if (pieces.length < 2) continue;
+    const done = pieces.map((piece) => find(column, piece, depth + 1));
+    if (done.every((piece) => piece === null)) continue;
+    return done.map((piece, i) => piece ?? pieces[i]).join(joiner);
+  }
+  return null;
+}
+
+export function translate(lang: Lang, text: string, values?: Record<string, string | number>): string {
+  if (lang === "en") return fill(text, values ?? {});
+  const column = COLUMN[lang];
+  if (!values) return find(column, text, 0) ?? text;
+  const parts = Object.fromEntries(
+    Object.entries(values).map(([name, value]) => [name, typeof value === "string" ? (find(column, value, 1) ?? value) : value]),
+  );
+  return fill(TEXT[text]?.[column] ?? text, parts);
+}
