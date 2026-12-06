@@ -31,6 +31,13 @@ const SERVICES: [string, string, string, string][] = [
   ["/pandit-checks", "✓", "Pandit checks", "Manglik, Rajju, Vedha, 7th house, life periods and more."],
 ];
 
+const STEPS: [string, string][] = [
+  ["Enter birth details", "Add the date, time and place of birth. If your village is not listed, choose the nearest town or pick the spot on the map."],
+  ["We calculate the sky", "The Swiss Ephemeris gives the exact position of every planet at that time and place. We use the Lahiri ayanamsa, the standard in India."],
+  ["Read it in plain words", "You get your chart, birth star, life periods and readings in simple English, Hindi, Marathi or Kannada, with the working shown."],
+  ["Take it to your astrologer", "For marriage, add your partner's details to see all eight Guna Milan scores, the doshas and their cancellation rules. Use it to talk with your family pandit."],
+];
+
 const POINTS = ["Swiss Ephemeris calculations", "Every dosha rule shown openly", "Free, with no sign-up"];
 
 const FAQ: [string, string][] = [
@@ -166,6 +173,19 @@ export default function Home() {
               </Link>
             ))}
           </div>
+        </section>
+
+        <section>
+          <h2 className="font-serif text-2xl font-semibold text-[#6d1f2b]">{t("How it works")}</h2>
+          <ol className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {STEPS.map(([title, text], i) => (
+              <li key={title} className="rounded-2xl border border-orange-200 bg-white p-5 shadow-sm">
+                <span className="grid h-9 w-9 place-items-center rounded-full bg-[#6d1f2b] font-semibold text-white">{i + 1}</span>
+                <h3 className="mt-3 font-semibold text-stone-900">{t(title)}</h3>
+                <p className="mt-1 text-sm leading-6 text-stone-600">{t(text)}</p>
+              </li>
+            ))}
+          </ol>
         </section>
 
         <TodayPanchang />

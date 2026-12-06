@@ -4,6 +4,7 @@
 
 import { useState } from "react";
 import { useT } from "@/lib/i18n";
+import { MarriageInsights, YogaList } from "@/components/ChartInsights";
 import type { ReactNode } from "react";
 import type { Kundli, SiderealPlanetName } from "@/lib/vedic-math";
 import {
@@ -101,6 +102,14 @@ export function KundliDetails({ kundli, name, birthDate, timeKnown }: {
             return [`${n}${p.retrograde ? " (R)" : ""}`, p.sign, degrees(p.degreeInSign), `${p.nakshatra} · ${p.pada}`, houseOf(kundli, p.signIndex), p.navamsa.d9Sign, dignity(n, p.signIndex)];
           })}
         />
+      </Block>
+
+      <Block title="Marriage insights from D1 and D9" hint="The house, planets and Navamsa that tradition reads for marriage.">
+        <MarriageInsights kundli={kundli} timeKnown={timeKnown} />
+      </Block>
+
+      <Block title="Yogas (special combinations)" hint="Classical combinations of planets. A yoga in the chart is a tendency, not a promise.">
+        <YogaList kundli={kundli} timeKnown={timeKnown} />
       </Block>
 
       <Block title="Gemstones, metals and colours" hint="Based on the rulers of your 1st, 5th and 9th houses.">

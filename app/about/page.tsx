@@ -24,6 +24,13 @@ export default function AboutPage() {
           </section>
         ))}
       </div>
+      <section className="mt-4 rounded-3xl border border-orange-200 bg-orange-50 p-5 sm:p-6">
+        <h2 className="font-serif text-xl font-semibold text-[#6d1f2b]">{t("Questions, problems or ideas?")}</h2>
+        <p className="mt-2 leading-7 text-stone-700">{t("You can report them on our public page. No email address or phone number is needed. A free GitHub account is required.")}</p>
+        <a href="https://github.com/kellyugly/vedic-astro-kundli/issues/new" className="mt-3 inline-block rounded-full bg-orange-600 px-5 py-2.5 font-semibold text-white">
+          {t("Report a problem or suggest an idea")}
+        </a>
+      </section>
     </main>
   );
 }
