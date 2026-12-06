@@ -42,21 +42,23 @@ const TEMPLATES = Object.keys(TEXT)
 const fill = (text: string, values: Record<string, string | number>) =>
   text.replace(/\{(\w+)\}/g, (match, name: string) => String(values[name] ?? match));
 
-/** Translation of a whole string, or null when there is none. */
-function find(column: number, text: string, depth: number): string | null {
+/** Translation of a whole string, or null when there is none. `whole`: every piece must be understood, or nothing is returned. */
+function find(column: number, text: string, depth: number, whole = false): string | null {
   const exact = TEXT[text]?.[column];
   if (exact !== undefined) return exact;
   if (depth > 4) return null;
   const items = text.split(" and ");
   if (items.length > 1) {
-    const done = items.map((item) => find(column, item, depth + 1));
+    const done = items.map((item) => find(column, item, depth + 1, true));
     if (done.every((item) => item !== null)) return done.join(AND[column]);
   }
   for (const { key, names, pattern } of TEMPLATES) {
     const match = pattern.exec(text);
     // A part never spans two sentences.
     if (!match || match.slice(1).some((part) => /[.!?]\)? \S| · |; | because /.test(part))) continue;
-    const parts = Object.fromEntries(names.map((name, i) => [name, find(column, match[i + 1], depth + 1) ?? match[i + 1]]));
+    const found = names.map((_, i) => find(column, match[i + 1], depth + 1, whole));
+    if (whole && found.some((part) => part === null)) continue;
+    const parts = Object.fromEntries(names.map((name, i) => [name, found[i] ?? match[i + 1]]));
     return fill(TEXT[key][column], parts);
   }
   const separators: [RegExp, string][] = [
@@ -65,8 +67,8 @@ function find(column: number, text: string, depth: number): string | null {
   for (const [separator, joiner] of separators) {
     const pieces = text.split(separator);
     if (pieces.length < 2) continue;
-    const done = pieces.map((piece) => find(column, piece, depth + 1));
-    if (done.every((piece) => piece === null)) continue;
+    const done = pieces.map((piece) => find(column, piece, depth + 1, whole));
+    if (done.every((piece) => piece === null) || (whole && done.some((piece) => piece === null))) continue;
     return done.map((piece, i) => piece ?? pieces[i]).join(joiner);
   }
   return null;
