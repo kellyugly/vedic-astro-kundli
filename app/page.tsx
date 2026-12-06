@@ -25,6 +25,7 @@ const SERVICES: [string, string, string, string][] = [
   ["/#kundli", "◎", "Detailed Kundli", "Charts, planets, dasha, Sade Sati, gemstones and numerology."],
   ["/horoscope", "☀", "Daily Rashifal", "Today and tomorrow by your Moon sign, from real planet transits."],
   ["/numerology", "№", "Numerology", "Mulank, Bhagyank, name numbers, Lo Shu grid and your yearly cycle, with every sum shown."],
+  ["/tarot", "☾", "Tarot", "Draw cards from the 22 Major Arcana, with the meaning of each."],
   ["/matching", "♡", "Kundli Matching", "The full report for a couple: score, checks, charts and remedies."],
   ["/guna-milan", "36", "36 Guna Milan", "Eight tests with dosha cancellation rules shown openly."],
   ["/pandit-checks", "✓", "Pandit checks", "Manglik, Rajju, Vedha, 7th house, life periods and more."],
