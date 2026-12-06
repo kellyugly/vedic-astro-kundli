@@ -59,7 +59,7 @@ export function readHouse(k: Kundli, house: number, significator?: Significator)
     if (d.startsWith("Exalted") || d.startsWith("Own")) support.push(`${planet}, who stands for ${who}, is strong`);
     if (d.startsWith("Debilitated")) care.push(`${planet}, who stands for ${who}, is weak`);
     const company = strainedBy.filter((q) => k.siderealPlanets[q].signIndex === s.signIndex);
-    if (company.length) care.push(`${planet}, who stands for ${who}, sits with ${company.join(" and ")}`);
+    if (company.length) care.push(`${planet}, who stands for ${who}, sits with ${company.join(", ")}`);
     const home = houseOf(k, s.signIndex);
     if ([6, 8, 12].includes(home)) care.push(`${planet}, who stands for ${who}, is in house ${home}, a harder place`);
   }

@@ -47,10 +47,15 @@ function find(column: number, text: string, depth: number): string | null {
   const exact = TEXT[text]?.[column];
   if (exact !== undefined) return exact;
   if (depth > 4) return null;
+  const items = text.split(" and ");
+  if (items.length > 1) {
+    const done = items.map((item) => find(column, item, depth + 1));
+    if (done.every((item) => item !== null)) return done.join(AND[column]);
+  }
   for (const { key, names, pattern } of TEMPLATES) {
     const match = pattern.exec(text);
     // A part never spans two sentences.
-    if (!match || match.slice(1).some((part) => /[.!?]\)? \S| · /.test(part))) continue;
+    if (!match || match.slice(1).some((part) => /[.!?]\)? \S| · |; | because /.test(part))) continue;
     const parts = Object.fromEntries(names.map((name, i) => [name, find(column, match[i + 1], depth + 1) ?? match[i + 1]]));
     return fill(TEXT[key][column], parts);
   }
