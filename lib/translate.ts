@@ -47,6 +47,7 @@ function find(column: number, text: string, depth: number, whole = false): strin
   const exact = TEXT[text]?.[column];
   if (exact !== undefined) return exact;
   if (depth > 4) return null;
+  if (/^\d+(\.\d+)?$/.test(text)) return text;
   const items = text.split(" and ");
   if (items.length > 1) {
     const done = items.map((item) => find(column, item, depth + 1, true));
