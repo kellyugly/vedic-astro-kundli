@@ -90,7 +90,7 @@ export default function Home() {
   }
 
   return (
-    <main>
+    <main id="main">
       <div className="border-b border-orange-200 bg-gradient-to-br from-orange-50 via-amber-50 to-orange-100">
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-10 sm:px-6 lg:grid-cols-2 lg:py-16">
           <section>

@@ -877,7 +877,7 @@ export function MatchExperience({ mode }: { mode: Mode }) {
   }
 
   return (
-    <div className="min-h-screen text-stone-900">
+    <main id="main" className="min-h-screen text-stone-900">
       <div className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 lg:px-8">
         <header className="mb-8 text-center print:hidden">
           <h1 className="font-serif text-3xl font-semibold sm:text-4xl"><span className="text-[#6d1f2b]">{t(PAGE_TITLES[mode])}</span></h1>
@@ -921,6 +921,6 @@ export function MatchExperience({ mode }: { mode: Mode }) {
           <p className="mt-8 text-center"><Link href="/matching" className="rounded-full border border-stone-200 px-5 py-3 text-sm font-semibold hover:bg-orange-50">{t("Open the full report")}</Link></p>
         ) : null}
       </div>
-    </div>
+    </main>
   );
 }

@@ -248,7 +248,7 @@ export default function NumerologyPage() {
   };
 
   return (
-    <main className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-6">
+    <main id="main" className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-6">
       <h1 className="text-center font-serif text-3xl font-semibold text-[#6d1f2b] sm:text-4xl">{t("Numerology")}</h1>
       <p className="mx-auto mt-3 max-w-2xl text-center text-sm leading-7 text-stone-600">
         {t("Mulank, Bhagyank, name numbers, Lo Shu grid and your yearly cycle, with every sum shown.")}

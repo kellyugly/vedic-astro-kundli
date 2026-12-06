@@ -51,7 +51,7 @@ export default function HoroscopePage() {
   const locale = { en: "en-IN", hi: "hi-IN", mr: "mr-IN", kn: "kn-IN" }[lang];
 
   return (
-    <main className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6">
+    <main id="main" className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6">
       <h1 className="text-center font-serif text-3xl font-semibold text-[#6d1f2b] sm:text-4xl">{t("Daily Rashifal")}</h1>
       <p className="mx-auto mt-3 max-w-2xl text-center text-sm leading-7 text-stone-600">
         {t("Hindu (Vedic) astrology, not Western: choose your Moon sign (Janma Rashi), the sign the Moon was in when you were born. If you don't know it, make your Kundli first.")}

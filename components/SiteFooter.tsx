@@ -12,6 +12,7 @@ const LINKS: [string, string][] = [
   ["/guna-milan", "36 Guna Milan"],
   ["/pandit-checks", "Pandit checks"],
   ["/#panchang", "Today's Panchang"],
+  ["/about", "About and privacy"],
 ];
 
 export function SiteFooter() {

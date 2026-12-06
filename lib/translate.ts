@@ -11,11 +11,12 @@ import { HOROSCOPE_TEXT } from "./translations-horoscope.ts";
 import { NUMEROLOGY_TEXT } from "./translations-numerology.ts";
 import { NUMEROLOGY_MEANING_ROWS } from "./numerology-meanings.ts";
 import { TAROT_TEXT } from "./translations-tarot.ts";
+import { ABOUT_TEXT } from "./translations-about.ts";
 
 export type Lang = "en" | "hi" | "mr" | "kn";
 
 const TEXT: Record<string, string[]> = { ...BASE };
-for (const [en, ...rest] of [...CHART_TEXT, ...REMEDY_TEXT, ...HOROSCOPE_TEXT, ...NUMEROLOGY_TEXT, ...NUMEROLOGY_MEANING_ROWS, ...TAROT_TEXT]) TEXT[en] = rest;
+for (const [en, ...rest] of [...CHART_TEXT, ...REMEDY_TEXT, ...HOROSCOPE_TEXT, ...NUMEROLOGY_TEXT, ...NUMEROLOGY_MEANING_ROWS, ...TAROT_TEXT, ...ABOUT_TEXT]) TEXT[en] = rest;
 
 const COLUMN = { hi: 0, mr: 1, kn: 2 } as const;
 const AND = [" और ", " आणि ", " ಮತ್ತು "];
