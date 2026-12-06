@@ -86,9 +86,11 @@ export function marriageInsights(k: Kundli, timeKnown: boolean): Finding[] {
   const varg = SEVEN.filter((p) => k.siderealPlanets[p].signIndex === d9(p));
   out.push({
     title: "Vargottama planets",
-    text: varg.length
+    text: varg.length > 1
       ? "{p} are in the same sign in D1 and D9 (vargottama). Tradition reads this as extra strength."
-      : "No planet is in the same sign in D1 and D9 (vargottama).",
+      : varg.length === 1
+        ? "{p} is in the same sign in D1 and D9 (vargottama). Tradition reads this as extra strength."
+        : "No planet is in the same sign in D1 and D9 (vargottama).",
     values: varg.length ? { p: varg.join(", ") } : undefined,
   });
 

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
+import { SkipLink } from "@/components/SkipLink";
 import { PAGES, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
@@ -35,9 +36,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
-        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-full focus:bg-[#6d1f2b] focus:px-4 focus:py-2 focus:text-white">
-          Skip to content
-        </a>
+        <SkipLink />
         <SiteHeader />
         <div className="flex-1">{children}</div>
         <SiteFooter />
