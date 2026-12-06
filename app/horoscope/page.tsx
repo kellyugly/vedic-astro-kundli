@@ -2,8 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { useT } from "@/lib/i18n";
-import { MOON_DAY, dayAreas, gochara } from "@/lib/horoscope";
-import { ZODIAC_SIGNS } from "@/lib/zodiac";
+import { MOON_DAY, dayReading } from "@/lib/horoscope";
+import { PLANET_REMEDY } from "@/lib/insights";
+import { taraName } from "@/lib/gun-milan";
+import { NAKSHATRAS, ZODIAC_SIGNS } from "@/lib/zodiac";
 import type { Kundli } from "@/lib/vedic-math";
 
 const SYMBOLS = ["♈︎", "♉︎", "♊︎", "♋︎", "♌︎", "♍︎", "♎︎", "♏︎", "♐︎", "♑︎", "♒︎", "♓︎"];
@@ -13,42 +15,63 @@ const TONE: Record<string, string> = {
   Mixed: "bg-amber-100 text-amber-900", Obstructed: "bg-amber-100 text-amber-900",
   "Take care": "bg-orange-100 text-orange-900", "Needs care": "bg-orange-100 text-orange-900",
 };
+const DAYS = 7;
 
-/** The sky at 6 AM and at the end of the day in India. */
-type Sky = { date: string; morning: Kundli; night: Kundli } | "error";
+interface Times {
+  date: string;
+  weekday: number;
+  sunrise: string;
+  sunset: string;
+  rahuKaal: [string, string];
+  yamaganda: [string, string];
+  gulika: [string, string];
+  abhijit: [string, string];
+}
+/** The sky at sunrise (when the Hindu day begins) and at the end of the day, plus the day's timings. */
+type Sky = { times: Times; morning: Kundli; night: Kundli } | "error";
 
-async function skyAt(date: string, time: string, signal: AbortSignal): Promise<Kundli> {
-  const response = await fetch("/api/kundli", {
-    method: "POST",
-    signal,
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ date, time, lat: 28.6139, lon: 77.209 }),
-  });
-  if (!response.ok) throw new Error(String(response.status));
-  return (await response.json()) as Kundli;
+async function load(date: string, signal: AbortSignal): Promise<Exclude<Sky, "error">> {
+  const day = await fetch(`/api/day?date=${date}`, { signal });
+  if (!day.ok) throw new Error("day");
+  const times = (await day.json()) as Times;
+  const at = async (time: string) => {
+    const response = await fetch("/api/kundli", {
+      method: "POST",
+      signal,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ date, time, lat: 28.6139, lon: 77.209 }),
+    });
+    if (!response.ok) throw new Error("sky");
+    return (await response.json()) as Kundli;
+  };
+  const [morning, night] = await Promise.all([at(times.sunrise), at("23:59")]);
+  return { times, morning, night };
 }
 
 export default function HoroscopePage() {
   const { t, lang } = useT();
   const [rashi, setRashi] = useState(0);
+  const [star, setStar] = useState<number | null>(null);
   const [offset, setOffset] = useState(0);
   const [attempt, setAttempt] = useState(0);
-  const [loaded, setLoaded] = useState<{ key: string; sky: Sky } | null>(null);
+  const [loaded, setLoaded] = useState<{ key: string; sky: Sky; dates: string[] } | null>(null);
+  const [dates, setDates] = useState<string[]>([]);
   const key = `${offset}-${attempt}`;
   const sky = loaded?.key === key ? loaded.sky : null;
+  const locale = { en: "en-IN", hi: "hi-IN", mr: "mr-IN", kn: "kn-IN" }[lang];
+
+  // The next seven days, by Indian date.
 
   useEffect(() => {
     const abort = new AbortController();
-    const date = new Date(Date.now() + offset * 86_400_000).toLocaleDateString("sv-SE", { timeZone: "Asia/Kolkata" });
-    Promise.all([skyAt(date, "06:00", abort.signal), skyAt(date, "23:59", abort.signal)])
-      .then(([morning, night]) => setLoaded({ key: `${offset}-${attempt}`, sky: { date, morning, night } }))
+    const days = Array.from({ length: DAYS }, (_, i) => new Date(Date.now() + i * 86_400_000).toLocaleDateString("sv-SE", { timeZone: "Asia/Kolkata" }));
+    load(days[offset], abort.signal)
+      .then((result) => { setDates(days); setLoaded({ key: `${offset}-${attempt}`, sky: result, dates: days }); })
       .catch(() => {
-        if (!abort.signal.aborted) setLoaded({ key: `${offset}-${attempt}`, sky: "error" });
+        if (!abort.signal.aborted) setLoaded({ key: `${offset}-${attempt}`, sky: "error", dates: days });
       });
     return () => abort.abort();
   }, [offset, attempt]);
-
-  const locale = { en: "en-IN", hi: "hi-IN", mr: "mr-IN", kn: "kn-IN" }[lang];
 
   return (
     <main id="main" className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6">
@@ -68,11 +91,21 @@ export default function HoroscopePage() {
         ))}
       </div>
 
-      <div className="mt-6 flex justify-center gap-2">
-        {["Today", "Tomorrow"].map((label, i) => (
-          <button key={label} type="button" aria-pressed={offset === i} onClick={() => setOffset(i)}
-            className="rounded-full border border-orange-200 bg-white px-5 py-2 text-sm font-semibold aria-pressed:bg-orange-600 aria-pressed:text-white">
-            {t(label)}
+      <label className="mx-auto mt-5 flex max-w-sm flex-col gap-1.5 text-sm font-medium">
+        {t("Your birth star (optional, adds your personal Tarabala)")}
+        <select value={star ?? ""} onChange={(e) => setStar(e.target.value === "" ? null : Number(e.target.value))}
+          className="rounded-xl border border-stone-300 bg-white px-3 py-2.5">
+          <option value="">{t("I don't know")}</option>
+          {NAKSHATRAS.map((name, i) => <option key={name} value={i}>{t(name)}</option>)}
+        </select>
+      </label>
+
+      <div className="mt-6 flex gap-2 overflow-x-auto pb-1" role="group" aria-label={t("Choose a day")}>
+        {Array.from({ length: DAYS }, (_, i) => dates[i] ?? "").map((date, i) => (
+          <button key={i} type="button" aria-pressed={offset === i} onClick={() => setOffset(i)}
+            className="shrink-0 rounded-2xl border border-orange-200 bg-white px-4 py-2 text-center text-sm font-semibold aria-pressed:bg-orange-600 aria-pressed:text-white">
+            <span className="block">{i === 0 ? t("Today") : i === 1 ? t("Tomorrow") : date ? new Date(`${date}T12:00:00Z`).toLocaleDateString(locale, { weekday: "short", timeZone: "UTC" }) : "…"}</span>
+            <span className="block text-xs font-normal opacity-80">{date ? new Date(`${date}T12:00:00Z`).toLocaleDateString(locale, { day: "numeric", month: "short", timeZone: "UTC" }) : "…"}</span>
           </button>
         ))}
       </div>
@@ -84,41 +117,81 @@ export default function HoroscopePage() {
           <button type="button" className="font-semibold text-orange-700 underline" onClick={() => setAttempt(attempt + 1)}>{t("Try again")}</button>
         </p>
       ) : null}
-      {sky && sky !== "error" ? <Reading sky={sky} rashi={rashi} locale={locale} /> : null}
+      {sky && sky !== "error" ? <Reading sky={sky} rashi={rashi} star={star} locale={locale} /> : null}
     </main>
   );
 }
 
-function Reading({ sky, rashi, locale }: { sky: Exclude<Sky, "error">; rashi: number; locale: string }) {
+function Reading({ sky, rashi, star, locale }: { sky: Exclude<Sky, "error">; rashi: number; star: number | null; locale: string }) {
   const { t } = useT();
-  const transits = gochara(sky.morning, rashi);
-  const moon = transits.find((x) => x.planet === "Moon")!;
-  const later = sky.night.siderealPlanets.Moon.signIndex;
-  const laterHouse = ((later - rashi + 12) % 12) + 1;
+  const r = dayReading(sky.morning, sky.night, rashi, sky.times.weekday, star);
+  const colour = PLANET_REMEDY[r.dayLord.planet].colour;
+  const slots: [string, [string, string]][] = [
+    ["Rahu Kaal (avoid starting new work)", sky.times.rahuKaal],
+    ["Yamaganda (avoid new beginnings)", sky.times.yamaganda],
+    ["Gulika (repeats trouble; avoid starting)", sky.times.gulika],
+    ["Abhijit Muhurat (a good time to begin)", sky.times.abhijit],
+  ];
+  const facts: [string, Record<string, string | number>, string | null][] = [
+    ["The Moon is in house {h} from your Rashi.", { h: r.moonHouse }, r.transits.find((x) => x.planet === "Moon")!.result],
+    ["The ruler of the day, {p}, is in house {h} from your Rashi.", { p: r.dayLord.planet, h: r.dayLord.house }, r.dayLord.result],
+    ["The Moon's star today is {s}.", { s: NAKSHATRAS[r.moonStar.index] }, null],
+    ["Tithi {n}: {c}.", { n: r.tithi.number, c: r.tithi.className }, r.tithi.favourable ? "Favourable" : "Needs care"],
+  ];
+  if (r.tara) facts.push(["Tarabala from your birth star: {name}.", { name: taraName(r.tara.number) }, r.tara.quality]);
+
   return (
     <article className="mt-6 rounded-3xl border border-orange-200 bg-white p-5 shadow-sm sm:p-8">
       <h2 className="font-serif text-2xl font-semibold text-[#6d1f2b]">{t(RASHI[rashi])}</h2>
       <p className="text-sm text-stone-500">
-        {new Date(`${sky.date}T12:00:00Z`).toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}
+        {new Date(`${sky.times.date}T12:00:00Z`).toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}
       </p>
-      <p className="mt-4 text-lg leading-8 text-stone-800">{t(MOON_DAY[moon.house - 1])}</p>
-      {later !== moon.signIndex ? (
+      <p className="mt-4 text-lg leading-8 text-stone-800">{t(MOON_DAY[r.moonHouse - 1])}</p>
+      {r.laterSign !== null && r.laterMoonHouse !== null ? (
         <p className="mt-3 rounded-xl bg-orange-50 p-4 text-sm leading-7">
-          <strong>{t("The Moon moves into {s} later in the day.", { s: ZODIAC_SIGNS[later] })}</strong> {t(MOON_DAY[laterHouse - 1])}
+          <strong>{t("The Moon moves into {s} later in the day.", { s: ZODIAC_SIGNS[r.laterSign] })}</strong> {t(MOON_DAY[r.laterMoonHouse - 1])}
         </p>
       ) : null}
 
+      <ul className="mt-4 flex flex-col gap-2 text-sm leading-7 text-stone-700">
+        <li>{t(r.dayLord.theme)}</li>
+        <li><strong>{t(r.moonStar.className)}.</strong> {t(r.moonStar.text)}</li>
+        <li>{t(r.tithi.text)}</li>
+        {r.tara ? <li><strong>{t(r.tara.quality)}:</strong> {t("Tarabala from your birth star: {name}.", { name: taraName(r.tara.number) })}</li> : null}
+        <li>{t("Colours: {x}", { x: colour })}</li>
+      </ul>
+
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
-        {dayAreas(transits).map((area) => (
+        {r.areas.map((area) => (
           <div key={area.title} className="rounded-2xl border border-orange-100 p-4">
             <div className="flex items-center justify-between gap-2">
               <h3 className="font-semibold">{t(area.title)}</h3>
               <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${TONE[area.rating]}`}>{t(area.rating)}</span>
             </div>
             <p className="mt-2 text-sm leading-6 text-stone-600">{t(area.text)}</p>
+            <p className="mt-1 text-xs text-stone-400">{t("{a} of {b} signs support this today.", { a: area.favourable, b: area.total })}</p>
           </div>
         ))}
       </div>
+
+      <h3 className="mt-8 font-serif text-lg font-semibold">{t("What is different today")}</h3>
+      <ul className="mt-3 flex flex-col gap-2 text-sm">
+        {facts.map(([text, values, result]) => (
+          <li key={text} className="flex flex-wrap items-center justify-between gap-2 border-t border-stone-200 pt-2">
+            <span>{t(text, values)}</span>
+            {result ? <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${TONE[result]}`}>{t(result)}</span> : null}
+          </li>
+        ))}
+      </ul>
+
+      <h3 className="mt-8 font-serif text-lg font-semibold">{t("Today's timings (New Delhi, IST)")}</h3>
+      <dl className="mt-3 grid gap-3 sm:grid-cols-2">
+        <div className="rounded-2xl bg-orange-50 p-4 text-sm"><dt className="font-semibold text-orange-800">{t("Sunrise")}</dt><dd className="text-lg">{sky.times.sunrise}</dd></div>
+        <div className="rounded-2xl bg-orange-50 p-4 text-sm"><dt className="font-semibold text-orange-800">{t("Sunset")}</dt><dd className="text-lg">{sky.times.sunset}</dd></div>
+        {slots.map(([label, [from, to]]) => (
+          <div key={label} className="rounded-2xl bg-orange-50 p-4 text-sm"><dt className="font-semibold text-orange-800">{t(label)}</dt><dd className="text-lg">{from} – {to}</dd></div>
+        ))}
+      </dl>
 
       <h3 className="mt-8 font-serif text-lg font-semibold">{t("Planet transits (Gochara) behind this reading")}</h3>
       <div className="mt-3 overflow-x-auto">
@@ -127,7 +200,7 @@ function Reading({ sky, rashi, locale }: { sky: Exclude<Sky, "error">; rashi: nu
             <tr>{["Planet", "Sign", "House from your Rashi", "Result"].map((h) => <th key={h} className="py-2 pr-2">{t(h)}</th>)}</tr>
           </thead>
           <tbody>
-            {transits.map((x) => (
+            {r.transits.map((x) => (
               <tr key={x.planet} className="border-t border-stone-200">
                 <td className="py-2 pr-2 font-semibold">{t(x.planet)}</td>
                 <td className="py-2 pr-2">{t(ZODIAC_SIGNS[x.signIndex])}</td>
@@ -139,7 +212,7 @@ function Reading({ sky, rashi, locale }: { sky: Exclude<Sky, "error">; rashi: nu
         </table>
       </div>
       <p className="mt-5 text-xs leading-6 text-stone-500">
-        {t("Planet positions are calculated with the Swiss Ephemeris (Lahiri) for 6 AM Indian time. Meanings follow the traditional Gochara rules of Phaladeepika. This is a general reading for everyone with this Moon sign; your own chart and dasha can change it, and it is not a certainty.")}
+        {t("Planet positions and timings are calculated with the Swiss Ephemeris (Lahiri) for sunrise, when the Hindu day begins. Meanings follow the traditional Gochara rules of Phaladeepika. This is a general reading for everyone with this Moon sign; your own chart and dasha can change it, and it is not a certainty.")}
       </p>
     </article>
   );

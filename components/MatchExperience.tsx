@@ -17,7 +17,8 @@ import { BirthPlaceSearch, type BirthPlace } from "@/components/BirthPlaceSearch
 import { KundliChart, type KundliPlanet } from "@/components/KundliChart";
 import { remarriageView } from "@/lib/remarriage";
 import { KundliDetails } from "@/components/KundliDetails";
-import { MarriageInsights } from "@/components/ChartInsights";
+import { FindingCards, MarriageInsights } from "@/components/ChartInsights";
+import { family, intimacy, KOOTA_LIFE } from "@/lib/life";
 import { basicDetails } from "@/lib/insights";
 import { karmicLinks, numerologyMatch, partnershipLinks, type Link as ChartLink } from "@/lib/connection";
 import type { AshtaKootaResult } from "@/lib/gun-milan";
@@ -330,6 +331,60 @@ function Connection({ report }: { report: Report }) {
         </div>
       </div>
     </Section>
+  );
+}
+
+/** Each koota in everyday words, by how well it scored. */
+function PlainMeanings({ result }: { result: AshtaKootaResult }) {
+  const { t } = useT();
+  return (
+    <div className="px-5 pt-8 sm:px-10 print:px-0">
+      <h3 className="font-serif text-xl font-semibold text-[#6d1f2b]">{t("What each result means for your life together")}</h3>
+      <p className="mt-1 text-sm text-stone-600">{t("The eight tests, in everyday words. See the next sections for the working.")}</p>
+      <ul className="mt-4 grid gap-3 md:grid-cols-2">
+        {result.list.map((k) => {
+          const [title, strong, mixed, weak] = KOOTA_LIFE[k.koota];
+          const share = k.effectiveScore / k.max;
+          const band = share >= 0.75 ? 0 : share >= 0.4 ? 1 : 2;
+          return (
+            <li key={k.koota} className="rounded-xl border border-[#d9c7a0] bg-white/60 p-4 text-sm leading-6">
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="font-semibold text-[#6d1f2b]">{t(title)}</span>
+                <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${band === 0 ? "bg-emerald-100 text-emerald-800" : band === 1 ? "bg-amber-100 text-amber-900" : "bg-orange-100 text-orange-900"}`}>{k.effectiveScore} / {k.max}</span>
+              </div>
+              <p className="mt-1 text-stone-700">{t([strong, mixed, weak][band])}</p>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+/** Intimacy between the two charts, and each person's family houses. */
+function LifeTogether({ report }: { report: Report }) {
+  const { t } = useT();
+  const known: [boolean, boolean] = [Boolean(report.boy.birth.time), Boolean(report.girl.birth.time)];
+  const people = [
+    { name: report.boyName, kundli: report.boy.kundli, known: known[0] },
+    { name: report.girlName, kundli: report.girl.kundli, known: known[1] },
+  ];
+  return (
+    <>
+      <Section id="intimacy" title="Intimacy and chemistry" note="Chemistry is read from the Yoni koota, Mars and Venus in both charts and the 8th house. These are traditional pointers, not a verdict on your relationship.">
+        <FindingCards items={intimacy(report.boy.kundli, report.girl.kundli, report.boyName, report.girlName, report.ashtaKoota.kootas, known)} />
+      </Section>
+      <Section id="family" title="Family and relatives" note="Each house and planet stands for a person in the chart owner's life. This shows tendencies in how each person relates to that relative, not how the relative will behave.">
+        <div className="flex flex-col gap-8">
+          {people.map((p, i) => (
+            <div key={i}>
+              <h3 className="mb-3 font-serif text-lg font-semibold text-stone-900">{t(p.name)}</h3>
+              {p.known ? <FindingCards items={family(p.kundli, true)} /> : <p className="text-sm text-stone-700">{t("Birth time is needed to read family houses.")}</p>}
+            </div>
+          ))}
+        </div>
+      </Section>
+    </>
   );
 }
 
@@ -662,7 +717,7 @@ function PanditSection({ report }: { report: Report }) {
 
 const TABS: [string, string][] = [
   ["overview", "Overview"], ["gunas", "36 Gunas"], ["pandit", "Pandit checks"],
-  ["connection", "Connection"], ["charts", "Charts"], ["remedies", "Remedies"],
+  ["connection", "Connection"], ["life", "Life together"], ["charts", "Charts"], ["remedies", "Remedies"],
 ];
 
 /** One tab's content; every tab prints. */
@@ -758,6 +813,7 @@ function ReportView({ report }: { report: Report }) {
 
       </Panel>
       <Panel id="gunas" tab={tab}>
+        <PlainMeanings result={result} />
         <GunaContext report={report} />
         <KootaTable result={result} />
         <ConsultationSection result={result} />
@@ -769,6 +825,9 @@ function ReportView({ report }: { report: Report }) {
       <Panel id="connection" tab={tab}>
         <Connection report={report} />
         {report.remarriage ? <Remarriage report={report} /> : null}
+      </Panel>
+      <Panel id="life" tab={tab}>
+        <LifeTogether report={report} />
       </Panel>
       <Panel id="charts" tab={tab}>
         <Charts report={report} />
