@@ -81,7 +81,7 @@ export default function TarotPage() {
                 <li key={i} className="flex flex-col gap-2">
                   <p className="text-center text-sm font-bold uppercase tracking-wider text-[#8a6a1f]">{t(spread.positions[i])}</p>
                   <button type="button" aria-pressed={open[i]} disabled={open[i]}
-                    onClick={() => setOpen(open.map((v, j) => (j === i ? true : v)))}
+                    onClick={() => setOpen((current) => current.map((v, j) => (j === i ? true : v)))}
                     className={`grid aspect-[2/3] place-items-center rounded-2xl border-2 p-3 text-center shadow-md transition ${open[i] ? "border-[#b8922f] bg-[#fbf7ee]" : "border-[#6d1f2b] bg-[#6d1f2b] text-orange-100 hover:-translate-y-1"}`}>
                     {open[i] ? (
                       <span className={`block ${d.reversed ? "rotate-180" : ""}`}>
