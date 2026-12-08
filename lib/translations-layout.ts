@@ -1,6 +1,10 @@
 /** Menu, home page and grouping labels: [English, Hindi, Marathi, Kannada]. */
 
 export const LAYOUT_TEXT: [string, string, string, string][] = [
+  ["Matching two people? Start here", "दो लोगों का मिलान? यहाँ से शुरू करें", "दोघांची जुळवणी? येथून सुरू करा", "ಇಬ್ಬರ ಹೊಂದಾಣಿಕೆ? ಇಲ್ಲಿ ಆರಂಭಿಸಿ"],
+  ["Gunas", "गुण", "गुण", "ಗುಣ"],
+  ["Checks", "जाँच", "तपासणी", "ಪರಿಶೀಲನೆ"],
+  ["Life", "जीवन", "जीवन", "ಜೀವನ"],
   ["Edit details", "विवरण बदलें", "माहिती बदला", "ವಿವರ ಬದಲಿಸಿ"],
   ["Main menu", "मुख्य मेनू", "मुख्य मेनू", "ಮುಖ್ಯ ಮೆನು"],
   ["Matching", "मिलान", "जुळवणी", "ಹೊಂದಾಣಿಕೆ"],

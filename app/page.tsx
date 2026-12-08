@@ -103,7 +103,7 @@ export default function Home() {
               {t("Clear Vedic astrology in English, Hindi, Marathi and Kannada, with the working shown. No sign-up.")}
             </p>
             <Link href="/matching" className="mt-2 inline-flex min-h-11 items-center font-semibold text-orange-800 underline underline-offset-4 lg:mt-5">
-              {t("Matching two people? Start Kundli Matching")} →
+              {t("Matching two people? Start here")} →
             </Link>
           </section>
 

@@ -395,7 +395,7 @@ function compared(k: AshtaKootaResult["list"][number]): [string, Record<string, 
 }
 
 const BANDS: [string, string, number, number][] = [
-  ["Below 18", "Remedial Support Recommended", 0, 17],
+  ["Below 18", "Needs care", 0, 17],
   ["18 to 24", "Average", 18, 24],
   ["25 to 32", "Good", 25, 32],
   ["33 to 36", "Excellent", 33, 36],
@@ -686,9 +686,10 @@ function PanditSection({ report }: { report: Report }) {
   );
 }
 
-const TABS: [string, string][] = [
-  ["overview", "Summary"], ["gunas", "36 Gunas"], ["pandit", "Checks and remedies"],
-  ["life", "Life together"], ["charts", "Charts"],
+/** [id, full name, short name for phones] */
+const TABS: [string, string, string][] = [
+  ["overview", "Summary", "Summary"], ["gunas", "36 Gunas", "Gunas"], ["pandit", "Checks and remedies", "Checks"],
+  ["life", "Life together", "Life"], ["charts", "Charts", "Charts"],
 ];
 
 /** One tab's content; every tab prints. */
@@ -741,11 +742,12 @@ function ReportView({ report }: { report: Report }) {
       </header>
 
       <div ref={tabsTop} className="scroll-mt-16" />
-      <div role="tablist" className="sticky top-16 z-30 flex flex-wrap justify-center gap-1.5 border-t border-[#d9c7a0] bg-[#fbf7ee]/95 px-3 py-2 text-sm backdrop-blur print:hidden">
-        {TABS.map(([id, label]) => (
+      <div role="tablist" className="sticky top-16 z-30 grid grid-cols-5 gap-1 border-t border-[#d9c7a0] bg-[#fbf7ee]/95 px-2 py-2 text-sm backdrop-blur sm:flex sm:justify-center sm:gap-1.5 sm:px-3 print:hidden">
+        {TABS.map(([id, label, short]) => (
           <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => openTab(id)}
-            className={`min-h-10 rounded-full px-3 py-2 font-semibold transition sm:px-4 ${tab === id ? "bg-[#6d1f2b] text-white shadow" : "text-[#6d1f2b] hover:bg-[#6d1f2b]/10"}`}>
-            {t(label)}
+            className={`min-h-11 min-w-0 break-words rounded-xl px-0.5 text-xs font-semibold leading-tight transition sm:rounded-full sm:px-4 sm:text-sm ${tab === id ? "bg-[#6d1f2b] text-white shadow" : "text-[#6d1f2b] hover:bg-[#6d1f2b]/10"}`}>
+            <span className="sm:hidden">{t(short)}</span>
+            <span className="hidden sm:inline">{t(label)}</span>
           </button>
         ))}
       </div>
