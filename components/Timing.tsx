@@ -19,7 +19,7 @@ export function DashaMeaning({ kundli, dashas, timeKnown }: { kundli: Kundli; da
   if (!running) return <div className="max-w-3xl leading-6">{intro}</div>;
   const planet = kundli.siderealPlanets[running.lord as SiderealPlanetName];
   const house = houseOf(kundli, planet.signIndex);
-  const strength = running.lord === "Rahu" || running.lord === "Ketu" ? null : strengthLine(running.lord as SiderealPlanetName, planet.signIndex);
+  const strength = running.lord === "Rahu" || running.lord === "Ketu" ? null : strengthLine(running.lord as SiderealPlanetName, planet.signIndex, kundli);
   return (
     <div className="flex max-w-3xl flex-col gap-3 leading-6">
       {intro}

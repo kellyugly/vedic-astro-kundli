@@ -29,8 +29,27 @@ export interface Finding {
 const SEVEN: SiderealPlanetName[] = ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn"];
 const ALL: SiderealPlanetName[] = [...SEVEN, "Rahu", "Ketu"];
 
-/** What a planet's strength in a sign means for the person. */
-export function strengthLine(planet: SiderealPlanetName, sign: number): Line {
+/**
+ * Neecha Bhanga: a planet's weakness is cancelled when the ruler of its weak sign,
+ * or the planet exalted there, is in a kendra from the rising sign or the Moon.
+ */
+export function weaknessCancelled(k: Kundli, planet: SiderealPlanetName): boolean {
+  const sign = k.siderealPlanets[planet].signIndex;
+  if (!dignity(planet, sign).startsWith("Debilitated")) return false;
+  const helpers = [rashiLord(sign) as SiderealPlanetName, ...SEVEN.filter((p) => dignity(p, sign).startsWith("Exalted"))];
+  return helpers.some((p) =>
+    [k.ascendant.signIndex, k.siderealPlanets.Moon.signIndex].some((from) => (k.siderealPlanets[p].signIndex - from + 12) % 3 === 0),
+  );
+}
+
+/**
+ * What a planet's strength in a sign means for the person. Pass the chart when the
+ * sign is the planet's own place in it (D1), so a cancelled weakness is reported.
+ */
+export function strengthLine(planet: SiderealPlanetName, sign: number, k?: Kundli): Line {
+  if (k && weaknessCancelled(k, planet)) {
+    return { text: "{p} is in its weak sign, but the weakness is largely cancelled (Neecha Bhanga): it starts slowly and can turn into a strength.", values: { p: planet } };
+  }
   const d = dignity(planet, sign);
   const kind = d.startsWith("Exalted") ? "high" : d.startsWith("Own") ? "own" : d.startsWith("Debilitated") ? "low" : "mid";
   return { text: POWER[kind][0], values: { p: planet } };
@@ -53,7 +72,7 @@ export function marriageInsights(k: Kundli, timeKnown: boolean): Finding[] {
     out.push({
       title: "How your marriage plays out",
       text: LORD_IN_HOUSE[lordHouse - 1][0],
-      more: [strengthLine(lord, k.siderealPlanets[lord].signIndex)],
+      more: [strengthLine(lord, k.siderealPlanets[lord].signIndex, k)],
       basis: [{ text: "The ruler of the 7th, {l}, sits in house {h}.", values: { l: lord, h: lordHouse } }],
     });
     out.push({
@@ -113,6 +132,8 @@ export interface Yoga {
   effect: string;
   /** The planets that form it: the yoga shows most in their periods. */
   planets: SiderealPlanetName[];
+  /** Something that weakens it in this chart. */
+  note?: string;
 }
 
 const MAHAPURUSHA: [SiderealPlanetName, string][] = [
@@ -135,6 +156,8 @@ export function yogas(k: Kundli, timeKnown: boolean): Yoga[] {
   }
   if (p.Sun.signIndex === p.Mercury.signIndex) {
     add("Budha-Aditya Yoga", "The Sun and Mercury are together in {s}.", { s: p.Sun.sign }, ["Mercury", "Sun"]);
+    const gap = Math.abs(p.Sun.degreeInSign - p.Mercury.degreeInSign);
+    if (gap < (p.Mercury.retrograde ? 12 : 14)) found[found.length - 1].note = "Mercury is very close to the Sun here (combust), so this yoga works more quietly and shows with effort.";
   }
   if (p.Moon.signIndex === p.Mars.signIndex) {
     add("Chandra-Mangala Yoga", "The Moon and Mars are together in {s}.", { s: p.Moon.sign }, ["Moon", "Mars"]);

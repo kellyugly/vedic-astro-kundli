@@ -9,6 +9,7 @@ import { BirthPlaceSearch, type BirthPlace } from "@/components/BirthPlaceSearch
 import { TodayPanchang } from "@/components/TodayPanchang";
 import type { BirthRecord } from "@/lib/birth-record";
 import { useT } from "@/lib/i18n";
+import { dateInWords } from "@/lib/format-date";
 import type { Kundli } from "@/lib/vedic-math";
 
 /** Response shape of POST /api/kundli. */
@@ -44,7 +45,7 @@ const FAQ: [string, string][] = [
 const HEADING = "font-serif text-2xl font-semibold text-[#6d1f2b]";
 
 export default function Home() {
-  const { t } = useT();
+  const { t, lang } = useT();
   const [form, setForm] = useState({ name: "", date: "", time: "" });
   const [place, setPlace] = useState<BirthPlace | null>(null);
   const [result, setResult] = useState<{ kundli: Kundli; birth: BirthRecord | null } | null>(null);
@@ -118,6 +119,7 @@ export default function Home() {
               <label className="flex min-w-0 flex-col gap-1 text-sm font-medium text-stone-700">
                 {t("Date of Birth")}
                 <input type="date" name="date" className={INPUT} value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} />
+                {form.date ? <span className="font-semibold text-orange-800">{dateInWords(form.date, lang)}</span> : null}
               </label>
               <label className="flex min-w-0 flex-col gap-1 text-sm font-medium text-stone-700">
                 {t("Time of Birth")}
@@ -140,7 +142,7 @@ export default function Home() {
           <section ref={resultRef} className="scroll-mt-20 rounded-3xl border border-orange-200 bg-[#fbf7ee] p-4 shadow-sm sm:p-8">
             <h2 className={HEADING}>{result.birth?.name || t("Birth Chart")}</h2>
             <p className="mb-4 text-xs text-stone-500">
-              {[result.birth?.date, result.birth?.time, result.birth?.placeLabel, result.birth?.timezone].filter(Boolean).join(" · ")}
+              {[result.birth?.date ? dateInWords(result.birth.date, lang) : null, result.birth?.time, result.birth?.placeLabel, result.birth?.timezone].filter(Boolean).join(" · ")}
             </p>
             <div className="mx-auto mb-6 max-w-[460px] text-[#6d1f2b]">
               <KundliChart planets={result.kundli.planets.filter((p) => !["Uranus", "Neptune", "Pluto"].includes(p.name))} ascendantSignIndex={result.kundli.ascendant.signIndex} size={460} title="Kundli" />

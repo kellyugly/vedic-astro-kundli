@@ -15,8 +15,10 @@ import { BirthPlaceSearch, type BirthPlace } from "@/components/BirthPlaceSearch
 import { KundliChart, type KundliPlanet } from "@/components/KundliChart";
 import { remarriageView } from "@/lib/remarriage";
 import { KundliDetails } from "@/components/KundliDetails";
-import { FindingCards, MarriageInsights } from "@/components/ChartInsights";
+import { MarriageInsights } from "@/components/ChartInsights";
 import { PastAndPresent } from "@/components/Timing";
+import { LifeCards, VerdictChip } from "@/components/LifeCards";
+import { dateInWords } from "@/lib/format-date";
 import { family, intimacy, KOOTA_LIFE } from "@/lib/life";
 import { basicDetails } from "@/lib/insights";
 import { karmicLinks, numerologyMatch, partnershipLinks, type Link as ChartLink } from "@/lib/connection";
@@ -95,7 +97,7 @@ const INPUT =
 function PersonColumn({ title, value, onChange }: {
   title: string; value: PersonForm; onChange: (next: PersonForm) => void;
 }) {
-  const { t } = useT();
+  const { t, lang } = useT();
   return (
     // No overflow-hidden or transform here: the place list must float freely.
     <section className="relative rounded-2xl border border-stone-200 bg-white p-5 sm:p-6">
@@ -111,6 +113,7 @@ function PersonColumn({ title, value, onChange }: {
             <span className="font-medium text-stone-700">{t("Date of Birth")}</span>
             <input type="date" required className={INPUT} value={value.date}
               onChange={(e) => onChange({ ...value, date: e.target.value })} />
+            {value.date ? <span className="font-semibold text-orange-800">{dateInWords(value.date, lang)}</span> : null}
           </label>
           <label className="flex flex-col gap-1.5 text-sm">
             <span className="font-medium text-stone-700">{t("Time of Birth")}</span>
@@ -368,17 +371,50 @@ function LifeTogether({ report }: { report: Report }) {
     { name: report.boyName, kundli: report.boy.kundli, known: known[0] },
     { name: report.girlName, kundli: report.girl.kundli, known: known[1] },
   ];
+  const closeness = intimacy(report.boy.kundli, report.girl.kundli, report.boyName, report.girlName, report.ashtaKoota.kootas, known);
+  const families = people.map((p) => family(p.kundli, p.known));
+  const relatives = families.find((list) => list.length) ?? [];
   return (
     <>
-      <Section id="intimacy" title="Intimacy and chemistry" note="Chemistry is read from the Yoni koota, Mars and Venus in both charts and the 8th house.">
-        <FindingCards items={intimacy(report.boy.kundli, report.girl.kundli, report.boyName, report.girlName, report.ashtaKoota.kootas, known)} />
+      <Section id="intimacy" title="Intimacy and chemistry" note="Chemistry is read from the Yoni koota, Mars and Venus, the two Moon signs and the 8th house.">
+        <h3 className="mb-2 text-xs font-bold uppercase tracking-widest text-orange-800">{t("At a glance")}</h3>
+        <dl className="mb-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+          {closeness.filter((c) => c.short && c.verdict).map((c) => (
+            <div key={c.title} className="flex items-center justify-between gap-2 rounded-xl border border-[#d9c7a0] bg-white px-3 py-2 text-sm">
+              <dt className="font-medium text-stone-800">{t(c.short!)}</dt>
+              <dd><VerdictChip verdict={c.verdict!} /></dd>
+            </div>
+          ))}
+        </dl>
+        <LifeCards cards={closeness} />
       </Section>
       <Section id="family" title="Family and relatives" note="Each house and planet stands for a person in the chart owner's life. This shows tendencies in how each person relates to that relative, not how the relative will behave.">
+        {relatives.length ? (
+          <>
+            <h3 className="mb-2 text-xs font-bold uppercase tracking-widest text-orange-800">{t("At a glance")}</h3>
+            <table className="mb-6 w-full table-fixed rounded-xl border border-[#d9c7a0] bg-white text-left text-sm">
+              <thead>
+                <tr>
+                  <th className="px-3 py-2">{t("Relative")}</th>
+                  {people.map((p, i) => <th key={i} className="break-words px-1 py-2">{t(p.name)}</th>)}
+                </tr>
+              </thead>
+              <tbody>
+                {relatives.map((relative, row) => (
+                  <tr key={relative.title} className="border-t border-stone-200">
+                    <th scope="row" className="px-3 py-2 font-medium text-stone-800">{t(relative.short!)}</th>
+                    {families.map((list, i) => <td key={i} className="px-1 py-2">{list[row] ? <VerdictChip verdict={list[row].verdict!} /> : "—"}</td>)}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </>
+        ) : null}
         <PersonSwitch names={people.map((p) => p.name)} who={who} onChange={setWho} />
         {people.map((p, i) => (
           <div key={i} className={who === i ? "block" : "hidden print:block"}>
             <h3 className="mb-3 hidden font-serif text-lg font-semibold text-stone-900 print:block">{t(p.name)}</h3>
-            {p.known ? <FindingCards items={family(p.kundli, true)} /> : <p className="text-sm text-stone-700">{t("Birth time is needed to read family houses.")}</p>}
+            {p.known ? <LifeCards cards={families[i]} /> : <p className="text-sm text-stone-700">{t("Birth time is needed to read family houses.")}</p>}
           </div>
         ))}
       </Section>
@@ -739,7 +775,7 @@ function ReportView({ report }: { report: Report }) {
         <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[#8a6a1f]">{t("Wedding Consultation Report")}</p>
         <h2 className="mt-2 font-serif text-3xl font-semibold text-[#6d1f2b] sm:text-4xl">{t(report.boyName)} &amp; {t(report.girlName)}</h2>
         <p className="mt-2 text-xs text-stone-500">
-          {[report.boy, report.girl].map((p, i) => `${p.birth.date}${p.birth.time ? `, ${p.birth.time}` : ""}, ${i ? report.girlPlace : report.boyPlace}`).join("  ·  ")}
+          {[report.boy, report.girl].map((p, i) => `${dateInWords(p.birth.date ?? "", lang)}${p.birth.time ? `, ${p.birth.time}` : ""}, ${i ? report.girlPlace : report.boyPlace}`).join("  ·  ")}
         </p>
         {/* On screen the score is in the overview tile; paper has no tiles. */}
         <p className="mt-3 hidden text-lg font-semibold print:block">{result.totalScore} / 36 · {t(result.verdict)}</p>

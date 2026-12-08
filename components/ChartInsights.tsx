@@ -58,6 +58,7 @@ export function YogaList({ kundli, timeKnown }: { kundli: Kundli; timeKnown: boo
                 <p className="text-xs text-stone-500">{t(y.why, y.values)}</p>
                 <p className="mt-2 font-semibold text-stone-900">{t("What it does for you")}</p>
                 <p>{t(y.effect)}</p>
+                {y.note ? <p className="mt-1 text-amber-900">{t(y.note)}</p> : null}
                 <p className="mt-2 font-semibold text-stone-900">{t("When it shows")}</p>
                 {coming.length ? (
                   coming.map((d) => (

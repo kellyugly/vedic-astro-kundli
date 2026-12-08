@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { useT } from "@/lib/i18n";
+import { dateInWords } from "@/lib/format-date";
 import { PLANET_REMEDY, numberHarmony, numerologyProfile } from "@/lib/insights";
 import { numerologyReport, type Sum } from "@/lib/numerology-report";
 import { LIFE, LOVE, MONEY, TIP } from "@/lib/numerology-meanings";
@@ -234,7 +235,7 @@ function Report({ date, name }: { date: string; name: string }) {
 }
 
 export default function NumerologyPage() {
-  const { t } = useT();
+  const { t, lang } = useT();
   const [form, setForm] = useState({ name: "", date: "" });
   const [shown, setShown] = useState<{ name: string; date: string } | null>(null);
 
@@ -261,6 +262,7 @@ export default function NumerologyPage() {
         <label className="flex flex-col gap-1.5 text-sm font-medium">
           {t("Date of Birth")}
           <input type="date" required className={INPUT} value={form.date} onChange={(e) => change({ ...form, date: e.target.value })} />
+          {form.date ? <span className="font-semibold text-orange-800">{dateInWords(form.date, lang)}</span> : null}
         </label>
         <button type="submit" disabled={!form.date} className="rounded-full bg-gradient-to-r from-orange-500 to-orange-600 px-6 py-3 font-semibold text-white disabled:opacity-50 sm:col-span-2">
           {t("Calculate my numbers")}
