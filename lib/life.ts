@@ -160,8 +160,8 @@ export function family(k: Kundli, timeKnown: boolean): LifeCard[] {
     const lordAt = houseOf(k, k.siderealPlanets[rashiLord(sign) as SiderealPlanetName].signIndex);
     const inside = GRAHAS.filter((p) => k.siderealPlanets[p].signIndex === sign);
     const parts: LifeCard["parts"] = [
-      ...(inside.length ? inside : ["none"]).map((p) => ({ text: BOND_PLANET[p][0] })),
-      { text: BOND_LINK[lordAt - 1][0] },
+      ...(inside.length ? inside : ["none"]).map((p) => ({ label: p === "none" ? undefined : "{p} in this house", labelValues: { p }, text: BOND_PLANET[p][0] })),
+      { label: "Where it plays out", text: BOND_LINK[lordAt - 1][0] },
     ];
     if (planet) {
       const at = k.siderealPlanets[planet].signIndex;

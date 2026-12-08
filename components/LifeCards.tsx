@@ -15,7 +15,7 @@ const TONE: Record<Verdict, string> = {
 
 export function VerdictChip({ verdict }: { verdict: Verdict }) {
   const { t } = useT();
-  return <span className={`inline-block whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold ${TONE[verdict]}`}>{t(verdict)}</span>;
+  return <span className={`inline-block rounded-2xl px-2.5 py-1 text-center text-xs font-semibold leading-tight sm:px-3 ${TONE[verdict]}`}>{t(verdict)}</span>;
 }
 
 export function LifeCards({ cards }: { cards: LifeCard[] }) {

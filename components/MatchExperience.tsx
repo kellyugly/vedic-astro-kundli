@@ -395,7 +395,7 @@ function LifeTogether({ report }: { report: Report }) {
             <table className="mb-6 w-full table-fixed rounded-xl border border-[#d9c7a0] bg-white text-left text-sm">
               <thead>
                 <tr>
-                  <th className="px-3 py-2">{t("Relative")}</th>
+                  <th className="w-2/5 px-3 py-2">{t("Relative")}</th>
                   {people.map((p, i) => <th key={i} className="break-words px-1 py-2">{t(p.name)}</th>)}
                 </tr>
               </thead>
