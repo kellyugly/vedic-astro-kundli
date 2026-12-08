@@ -833,6 +833,9 @@ export function MatchExperience() {
   };
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Once there is a report the form gets out of the way, until asked for again.
+  const [editing, setEditing] = useState(false);
+  const showForm = !report || editing;
 
   const canMatch = Boolean(boy.date && boy.place && girl.date && girl.place);
   const hasDetails = [boy, girl].some((p) => p.name || p.date || p.time || p.place);
@@ -870,6 +873,8 @@ export function MatchExperience() {
         boyPlace: boy.place?.label ?? "",
         girlPlace: girl.place?.label ?? "",
       });
+      setEditing(false);
+      window.scrollTo({ top: 0 });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
     } finally {
@@ -884,13 +889,19 @@ export function MatchExperience() {
           <h1 className="font-serif text-3xl font-semibold text-[#6d1f2b] sm:text-4xl">{t("Kundli Matching")}</h1>
           <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-stone-600">{t("Compare two birth charts for marriage: the 36-point score, pandit checks and life together.")}</p>
           {report ? (
+            <div className="mt-1 flex flex-wrap items-center justify-center gap-2">
+            <button type="button" onClick={() => setEditing(!editing)} aria-expanded={showForm}
+              className="mt-3 min-h-11 rounded-full border border-[#6d1f2b] px-5 text-sm font-semibold text-[#6d1f2b] hover:bg-orange-50">
+              {t("Edit details")}
+            </button>
             <button type="button" onClick={() => { document.querySelectorAll<HTMLDetailsElement>("article details").forEach((d) => (d.open = true)); window.print(); }} className="mt-3 min-h-11 rounded-full border border-stone-200 px-5 text-sm text-stone-700 hover:bg-orange-50">
               {t("Print / Save PDF")}
             </button>
+            </div>
           ) : null}
         </header>
 
-        <form onSubmit={onMatch} noValidate className="flex flex-col gap-6 print:hidden">
+        <form onSubmit={onMatch} noValidate className={showForm ? "flex flex-col gap-6 print:hidden" : "hidden"}>
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <PersonColumn title="Groom" value={boy} onChange={setBoy} />
             <PersonColumn title="Bride" value={girl} onChange={setGirl} />

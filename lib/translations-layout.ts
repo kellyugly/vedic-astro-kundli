@@ -1,6 +1,7 @@
 /** Menu, home page and grouping labels: [English, Hindi, Marathi, Kannada]. */
 
 export const LAYOUT_TEXT: [string, string, string, string][] = [
+  ["Edit details", "विवरण बदलें", "माहिती बदला", "ವಿವರ ಬದಲಿಸಿ"],
   ["Main menu", "मुख्य मेनू", "मुख्य मेनू", "ಮುಖ್ಯ ಮೆನು"],
   ["Matching", "मिलान", "जुळवणी", "ಹೊಂದಾಣಿಕೆ"],
   ["Rashifal", "राशिफल", "भविष्य", "ಭವಿಷ್ಯ"],
