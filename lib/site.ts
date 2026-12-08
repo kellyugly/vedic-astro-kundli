@@ -4,7 +4,7 @@ export const SITE_URL = "https://vedic-astro-kundli.vercel.app";
 
 export const PAGES: Record<string, { title: string; description: string }> = {
   "/": {
-    title: "Free Kundli, Guna Milan and Panchang",
+    title: "Free Kundli, marriage matching and daily rashifal",
     description: "Free birth chart, 36 Guna Milan, pandit checks, daily rashifal, numerology and tarot, calculated with the Swiss Ephemeris. English, Hindi, Marathi and Kannada.",
   },
   "/horoscope": {
