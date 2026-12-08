@@ -141,7 +141,7 @@ export function PrecisionMap({
         disabled={disabled || !validCenter}
         onClick={() => setOpen(true)}
         className={[
-          "inline-flex items-center gap-1.5 rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs font-medium text-stone-900 transition",
+          "inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-stone-200 bg-white px-4 py-2 text-sm font-medium text-stone-900 transition",
           "hover:border-orange-400 hover:bg-orange-50 hover:text-orange-700",
           "disabled:cursor-not-allowed disabled:opacity-50",
           buttonClassName,

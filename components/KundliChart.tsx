@@ -430,7 +430,7 @@ export function KundliChart({
                 aria-checked={active}
                 onClick={() => setStyle(opt.value)}
                 className={[
-                  "rounded-full px-3 py-1.5 transition",
+                  "min-h-10 rounded-full px-4 py-1.5 transition",
                   active
                     ? "bg-[#6d1f2b] text-white"
                     : "text-stone-600 hover:text-[#6d1f2b]",

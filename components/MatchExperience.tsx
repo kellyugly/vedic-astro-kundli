@@ -863,7 +863,7 @@ export function MatchExperience() {
           <h1 className="font-serif text-3xl font-semibold text-[#6d1f2b] sm:text-4xl">{t("Kundli Matching")}</h1>
           <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-stone-600">{t("Compare two birth charts for marriage: the 36-point score, pandit checks and life together.")}</p>
           {report ? (
-            <button type="button" onClick={() => { document.querySelectorAll<HTMLDetailsElement>("article details").forEach((d) => (d.open = true)); window.print(); }} className="mt-4 rounded-full border border-stone-200 px-4 py-2 text-sm text-stone-700 hover:bg-orange-50">
+            <button type="button" onClick={() => { document.querySelectorAll<HTMLDetailsElement>("article details").forEach((d) => (d.open = true)); window.print(); }} className="mt-3 min-h-11 rounded-full border border-stone-200 px-5 text-sm text-stone-700 hover:bg-orange-50">
               {t("Print / Save PDF")}
             </button>
           ) : null}
@@ -884,7 +884,7 @@ export function MatchExperience() {
               {t(loading ? "Preparing report…" : "Generate Consultation Report")}
             </button>
             {hasDetails ? (
-              <button type="button" onClick={clearDetails} className="text-sm font-semibold text-orange-700 underline">
+              <button type="button" onClick={clearDetails} className="min-h-11 px-4 text-sm font-semibold text-orange-700 underline">
                 {t("Clear details")}
               </button>
             ) : null}
