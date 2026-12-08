@@ -3,11 +3,16 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
+  /* Guna Milan and Pandit checks are now tabs of Kundli Matching; old links still work. */
+  async redirects() {
+    return ["/guna-milan", "/pandit-checks"].map((source) => ({ source, destination: "/matching", permanent: false }));
+  },
   partialPrefetching: true,
   /* geo-tz reads offline timezone-boundary data from disk at runtime;
      make sure those files are traced into server output. */
   outputFileTracingIncludes: {
     "/api/timezone": ["./node_modules/geo-tz/data/**/*"],
+    "/api/day": ["./ephe/**/*", "./node_modules/sweph/prebuilds/**/*"],
     "/api/kundli": ["./node_modules/geo-tz/data/**/*", "./ephe/**/*", "./node_modules/sweph/prebuilds/**/*"],
     "/api/match": ["./node_modules/geo-tz/data/**/*", "./ephe/**/*", "./node_modules/sweph/prebuilds/**/*"],
   },

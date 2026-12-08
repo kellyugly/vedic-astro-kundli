@@ -45,13 +45,6 @@ export default function TarotPage() {
       </p>
 
       <section className="mt-6 rounded-3xl border border-orange-200 bg-white p-5 shadow-sm sm:p-8">
-        <h2 className="font-serif text-2xl font-semibold text-[#6d1f2b]">{t("How to use tarot")}</h2>
-        <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-7">
-          {STEPS.map((step) => <li key={step}>{t(step)}</li>)}
-        </ol>
-      </section>
-
-      <section className="mt-6 rounded-3xl border border-orange-200 bg-white p-5 shadow-sm sm:p-8">
         <label className="flex flex-col gap-1.5 text-sm font-medium">
           {t("Your question (optional, only for you)")}
           <input type="text" autoComplete="off" value={question} onChange={(e) => setQuestion(e.target.value)}
@@ -108,6 +101,12 @@ export default function TarotPage() {
           </p>
         </section>
       ) : null}
+      <details className="mt-6 rounded-3xl border border-orange-200 bg-white px-5 sm:px-8">
+        <summary className="cursor-pointer py-4 font-serif text-xl font-semibold text-[#6d1f2b]">{t("How to use tarot")}</summary>
+        <ol className="list-decimal space-y-2 pb-5 pl-5 text-sm leading-7">
+          {STEPS.map((step) => <li key={step}>{t(step)}</li>)}
+        </ol>
+      </details>
     </main>
   );
 }

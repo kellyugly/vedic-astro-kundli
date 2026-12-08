@@ -23,14 +23,6 @@ export const PAGES: Record<string, { title: string; description: string }> = {
     title: "Kundli Matching: full wedding consultation report",
     description: "Complete kundli matching for a couple: 36 Guna Milan, Manglik check, pandit checks, charts, karmic links, numerology and remedies.",
   },
-  "/guna-milan": {
-    title: "36 Guna Milan (Ashta Koota) score",
-    description: "The eight koota scores out of 36, with dosha cancellation (bhanga) rules shown openly.",
-  },
-  "/pandit-checks": {
-    title: "Pandit checks: Manglik, Rajju, Vedha and more",
-    description: "The extra checks a pandit makes beside Guna Milan: Manglik, Rajju, Vedha, Mahendra, Stree Deergha and life periods.",
-  },
   "/about": {
     title: "About, accuracy and privacy",
     description: "How the calculations are made, what astrology can and cannot tell you, and how your details are handled.",

@@ -34,6 +34,11 @@ function Block({ title, hint, children, open = false }: { title: string; hint: s
   );
 }
 
+function Group({ title }: { title: string }) {
+  const { t } = useT();
+  return <h3 className="mt-4 text-xs font-bold uppercase tracking-widest text-orange-800">{t(title)}</h3>;
+}
+
 function Table({ head, rows }: { head: string[]; rows: (string | number)[][] }) {
   const { t } = useT();
   return (
@@ -54,8 +59,10 @@ function Table({ head, rows }: { head: string[]; rows: (string | number)[][] }) 
   );
 }
 
-export function KundliDetails({ kundli, name, birthDate, timeKnown }: {
+export function KundliDetails({ kundli, name, birthDate, timeKnown, hideMarriage = false }: {
   kundli: Kundli; name: string; birthDate: string | null; timeKnown: boolean;
+  /** Leave out the marriage insights when they are already shown above. */
+  hideMarriage?: boolean;
 }) {
   const { t } = useT();
   const [now] = useState(() => Date.now());
@@ -74,6 +81,7 @@ export function KundliDetails({ kundli, name, birthDate, timeKnown }: {
         </p>
       ) : null}
 
+      <Group title="Your nature" />
       <Block open title="Basic details" hint="Your birth star, signs and the lunar calendar on the day you were born.">
         <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
           {basicDetails(kundli, birthDate).map(([label, value]) => (
@@ -94,6 +102,7 @@ export function KundliDetails({ kundli, name, birthDate, timeKnown }: {
         ))}
       </Block>
 
+      <Group title="Planets and yogas" />
       <Block title="Planet positions" hint="Where each planet was. R means it appeared to move backwards.">
         <Table
           head={["Planet", "Sign", "Degree", "Birth star · pada", "House", "Navamsa", "Strength"]}
@@ -104,31 +113,21 @@ export function KundliDetails({ kundli, name, birthDate, timeKnown }: {
         />
       </Block>
 
-      <Block title="Marriage insights from D1 and D9" hint="The house, planets and Navamsa that tradition reads for marriage.">
-        <MarriageInsights kundli={kundli} timeKnown={timeKnown} />
-      </Block>
-
       <Block title="Yogas (special combinations)" hint="Classical combinations of planets. A yoga in the chart is a tendency, not a promise.">
         <YogaList kundli={kundli} timeKnown={timeKnown} />
       </Block>
 
-      <Block title="Gemstones, metals and colours" hint="Based on the rulers of your 1st, 5th and 9th houses.">
-        <div className="grid gap-3 md:grid-cols-3">
-          {gemstones(kundli).map((g) => (
-            <div key={g.purpose} className="rounded-lg border border-stone-200 p-3">
-              <p className="text-xs uppercase tracking-wider text-[#8a6a1f]">{t(g.purpose)}</p>
-              <p className="mt-1 font-serif text-lg font-semibold text-stone-900">{t(g.gem)}</p>
-              <p>{t("Planet: {x}", { x: g.planet })}</p>
-              <p>{t("Metal: {x}", { x: g.metal })}</p>
-              <p>{t("Wear on: {f}, {d}", { f: g.finger, d: g.day })}</p>
-              <p>{t("Colours: {x}", { x: g.colour })}</p>
-              <p className="italic">{t(`${g.mantra} (108×)`)}</p>
-            </div>
-          ))}
-        </div>
-        <p className="mt-3 text-xs text-stone-500">{t("Ask a qualified astrologer before buying or wearing a stone, especially blue sapphire. Other methods (for example Moon-sign lucky stones) give different answers.")}</p>
+      {hideMarriage ? null : (
+        <>
+      <Group title="Marriage" />
+      <Block title="Marriage insights from D1 and D9" hint="The house, planets and Navamsa that tradition reads for marriage.">
+        <MarriageInsights kundli={kundli} timeKnown={timeKnown} />
       </Block>
 
+        </>
+      )}
+
+      <Group title="Timing in your life" />
       <Block title="Life periods (Vimshottari Dasha)" hint={running && sub ? t("Now running: {a} period, {b} sub-period until {d}.", { a: running.lord, b: sub.lord, d: sub.end }) : "The planetary periods of your life."}>
         <Table head={["Main period", "From", "To", ""]} rows={dashas.map((d) => [d.lord, d.start, d.end, d.current ? "◀ now" : ""])} />
         {running ? (
@@ -148,8 +147,26 @@ export function KundliDetails({ kundli, name, birthDate, timeKnown }: {
         <p>{t("Checked using the seven visible planets against the Rahu–Ketu line. Astrologers differ on how much weight it deserves.")}</p>
       </Block>
 
+      <Group title="Stones and numbers" />
+      <Block title="Gemstones, metals and colours" hint="Based on the rulers of your 1st, 5th and 9th houses.">
+        <div className="grid gap-3 md:grid-cols-3">
+          {gemstones(kundli).map((g) => (
+            <div key={g.purpose} className="rounded-lg border border-stone-200 p-3">
+              <p className="text-xs uppercase tracking-wider text-[#8a6a1f]">{t(g.purpose)}</p>
+              <p className="mt-1 font-serif text-lg font-semibold text-stone-900">{t(g.gem)}</p>
+              <p>{t("Planet: {x}", { x: g.planet })}</p>
+              <p>{t("Metal: {x}", { x: g.metal })}</p>
+              <p>{t("Wear on: {f}, {d}", { f: g.finger, d: g.day })}</p>
+              <p>{t("Colours: {x}", { x: g.colour })}</p>
+              <p className="italic">{t(`${g.mantra} (108×)`)}</p>
+            </div>
+          ))}
+        </div>
+        <p className="mt-3 text-xs text-stone-500">{t("Ask a qualified astrologer before buying or wearing a stone, especially blue sapphire. Other methods (for example Moon-sign lucky stones) give different answers.")}</p>
+      </Block>
+
       {birthDate ? (
-        <Block open title="Numerology" hint="Numbers from your date of birth and name.">
+        <Block title="Numerology" hint="Numbers from your date of birth and name.">
           <div className="grid gap-3 md:grid-cols-3">
             {numerologyProfile(birthDate, name).map((n) => (
               <div key={n.label} className="rounded-lg border border-stone-200 p-3">

@@ -19,16 +19,13 @@ interface KundliApiResponse extends Kundli {
 }
 
 const INPUT =
-  "w-full rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-stone-900 outline-none transition focus:border-orange-500 focus:ring-2 focus:ring-orange-500/25";
+  "w-full min-w-0 min-h-11 rounded-xl border border-stone-300 bg-white px-3 py-2 text-stone-900 outline-none transition focus:border-orange-500 focus:ring-2 focus:ring-orange-500/25";
 
 const SERVICES: [string, string, string, string][] = [
-  ["/#kundli", "◎", "Detailed Kundli", "Charts, planets, dasha, Sade Sati, gemstones and numerology."],
-  ["/horoscope", "☀", "Daily Rashifal", "Today and tomorrow by your Moon sign, from real planet transits."],
-  ["/numerology", "№", "Numerology", "Mulank, Bhagyank, name numbers, Lo Shu grid and your yearly cycle, with every sum shown."],
-  ["/tarot", "☾", "Tarot", "Draw cards from the 22 Major Arcana, with the meaning of each."],
-  ["/matching", "♡", "Kundli Matching", "The full report for a couple: score, checks, charts and remedies."],
-  ["/guna-milan", "36", "36 Guna Milan", "Eight tests with dosha cancellation rules shown openly."],
-  ["/pandit-checks", "✓", "Pandit checks", "Manglik, Rajju, Vedha, 7th house, life periods and more."],
+  ["/matching", "♡", "Kundli Matching", "36 Guna Milan, pandit checks and life together for a couple."],
+  ["/horoscope", "☀︎", "Daily Rashifal", "Your Moon sign, day by day, with today's good and bad timings."],
+  ["/numerology", "№", "Numerology", "What your birth date and name numbers say about you."],
+  ["/tarot", "☾", "Tarot", "Draw cards for a question and read their meaning."],
 ];
 
 const STEPS: [string, string][] = [
@@ -38,13 +35,13 @@ const STEPS: [string, string][] = [
   ["Take it to your astrologer", "For marriage, add your partner's details to see all eight Guna Milan scores, the doshas and their cancellation rules. Use it to talk with your family pandit."],
 ];
 
-const POINTS = ["Swiss Ephemeris calculations", "Every dosha rule shown openly", "Free, with no sign-up"];
-
 const FAQ: [string, string][] = [
   ["What details do I need?", "Date, time and place of birth. Without the time, the rising sign and houses are not reliable."],
   ["My village is not in the list. What should I do?", "Choose the nearest town, or pick the spot on the map."],
   ["Why can another website show a different result?", "Traditions differ on some tables and cancellation rules. Ask your astrologer which your family follows."],
 ];
+
+const HEADING = "font-serif text-2xl font-semibold text-[#6d1f2b]";
 
 export default function Home() {
   const { t } = useT();
@@ -99,58 +96,49 @@ export default function Home() {
   return (
     <main id="main">
       <div className="border-b border-orange-200 bg-gradient-to-br from-orange-50 via-amber-50 to-orange-100">
-        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-10 sm:px-6 lg:grid-cols-2 lg:py-16">
-          <section>
-            <p className="text-sm font-bold uppercase tracking-widest text-orange-700">{t("Free Kundli and marriage matching")}</p>
-            <h1 className="mt-3 font-serif text-4xl font-semibold leading-tight text-[#6d1f2b] sm:text-5xl">{t("Your stars, explained simply")}</h1>
-            <p className="mt-4 max-w-xl text-lg leading-8 text-stone-700">
-              {t("Accurate Swiss Ephemeris calculations and clear guidance for your birth chart and marriage matching.")}
+        <div className="mx-auto grid max-w-6xl items-center gap-5 px-4 py-5 sm:px-6 lg:grid-cols-2 lg:gap-12 lg:py-14">
+          <section className="text-center lg:text-left">
+            <h1 className="font-serif text-2xl font-semibold leading-tight text-[#6d1f2b] sm:text-4xl lg:text-5xl">{t("Free Kundli, marriage matching and daily rashifal")}</h1>
+            <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-stone-700 sm:text-lg sm:leading-8 lg:mx-0 lg:mt-4">
+              {t("Clear Vedic astrology in English, Hindi, Marathi and Kannada, with the working shown. No sign-up.")}
             </p>
-            <ul className="mt-6 flex flex-col gap-3">
-              {POINTS.map((point) => (
-                <li key={point} className="flex items-center gap-3 font-medium text-stone-800">
-                  <span aria-hidden className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-orange-500 text-xs text-white">✓</span>
-                  {t(point)}
-                </li>
-              ))}
-            </ul>
-            <Link href="/matching" className="mt-8 inline-block rounded-full border-2 border-[#6d1f2b] px-6 py-3 font-semibold text-[#6d1f2b] transition hover:bg-[#6d1f2b] hover:text-white">
-              {t("Kundli Matching")} →
+            <Link href="/matching" className="mt-2 inline-flex min-h-11 items-center font-semibold text-orange-800 underline underline-offset-4 lg:mt-5">
+              {t("Matching two people? Start Kundli Matching")} →
             </Link>
           </section>
 
           {/* No overflow-hidden or transform here: the place list must float above everything. */}
-          <section id="kundli" className="relative z-20 scroll-mt-28 rounded-3xl border border-orange-200 bg-white p-5 shadow-xl sm:p-8">
-            <h2 className="mb-5 font-serif text-2xl font-semibold text-[#6d1f2b]">{t("Birth Chart")}</h2>
-            <form onSubmit={onCalculate} noValidate className="grid gap-4 sm:grid-cols-2">
-              <label className="flex flex-col gap-1.5 text-sm font-medium text-stone-700 sm:col-span-2">
+          <section id="kundli" className="relative z-20 scroll-mt-20 rounded-3xl border border-orange-200 bg-white p-4 shadow-xl sm:p-8">
+            <h2 className={`mb-3 ${HEADING}`}>{t("Birth Chart")}</h2>
+            <form onSubmit={onCalculate} noValidate className="grid grid-cols-2 gap-3">
+              <label className="col-span-2 flex flex-col gap-1 text-sm font-medium text-stone-700">
                 {t("Name")}
-                <input type="text" name="name" className={INPUT} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+                <input type="text" name="name" autoComplete="off" className={INPUT} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
               </label>
-              <label className="flex flex-col gap-1.5 text-sm font-medium text-stone-700">
+              <label className="flex min-w-0 flex-col gap-1 text-sm font-medium text-stone-700">
                 {t("Date of Birth")}
                 <input type="date" name="date" className={INPUT} value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} />
               </label>
-              <label className="flex flex-col gap-1.5 text-sm font-medium text-stone-700">
+              <label className="flex min-w-0 flex-col gap-1 text-sm font-medium text-stone-700">
                 {t("Time of Birth")}
                 <input type="time" name="time" className={INPUT} value={form.time} onChange={(e) => setForm({ ...form, time: e.target.value })} />
               </label>
-              <div className="sm:col-span-2">
+              <div className="col-span-2">
                 <BirthPlaceSearch label={t("Birth Place")} placeholder={t("Search village, town or city…")} value={place} onSelect={setPlace} required />
               </div>
-              <button type="submit" disabled={loading} className="rounded-full bg-gradient-to-r from-orange-500 to-orange-600 px-6 py-3.5 font-semibold text-white shadow transition hover:brightness-110 disabled:opacity-60 sm:col-span-2">
+              <button type="submit" disabled={loading} className="col-span-2 min-h-12 rounded-full bg-gradient-to-r from-orange-500 to-orange-600 px-6 text-base font-semibold text-white shadow transition hover:brightness-110 disabled:opacity-60">
                 {loading ? t("Preparing report…") : t("Make my Kundli")}
               </button>
             </form>
-            {error ? <p role="alert" className="mt-4 rounded-xl border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-800">{t(error)}</p> : null}
+            {error ? <p role="alert" className="mt-3 rounded-xl border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-800">{t(error)}</p> : null}
           </section>
         </div>
       </div>
 
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-12 px-4 pt-12 sm:px-6">
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-4 pt-8 sm:px-6">
         {result ? (
-          <section ref={resultRef} className="scroll-mt-28 rounded-3xl border border-orange-200 bg-[#fbf7ee] p-4 shadow-sm sm:p-8">
-            <h2 className="font-serif text-2xl font-semibold text-[#6d1f2b]">{result.birth?.name || t("Birth Chart")}</h2>
+          <section ref={resultRef} className="scroll-mt-20 rounded-3xl border border-orange-200 bg-[#fbf7ee] p-4 shadow-sm sm:p-8">
+            <h2 className={HEADING}>{result.birth?.name || t("Birth Chart")}</h2>
             <p className="mb-4 text-xs text-stone-500">
               {[result.birth?.date, result.birth?.time, result.birth?.placeLabel, result.birth?.timezone].filter(Boolean).join(" · ")}
             </p>
@@ -161,42 +149,43 @@ export default function Home() {
           </section>
         ) : null}
 
-        <section>
-          <h2 className="font-serif text-2xl font-semibold text-[#6d1f2b]">{t("Our services")}</h2>
-          <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <section aria-label={t("Explore")}>
+          <h2 className={HEADING}>{t("Explore")}</h2>
+          <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
             {SERVICES.map(([href, icon, title, text]) => (
-              <Link key={title} href={href} className="group rounded-2xl border border-orange-200 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:border-orange-400 hover:shadow-lg">
-                <span aria-hidden className="grid h-11 w-11 place-items-center rounded-xl bg-orange-100 text-lg font-bold text-orange-700">{icon}</span>
-                <h3 className="mt-4 font-semibold text-stone-900">{t(title)}</h3>
+              <Link key={title} href={href} className="rounded-2xl border border-orange-200 bg-white p-4 shadow-sm transition hover:border-orange-400 hover:shadow-lg">
+                <span aria-hidden className="grid h-10 w-10 place-items-center rounded-xl bg-orange-100 text-lg font-bold text-orange-700">{icon}</span>
+                <h3 className="mt-3 font-semibold text-stone-900">{t(title)}</h3>
                 <p className="mt-1 text-sm leading-6 text-stone-600">{t(text)}</p>
-                <span aria-hidden className="mt-3 block text-orange-600 transition group-hover:translate-x-1">→</span>
               </Link>
             ))}
           </div>
         </section>
 
+        <TodayPanchang />
+
         <section>
-          <h2 className="font-serif text-2xl font-semibold text-[#6d1f2b]">{t("How it works")}</h2>
-          <ol className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <h2 className={HEADING}>{t("How it works")}</h2>
+          <ol className="mt-4 grid gap-4 rounded-3xl border border-orange-200 bg-white p-5 sm:grid-cols-2 lg:grid-cols-4">
             {STEPS.map(([title, text], i) => (
-              <li key={title} className="rounded-2xl border border-orange-200 bg-white p-5 shadow-sm">
-                <span className="grid h-9 w-9 place-items-center rounded-full bg-[#6d1f2b] font-semibold text-white">{i + 1}</span>
-                <h3 className="mt-3 font-semibold text-stone-900">{t(title)}</h3>
-                <p className="mt-1 text-sm leading-6 text-stone-600">{t(text)}</p>
+              <li key={title} className="flex gap-3 lg:flex-col">
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#6d1f2b] text-sm font-semibold text-white">{i + 1}</span>
+                <div>
+                  <h3 className="font-semibold text-stone-900">{t(title)}</h3>
+                  <p className="mt-1 text-sm leading-6 text-stone-600">{t(text)}</p>
+                </div>
               </li>
             ))}
           </ol>
         </section>
 
-        <TodayPanchang />
-
         <section>
-          <h2 className="font-serif text-2xl font-semibold text-[#6d1f2b]">{t("Common questions")}</h2>
-          <div className="mt-5 flex flex-col gap-3">
+          <h2 className={HEADING}>{t("Common questions")}</h2>
+          <div className="mt-4 divide-y divide-orange-100 rounded-3xl border border-orange-200 bg-white px-5">
             {FAQ.map(([question, answer]) => (
-              <details key={question} className="rounded-2xl border border-orange-200 bg-white px-5 py-4">
-                <summary className="cursor-pointer font-semibold text-stone-900">{t(question)}</summary>
-                <p className="mt-2 text-sm leading-7 text-stone-600">{t(answer)}</p>
+              <details key={question}>
+                <summary className="cursor-pointer py-4 font-semibold text-stone-900">{t(question)}</summary>
+                <p className="pb-4 text-sm leading-7 text-stone-600">{t(answer)}</p>
               </details>
             ))}
           </div>

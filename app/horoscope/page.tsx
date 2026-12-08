@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { useT } from "@/lib/i18n";
 import { MOON_DAY, dayReading } from "@/lib/horoscope";
 import { PLANET_REMEDY } from "@/lib/insights";
@@ -16,6 +16,21 @@ const TONE: Record<string, string> = {
   "Take care": "bg-orange-100 text-orange-900", "Needs care": "bg-orange-100 text-orange-900",
 };
 const DAYS = 7;
+
+/* The visitor's chosen sign is remembered in this browser, so a daily visit needs no tapping. */
+const signListeners = new Set<() => void>();
+const subscribeSign = (notify: () => void) => {
+  signListeners.add(notify);
+  return () => signListeners.delete(notify);
+};
+const readSign = () => {
+  const saved = Number(window.localStorage.getItem("vedic-rashi"));
+  return Number.isInteger(saved) && saved >= 0 && saved < 12 ? saved : 0;
+};
+function saveSign(sign: number) {
+  window.localStorage.setItem("vedic-rashi", String(sign));
+  signListeners.forEach((notify) => notify());
+}
 
 interface Times {
   date: string;
@@ -50,7 +65,7 @@ async function load(date: string, signal: AbortSignal): Promise<Exclude<Sky, "er
 
 export default function HoroscopePage() {
   const { t, lang } = useT();
-  const [rashi, setRashi] = useState(0);
+  const rashi = useSyncExternalStore(subscribeSign, readSign, () => 0);
   const [star, setStar] = useState<number | null>(null);
   const [offset, setOffset] = useState(0);
   const [attempt, setAttempt] = useState(0);
@@ -80,13 +95,13 @@ export default function HoroscopePage() {
         {t("Hindu (Vedic) astrology, not Western: choose your Moon sign (Janma Rashi), the sign the Moon was in when you were born. If you don't know it, make your Kundli first.")}
       </p>
 
-      <div className="mt-6 grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6">
+      <div className="mt-5 grid grid-cols-4 gap-2 lg:grid-cols-6">
         {ZODIAC_SIGNS.map((sign, i) => (
-          <button key={sign} type="button" aria-pressed={rashi === i} onClick={() => setRashi(i)}
-            className="rounded-2xl border border-orange-200 bg-white p-3 text-center transition hover:border-orange-400 aria-pressed:border-[#6d1f2b] aria-pressed:bg-[#6d1f2b] aria-pressed:text-white">
+          <button key={sign} type="button" aria-pressed={rashi === i} onClick={() => saveSign(i)}
+            className="min-w-0 rounded-2xl border border-orange-200 bg-white px-1 py-2 text-center transition hover:border-orange-400 aria-pressed:border-[#6d1f2b] aria-pressed:bg-[#6d1f2b] aria-pressed:text-white">
             <span aria-hidden className="block text-2xl">{SYMBOLS[i]}</span>
-            <span className="block text-sm font-semibold">{t(RASHI[i])}</span>
-            {lang === "en" ? <span className="block text-xs opacity-75">{sign}</span> : null}
+            <span className="block break-words text-xs font-semibold sm:text-sm">{t(RASHI[i])}</span>
+            {lang === "en" ? <span className="hidden text-xs opacity-75 sm:block">{sign}</span> : null}
           </button>
         ))}
       </div>
@@ -153,7 +168,20 @@ function Reading({ sky, rashi, star, locale }: { sky: Exclude<Sky, "error">; ras
         </p>
       ) : null}
 
-      <ul className="mt-4 flex flex-col gap-2 text-sm leading-7 text-stone-700">
+      <div className="mt-5 grid grid-cols-2 gap-2 sm:gap-3">
+        {r.areas.map((area) => (
+          <div key={area.title} className="min-w-0 rounded-2xl border border-orange-100 p-3 sm:p-4">
+            <div className="flex flex-wrap items-center justify-between gap-1">
+              <h3 className="font-semibold">{t(area.title)}</h3>
+              <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${TONE[area.rating]}`}>{t(area.rating)}</span>
+            </div>
+            <p className="mt-2 text-sm leading-6 text-stone-600">{t(area.text)}</p>
+          </div>
+        ))}
+      </div>
+
+      <h3 className="mt-6 font-serif text-lg font-semibold">{t("Today in brief")}</h3>
+      <ul className="mt-2 flex flex-col gap-2 text-sm leading-7 text-stone-700">
         <li>{t(r.dayLord.theme)}</li>
         <li><strong>{t(r.moonStar.className)}.</strong> {t(r.moonStar.text)}</li>
         <li>{t(r.tithi.text)}</li>
@@ -161,31 +189,8 @@ function Reading({ sky, rashi, star, locale }: { sky: Exclude<Sky, "error">; ras
         <li>{t("Colours: {x}", { x: colour })}</li>
       </ul>
 
-      <div className="mt-6 grid gap-3 sm:grid-cols-2">
-        {r.areas.map((area) => (
-          <div key={area.title} className="rounded-2xl border border-orange-100 p-4">
-            <div className="flex items-center justify-between gap-2">
-              <h3 className="font-semibold">{t(area.title)}</h3>
-              <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${TONE[area.rating]}`}>{t(area.rating)}</span>
-            </div>
-            <p className="mt-2 text-sm leading-6 text-stone-600">{t(area.text)}</p>
-            <p className="mt-1 text-xs text-stone-400">{t("{a} of {b} signs support this today.", { a: area.favourable, b: area.total })}</p>
-          </div>
-        ))}
-      </div>
-
-      <h3 className="mt-8 font-serif text-lg font-semibold">{t("What is different today")}</h3>
-      <ul className="mt-3 flex flex-col gap-2 text-sm">
-        {facts.map(([text, values, result]) => (
-          <li key={text} className="flex flex-wrap items-center justify-between gap-2 border-t border-stone-200 pt-2">
-            <span>{t(text, values)}</span>
-            {result ? <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${TONE[result]}`}>{t(result)}</span> : null}
-          </li>
-        ))}
-      </ul>
-
       <h3 className="mt-8 font-serif text-lg font-semibold">{t("Today's timings (New Delhi, IST)")}</h3>
-      <dl className="mt-3 grid gap-3 sm:grid-cols-2">
+      <dl className="mt-3 grid grid-cols-2 gap-2 sm:gap-3">
         <div className="rounded-2xl bg-orange-50 p-4 text-sm"><dt className="font-semibold text-orange-800">{t("Sunrise")}</dt><dd className="text-lg">{sky.times.sunrise}</dd></div>
         <div className="rounded-2xl bg-orange-50 p-4 text-sm"><dt className="font-semibold text-orange-800">{t("Sunset")}</dt><dd className="text-lg">{sky.times.sunset}</dd></div>
         {slots.map(([label, [from, to]]) => (
@@ -193,7 +198,16 @@ function Reading({ sky, rashi, star, locale }: { sky: Exclude<Sky, "error">; ras
         ))}
       </dl>
 
-      <h3 className="mt-8 font-serif text-lg font-semibold">{t("Planet transits (Gochara) behind this reading")}</h3>
+      <details className="mt-6 rounded-2xl border border-orange-200 px-3 sm:px-4">
+        <summary className="cursor-pointer py-3 font-semibold text-orange-800">{t("Why this reading: planet positions")}</summary>
+      <ul className="flex flex-col gap-2 text-sm">
+        {facts.map(([text, values, result]) => (
+          <li key={text} className="flex flex-wrap items-center justify-between gap-2 border-t border-stone-200 pt-2">
+            <span>{t(text, values)}</span>
+            {result ? <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${TONE[result]}`}>{t(result)}</span> : null}
+          </li>
+        ))}
+      </ul>
       <div className="mt-3 overflow-x-auto">
         <table className="w-full text-left text-sm">
           <thead className="text-xs uppercase text-stone-500">
@@ -211,6 +225,7 @@ function Reading({ sky, rashi, star, locale }: { sky: Exclude<Sky, "error">; ras
           </tbody>
         </table>
       </div>
+      </details>
       <p className="mt-5 text-xs leading-6 text-stone-500">
         {t("Planet positions and timings are calculated with the Swiss Ephemeris (Lahiri) for sunrise, when the Hindu day begins. Meanings follow the traditional Gochara rules of Phaladeepika. This is a general reading for everyone with this Moon sign; your own chart and dasha can change it, and it is not a certainty.")}
       </p>

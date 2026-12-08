@@ -1,12 +1,10 @@
 "use client";
 
 /**
- * Couple matching: the shared form and the three result layouts
- * (full report, Guna Milan, Pandit checks).
+ * Couple matching: the form for two people and the report, in five tabs.
  */
 
 import { useRef, useState } from "react";
-import Link from "next/link";
 import type { FormEvent, ReactNode } from "react";
 import { useT } from "@/lib/i18n";
 import { useStored } from "@/lib/match-store";
@@ -26,7 +24,6 @@ import type { ManglikMatch, ManglikResult } from "@/lib/dosha";
 import type { Kundli, SiderealPlanetName } from "@/lib/vedic-math";
 import {
   CONSULTATION_HEADINGS,
-  KOOTA_DISPLAY_TITLES,
   KOOTA_PROFESSIONAL,
   buildHighlights,
   consultationBand,
@@ -129,14 +126,42 @@ function PersonColumn({ title, value, onChange }: {
 
 /* ---------------- Report building blocks ---------------- */
 
-function Section({ id, title, note, children }: { id?: string; title: string; note?: string; children: ReactNode }) {
+function Section({ id, title, note, fold = false, children }: { id?: string; title: string; note?: string; fold?: boolean; children: ReactNode }) {
   const { t } = useT();
-  return (
-    <section id={id} aria-label={title}className="border-t border-[#d9c7a0] px-5 py-8 sm:px-10 print:px-0">
-      <h2 className="font-serif text-2xl font-semibold text-[#6d1f2b]">{t(title)}</h2>
+  const body = (
+    <>
       {note ? <p className="mt-1 max-w-3xl text-sm text-stone-600">{t(note)}</p> : null}
       <div className="mt-5">{children}</div>
+    </>
+  );
+  if (fold) {
+    return (
+      <details id={id} className="border-t border-[#d9c7a0] px-5 py-3 sm:px-10 print:px-0">
+        <summary className="cursor-pointer py-3 font-serif text-xl font-semibold text-[#6d1f2b]">{t(title)}</summary>
+        <div className="pb-4">{body}</div>
+      </details>
+    );
+  }
+  return (
+    <section id={id} aria-label={title} className="border-t border-[#d9c7a0] px-5 py-8 sm:px-10 print:px-0">
+      <h2 className="font-serif text-2xl font-semibold text-[#6d1f2b]">{t(title)}</h2>
+      {body}
     </section>
+  );
+}
+
+/** Show one partner at a time on screen; both still print. */
+function PersonSwitch({ names, who, onChange }: { names: string[]; who: number; onChange: (next: number) => void }) {
+  const { t } = useT();
+  return (
+    <div role="group" aria-label={t("Choose a person")} className="mb-6 grid grid-cols-2 gap-2 print:hidden">
+      {names.map((name, i) => (
+        <button key={i} type="button" aria-pressed={who === i} onClick={() => onChange(i)}
+          className="min-h-11 rounded-full border border-[#d9c7a0] bg-white px-4 py-2 text-sm font-semibold text-[#6d1f2b] aria-pressed:border-[#6d1f2b] aria-pressed:bg-[#6d1f2b] aria-pressed:text-white">
+          {t(name)}
+        </button>
+      ))}
+    </div>
   );
 }
 
@@ -173,6 +198,7 @@ function Chart({ caption, detail, planets, ascendant, title }: {
 
 function Charts({ report }: { report: Report }) {
   const { t, names } = useT();
+  const [who, setWho] = useState(0);
   const partners = [
     { name: report.boyName, data: report.boy },
     { name: report.girlName, data: report.girl },
@@ -183,37 +209,41 @@ function Charts({ report }: { report: Report }) {
       title="Birth Charts"
       note="North Indian style. The top diamond is the 1st house and houses run anticlockwise; the small number in each house is the sign (1 Aries to 12 Pisces)."
     >
-      <ul className="mb-8 grid gap-3 md:grid-cols-3">
-        {[
-          "D1, the Lagna chart, shows life, body and personality as you live it.",
-          "D9, the Navamsa, shows the deeper side of marriage and how strong each planet really is.",
-          "The Chandra Kundli counts the same planets from the Moon, where your mind and feelings sit.",
-        ].map((line) => <li key={line} className="rounded-xl bg-white/60 p-4 text-sm leading-6 text-stone-700">{t(line)}</li>)}
-      </ul>
-      <div className="flex flex-col gap-10">
-        {partners.map(({ name, data: { kundli, birth } }, i) => {
-          const moon = kundli.siderealPlanets.Moon;
-          return (
-            <div key={i}>
-              <h3 className="font-serif text-lg font-semibold text-stone-900">{t(name)}</h3>
-              <p className="mb-4 text-xs text-stone-600">
-                {t("Moon")}: {names(`${moon.sign}, ${moon.nakshatra} pada ${moon.pada}`)} · {t("Lagna")}: {names(kundli.ascendant.sign)}{" "}
-                {kundli.ascendant.degreeInSign.toFixed(2)}° · {t("Ayanamsa (Lahiri)")} {kundli.ayanamsa.meanValue.toFixed(4)}°
-              </p>
-              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-                <Chart caption="D1 · Lagna Kundli" detail={birth.time ? kundli.ascendant.sign : "Birth time unknown: not reliable"}
-                  planets={chartPlanets(kundli, false)} ascendant={kundli.ascendant.signIndex} title={`${name} D1`} />
-                <Chart caption="D9 · Navamsa" detail={birth.time ? kundli.navamsa.ascendantSign : "Birth time unknown: not reliable"}
-                  planets={chartPlanets(kundli, true)} ascendant={kundli.navamsa.ascendantSignIndex} title={`${name} D9`} />
-                <Chart caption="Chandra Kundli · Moon Chart" detail={moon.sign}
-                  planets={chartPlanets(kundli, false)} ascendant={moon.signIndex} title={`${name} Moon chart`} />
-              </div>
-              <h4 className="mb-3 mt-6 font-semibold text-stone-900">{t("Marriage insights from D1 and D9")}</h4>
-              <MarriageInsights kundli={kundli} timeKnown={Boolean(birth.time)} />
+      <PersonSwitch names={partners.map((p) => p.name)} who={who} onChange={setWho} />
+      {partners.map(({ name, data: { kundli, birth } }, i) => {
+        const moon = kundli.siderealPlanets.Moon;
+        return (
+          <div key={i} className={who === i ? "block" : "hidden print:block"}>
+            <h3 className="font-serif text-lg font-semibold text-stone-900">{t(name)}</h3>
+            <p className="mb-4 text-xs text-stone-600">
+              {t("Moon")}: {names(`${moon.sign}, ${moon.nakshatra} pada ${moon.pada}`)} · {t("Lagna")}: {names(kundli.ascendant.sign)}{" "}
+              {kundli.ascendant.degreeInSign.toFixed(2)}° · {t("Ayanamsa (Lahiri)")} {kundli.ayanamsa.meanValue.toFixed(4)}°
+            </p>
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
+              <Chart caption="D1 · Lagna Kundli" detail={birth.time ? kundli.ascendant.sign : "Birth time unknown: not reliable"}
+                planets={chartPlanets(kundli, false)} ascendant={kundli.ascendant.signIndex} title={`${name} D1`} />
+              <Chart caption="D9 · Navamsa" detail={birth.time ? kundli.navamsa.ascendantSign : "Birth time unknown: not reliable"}
+                planets={chartPlanets(kundli, true)} ascendant={kundli.navamsa.ascendantSignIndex} title={`${name} D9`} />
+              <Chart caption="Chandra Kundli · Moon Chart" detail={moon.sign}
+                planets={chartPlanets(kundli, false)} ascendant={moon.signIndex} title={`${name} Moon chart`} />
             </div>
-          );
-        })}
-      </div>
+            <details className="mt-4 text-sm">
+              <summary className="cursor-pointer py-2 font-semibold text-orange-800">{t("What the three charts show")}</summary>
+              <ul className="mt-2 flex flex-col gap-2 leading-6 text-stone-700">
+                {[
+                  "D1, the Lagna chart, shows life, body and personality as you live it.",
+                  "D9, the Navamsa, shows the deeper side of marriage and how strong each planet really is.",
+                  "The Chandra Kundli counts the same planets from the Moon, where your mind and feelings sit.",
+                ].map((line) => <li key={line}>{t(line)}</li>)}
+              </ul>
+            </details>
+            <h4 className="mb-3 mt-6 font-semibold text-stone-900">{t("Marriage insights from D1 and D9")}</h4>
+            <MarriageInsights kundli={kundli} timeKnown={Boolean(birth.time)} />
+            <h4 className="mb-3 mt-8 font-semibold text-stone-900">{t("Each Person in Detail")}</h4>
+            <KundliDetails kundli={kundli} name={name} birthDate={birth.date} timeKnown={Boolean(birth.time)} hideMarriage />
+          </div>
+        );
+      })}
     </Section>
   );
 }
@@ -245,7 +275,7 @@ const GLOSSARY: [string, string][] = [
 function Glossary() {
   const { t } = useT();
   return (
-    <Section title="What these words mean">
+    <Section title="What these words mean" fold>
       <dl className="grid gap-3 text-sm md:grid-cols-2">
         {GLOSSARY.map(([term, meaning]) => (
           <div key={term}>
@@ -254,26 +284,6 @@ function Glossary() {
           </div>
         ))}
       </dl>
-    </Section>
-  );
-}
-
-function PersonalKundlis({ report }: { report: Report }) {
-  const { t } = useT();
-  const partners = [
-    { name: report.boyName, data: report.boy },
-    { name: report.girlName, data: report.girl },
-  ];
-  return (
-    <Section id="people" title="Each Person in Detail" note="Tap a heading to open it.">
-      <div className="flex flex-col gap-8">
-        {partners.map((p, i) => (
-          <div key={i}>
-            <h3 className="mb-3 font-serif text-xl font-semibold text-stone-900">{t(p.name)}</h3>
-            <KundliDetails kundli={p.data.kundli} name={p.name} birthDate={p.data.birth.date} timeKnown={Boolean(p.data.birth.time)} />
-          </div>
-        ))}
-      </div>
     </Section>
   );
 }
@@ -309,6 +319,7 @@ function Connection({ report }: { report: Report }) {
     <Section
       id="connection"
       title="Karmic Connection and Numerology"
+      fold
       note="These are separate from the 36 gunas and do not change the score. The chart facts are calculated; their meanings are traditional interpretations, not proof of past lives or a promise about the future."
     >
       <div className="flex flex-col gap-8">
@@ -334,36 +345,10 @@ function Connection({ report }: { report: Report }) {
   );
 }
 
-/** Each koota in everyday words, by how well it scored. */
-function PlainMeanings({ result }: { result: AshtaKootaResult }) {
-  const { t } = useT();
-  return (
-    <div className="px-5 pt-8 sm:px-10 print:px-0">
-      <h3 className="font-serif text-xl font-semibold text-[#6d1f2b]">{t("What each result means for your life together")}</h3>
-      <p className="mt-1 text-sm text-stone-600">{t("The eight tests, in everyday words. See the next sections for the working.")}</p>
-      <ul className="mt-4 grid gap-3 md:grid-cols-2">
-        {result.list.map((k) => {
-          const [title, strong, mixed, weak] = KOOTA_LIFE[k.koota];
-          const share = k.effectiveScore / k.max;
-          const band = share >= 0.75 ? 0 : share >= 0.4 ? 1 : 2;
-          return (
-            <li key={k.koota} className="rounded-xl border border-[#d9c7a0] bg-white/60 p-4 text-sm leading-6">
-              <div className="flex items-baseline justify-between gap-2">
-                <span className="font-semibold text-[#6d1f2b]">{t(title)}</span>
-                <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${band === 0 ? "bg-emerald-100 text-emerald-800" : band === 1 ? "bg-amber-100 text-amber-900" : "bg-orange-100 text-orange-900"}`}>{k.effectiveScore} / {k.max}</span>
-              </div>
-              <p className="mt-1 text-stone-700">{t([strong, mixed, weak][band])}</p>
-            </li>
-          );
-        })}
-      </ul>
-    </div>
-  );
-}
-
 /** Intimacy between the two charts, and each person's family houses. */
 function LifeTogether({ report }: { report: Report }) {
   const { t } = useT();
+  const [who, setWho] = useState(0);
   const known: [boolean, boolean] = [Boolean(report.boy.birth.time), Boolean(report.girl.birth.time)];
   const people = [
     { name: report.boyName, kundli: report.boy.kundli, known: known[0] },
@@ -375,14 +360,13 @@ function LifeTogether({ report }: { report: Report }) {
         <FindingCards items={intimacy(report.boy.kundli, report.girl.kundli, report.boyName, report.girlName, report.ashtaKoota.kootas, known)} />
       </Section>
       <Section id="family" title="Family and relatives" note="Each house and planet stands for a person in the chart owner's life. This shows tendencies in how each person relates to that relative, not how the relative will behave.">
-        <div className="flex flex-col gap-8">
-          {people.map((p, i) => (
-            <div key={i}>
-              <h3 className="mb-3 font-serif text-lg font-semibold text-stone-900">{t(p.name)}</h3>
-              {p.known ? <FindingCards items={family(p.kundli, true)} /> : <p className="text-sm text-stone-700">{t("Birth time is needed to read family houses.")}</p>}
-            </div>
-          ))}
-        </div>
+        <PersonSwitch names={people.map((p) => p.name)} who={who} onChange={setWho} />
+        {people.map((p, i) => (
+          <div key={i} className={who === i ? "block" : "hidden print:block"}>
+            <h3 className="mb-3 hidden font-serif text-lg font-semibold text-stone-900 print:block">{t(p.name)}</h3>
+            {p.known ? <FindingCards items={family(p.kundli, true)} /> : <p className="text-sm text-stone-700">{t("Birth time is needed to read family houses.")}</p>}
+          </div>
+        ))}
       </Section>
     </>
   );
@@ -415,104 +399,51 @@ const BANDS: [string, string, number, number][] = [
   ["33 to 36", "Excellent", 33, 36],
 ];
 
-/** Where the score sits on the traditional scale, and what each partner's Moon placement was. */
-function GunaContext({ report }: { report: Report }) {
+/** Where the score sits on the traditional scale. */
+function ScoreScale({ total }: { total: number }) {
   const { t } = useT();
-  const total = report.ashtaKoota.totalScore;
-  const wanted = ["Rashi (Moon sign)", "Nakshatra (birth star)", "Varna", "Vashya", "Yoni", "Gana", "Nadi"];
-  const rows = (kundli: Kundli) => Object.fromEntries(basicDetails(kundli, null).filter(([label]) => wanted.includes(label)));
-  const boy = rows(report.boy.kundli);
-  const girl = rows(report.girl.kundli);
   return (
     <div className="px-5 pt-8 sm:px-10 print:px-0">
-      <h3 className="font-serif text-xl font-semibold text-[#6d1f2b]">{t("How to read the 36 points")}</h3>
+      <h2 className="font-serif text-2xl font-semibold text-[#6d1f2b]">{t("How to read the 36 points")}</h2>
       <div className="mt-3 grid grid-cols-4 gap-1 text-center text-xs sm:text-sm">
         {BANDS.map(([range, label, from, to]) => {
           const here = total >= from && total <= to;
           return (
             <div key={range} className={`rounded-xl border p-2 ${here ? "border-[#6d1f2b] bg-[#6d1f2b] text-white" : "border-[#d9c7a0] bg-white/60"}`}>
               <span className="block font-semibold">{t(range)}</span>
-              <span className="block">{t(label)}</span>
-              {here ? <span className="mt-1 block font-bold">▲ {t("You are here")} ({total})</span> : null}
+              <span className="block break-words">{t(label)}</span>
+              {here ? <span className="mt-1 block font-bold">▲ {total}</span> : null}
             </div>
           );
         })}
       </div>
       <p className="mt-3 text-sm leading-6 text-stone-600">{t("Tradition treats 18 as the lowest comfortable score. A higher score shows more ease, not a guarantee. The doshas, the charts and the pandit checks matter as much as the total.")}</p>
-
-      <h3 className="mt-8 font-serif text-xl font-semibold text-[#6d1f2b]">{t("Birth star profile")}</h3>
-      <p className="mt-1 text-sm text-stone-600">{t("The Moon sign and birth star of each partner are what the eight kootas compare.")}</p>
-      <div className="mt-3 overflow-x-auto">
-        <table className="w-full min-w-[420px] text-left text-sm">
-          <thead className="text-xs uppercase tracking-wider text-stone-500">
-            <tr><th className="py-2 pr-3"></th><th className="py-2 pr-3">{t(report.boyName)}</th><th className="py-2">{t(report.girlName)}</th></tr>
-          </thead>
-          <tbody>
-            {wanted.map((label) => (
-              <tr key={label} className="border-t border-stone-200">
-                <td className="py-2 pr-3 text-stone-500">{t(label)}</td>
-                <td className="py-2 pr-3 font-medium">{t(boy[label])}</td>
-                <td className="py-2 font-medium">{t(girl[label])}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
     </div>
   );
 }
 
-function KootaTable({ result }: { result: AshtaKootaResult }) {
+function StarProfile({ report }: { report: Report }) {
   const { t } = useT();
+  const wanted = ["Rashi (Moon sign)", "Nakshatra (birth star)", "Varna", "Vashya", "Yoni", "Gana", "Nadi"];
+  const rows = (kundli: Kundli) => Object.fromEntries(basicDetails(kundli, null).filter(([label]) => wanted.includes(label)));
+  const boy = rows(report.boy.kundli);
+  const girl = rows(report.girl.kundli);
   return (
-    <Section
-      id="gunas"
-      title="Ashta Koota (36 Gunas)"
-      note="A zero in Gana, Bhakoot or Nadi is a dosha. Its points are restored only when a named cancellation rule (Bhanga) applies."
-    >
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[480px] text-left text-sm">
-          <thead className="text-xs uppercase tracking-wider text-stone-500">
-            <tr><th className="py-2 pr-3">{t("Koota")}</th><th className="py-2 pr-3">{t("Before")}</th><th className="py-2 pr-3">{t("Final")}</th><th className="py-2">{t("Status")}</th></tr>
-          </thead>
-          <tbody>
-            {result.list.map((k) => (
-              <tr key={k.koota} className="border-t border-stone-200 align-top">
-                <td className="py-3 pr-3 font-semibold text-stone-900">
-                  {t(KOOTA_PROFESSIONAL[k.koota].kootaLabel)}
-                  <span className="block text-xs font-normal text-stone-500">{t(PLAIN_MEANING[k.koota])}</span>
-                  {compared(k) ? <span className="mt-0.5 block text-xs font-normal text-[#8a6a1f]">{t(...compared(k)!)}</span> : null}
-                </td>
-                <td className="py-3 pr-3 tabular-nums">{k.rawScore} / {k.max}</td>
-                <td className="py-3 pr-3 font-semibold tabular-nums">
-                  {k.effectiveScore} / {k.max}
-                  <span className="mt-1 block h-1.5 w-16 rounded bg-stone-200">
-                    <span className="block h-full rounded bg-[#6d1f2b]" style={{ width: `${(k.effectiveScore / k.max) * 100}%` }} />
-                  </span>
-                </td>
-                <td className="py-3">
-                  {k.dosha && k.bhanga ? (
-                    <>
-                      <span className="font-semibold text-emerald-800">{t("Dosha Cancelled")}</span>
-                      {k.bhangaReasons.map((r) => <span key={r} className="block text-xs text-stone-600">{t(r)}</span>)}
-                    </>
-                  ) : k.dosha ? (
-                    <span className="font-semibold text-amber-800">{t("Remedial Support Recommended")}</span>
-                  ) : (
-                    <span className="text-stone-500">{t("No dosha")}</span>
-                  )}
-                </td>
-              </tr>
-            ))}
-            <tr className="border-t-2 border-[#6d1f2b] font-semibold">
-              <td className="py-3 pr-3">{t("Total")}</td>
-              <td className="py-3 pr-3 tabular-nums">{result.rawTotalScore} / 36</td>
-              <td className="py-3 pr-3 tabular-nums">{result.totalScore} / 36</td>
-              <td className="py-3">{t(result.verdict)}</td>
+    <Section title="Birth star profile" note="The Moon sign and birth star of each partner are what the eight kootas compare." fold>
+      <table className="w-full table-fixed text-left text-sm">
+        <thead className="text-xs uppercase tracking-wider text-stone-500">
+          <tr><th className="w-1/4 py-2 pr-2"></th><th className="py-2 pr-2">{t(report.boyName)}</th><th className="py-2">{t(report.girlName)}</th></tr>
+        </thead>
+        <tbody>
+          {wanted.map((label) => (
+            <tr key={label} className="border-t border-stone-200 align-top">
+              <td className="py-2 pr-2 text-stone-500">{t(label)}</td>
+              <td className="py-2 pr-2 font-medium">{t(boy[label])}</td>
+              <td className="py-2 font-medium">{t(girl[label])}</td>
             </tr>
-          </tbody>
-        </table>
-      </div>
+          ))}
+        </tbody>
+      </table>
     </Section>
   );
 }
@@ -564,33 +495,51 @@ function ManglikAudit({ report }: { report: Report }) {
   );
 }
 
-function ConsultationSection({ result }: { result: AshtaKootaResult }) {
+function KootaList({ result }: { result: AshtaKootaResult }) {
   const { t, lang } = useT();
   const keys = Object.keys(CONSULTATION_HEADINGS) as (keyof Consultation)[];
   return (
-    <Section id="advice" title="Consultation, Koota by Koota">
+    <Section id="gunas" title="What each result means for your life together" note="A zero in Gana, Bhakoot or Nadi is a dosha. Its points are restored only when a named cancellation rule (Bhanga) applies.">
+      <p className="mb-3 text-sm font-semibold text-orange-800 print:hidden">{t("Tap a result for the details.")}</p>
       <div className="flex flex-col gap-3">
         {result.list.map((k) => {
-          const band = consultationBand(k);
+          const [title, strong, mixed, weak] = KOOTA_LIFE[k.koota];
+          const share = k.effectiveScore / k.max;
+          const tone = share >= 0.75 ? 0 : share >= 0.4 ? 1 : 2;
           const english = kootaConsultation(k);
+          const band = consultationBand(k);
           const bands = lang === "en" ? null : READINGS[lang][k.koota];
           const local = bands ? (band === "mixed" ? (bands.mixed ?? bands.support) : bands[band]) : null;
+          const what = compared(k);
           return (
-            <details key={k.koota} className="rounded-2xl border border-[#d9c7a0] bg-white/60 px-5 py-4">
-              <summary className="flex cursor-pointer flex-wrap items-baseline justify-between gap-2 font-serif text-lg font-semibold text-stone-900">
-                <span>{lang === "en" ? KOOTA_DISPLAY_TITLES[k.koota] : null} <span className={lang === "en" ? "text-sm font-normal text-stone-500" : ""}>{t(KOOTA_PROFESSIONAL[k.koota].kootaLabel)}</span></span>
-                <span className="text-base tabular-nums text-[#6d1f2b]">{k.effectiveScore} / {k.max}</span>
+            <details key={k.koota} className="rounded-2xl border border-[#d9c7a0] bg-white/70">
+              <summary className="cursor-pointer list-none px-4 py-3">
+                <span className="flex items-start justify-between gap-3">
+                  <span>
+                    <span className="block font-serif text-lg font-semibold text-[#6d1f2b]">{t(title)}</span>
+                    <span className="block text-xs text-stone-500">{t(KOOTA_PROFESSIONAL[k.koota].kootaLabel)}</span>
+                  </span>
+                  <span className={`shrink-0 rounded-full px-3 py-1 text-sm font-bold tabular-nums ${tone === 0 ? "bg-emerald-100 text-emerald-800" : tone === 1 ? "bg-amber-100 text-amber-900" : "bg-orange-100 text-orange-900"}`}>{k.effectiveScore} / {k.max} <span aria-hidden>▾</span></span>
+                </span>
+                <span className="mt-1 block text-sm leading-6 text-stone-700">{t([strong, mixed, weak][tone])}</span>
+                {k.dosha ? <span className={`mt-1 block text-xs font-bold ${k.bhanga ? "text-emerald-800" : "text-orange-800"}`}>{t(k.bhanga ? "Dosha Cancelled" : "Remedial Support Recommended")}</span> : null}
               </summary>
-              {keys.map((key, i) => (
-                <div key={key} className="mt-3 max-w-3xl">
-                  <h4 className="text-xs font-semibold uppercase tracking-wider text-[#8a6a1f]">{lang === "en" ? CONSULTATION_HEADINGS[key] : HEADINGS[lang][i]}</h4>
-                  <p className="mt-1 text-[15px] leading-8 text-stone-700">{local ? local[i] : english[key]}</p>
-                </div>
-              ))}
+              <div className="border-t border-stone-200 px-4 pb-4 pt-3">
+                <p className="text-sm text-stone-600">{t(PLAIN_MEANING[k.koota])}</p>
+                {what ? <p className="mt-1 text-sm text-[#8a6a1f]">{t(...what)}</p> : null}
+                {k.bhangaReasons.map((r) => <p key={r} className="mt-1 text-xs text-stone-600">{t(r)}</p>)}
+                {keys.map((key, i) => (
+                  <div key={key} className="mt-3 max-w-3xl">
+                    <h4 className="text-xs font-semibold uppercase tracking-wider text-[#8a6a1f]">{lang === "en" ? CONSULTATION_HEADINGS[key] : HEADINGS[lang][i]}</h4>
+                    <p className="mt-1 text-[15px] leading-8 text-stone-700">{local ? local[i] : english[key]}</p>
+                  </div>
+                ))}
+              </div>
             </details>
           );
         })}
       </div>
+      <p className="mt-4 text-right font-semibold">{t("Total")}: {result.totalScore} / 36 · {t(result.verdict)}</p>
     </Section>
   );
 }
@@ -658,6 +607,7 @@ function Remarriage({ report }: { report: Report }) {
     <Section
       id="remarriage"
       title="Second Marriage View"
+      fold
       note="This does not change the 36 gunas or the Manglik result. Positions are calculated from each chart; which houses matter for remarriage differs between astrologers. It cannot tell whether a marriage will succeed."
     >
       <div className="grid gap-5 md:grid-cols-2">
@@ -716,8 +666,8 @@ function PanditSection({ report }: { report: Report }) {
 }
 
 const TABS: [string, string][] = [
-  ["overview", "Overview"], ["gunas", "36 Gunas"], ["pandit", "Pandit checks"],
-  ["connection", "Connection"], ["life", "Life together"], ["charts", "Charts"], ["remedies", "Remedies"],
+  ["overview", "Summary"], ["gunas", "36 Gunas"], ["pandit", "Checks and remedies"],
+  ["life", "Life together"], ["charts", "Charts"],
 ];
 
 /** One tab's content; every tab prints. */
@@ -769,11 +719,11 @@ function ReportView({ report }: { report: Report }) {
         ) : null}
       </header>
 
-      <div ref={tabsTop} className="scroll-mt-[57px] max-sm:scroll-mt-[101px]" />
-      <div role="tablist" className="sticky top-[57px] z-30 flex gap-2 overflow-x-auto border-t border-[#d9c7a0] bg-[#fbf7ee]/95 px-4 py-3 text-sm backdrop-blur max-sm:top-[101px] print:hidden">
+      <div ref={tabsTop} className="scroll-mt-16" />
+      <div role="tablist" className="sticky top-16 z-30 flex flex-wrap justify-center gap-1.5 border-t border-[#d9c7a0] bg-[#fbf7ee]/95 px-3 py-2 text-sm backdrop-blur print:hidden">
         {TABS.map(([id, label]) => (
           <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => openTab(id)}
-            className={`shrink-0 rounded-full px-4 py-2 font-semibold transition ${tab === id ? "bg-[#6d1f2b] text-white shadow" : "text-[#6d1f2b] hover:bg-[#6d1f2b]/10"}`}>
+            className={`min-h-10 rounded-full px-3 py-2 font-semibold transition sm:px-4 ${tab === id ? "bg-[#6d1f2b] text-white shadow" : "text-[#6d1f2b] hover:bg-[#6d1f2b]/10"}`}>
             {t(label)}
           </button>
         ))}
@@ -813,28 +763,22 @@ function ReportView({ report }: { report: Report }) {
 
       </Panel>
       <Panel id="gunas" tab={tab}>
-        <PlainMeanings result={result} />
-        <GunaContext report={report} />
-        <KootaTable result={result} />
-        <ConsultationSection result={result} />
+        <ScoreScale total={result.totalScore} />
+        <KootaList result={result} />
+        <StarProfile report={report} />
       </Panel>
       <Panel id="pandit" tab={tab}>
         <PanditSection report={report} />
         <ManglikAudit report={report} />
-      </Panel>
-      <Panel id="connection" tab={tab}>
-        <Connection report={report} />
-        {report.remarriage ? <Remarriage report={report} /> : null}
+        <Upayas report={report} />
       </Panel>
       <Panel id="life" tab={tab}>
         <LifeTogether report={report} />
+        <Connection report={report} />
+        {report.remarriage ? <Remarriage report={report} /> : null}
       </Panel>
       <Panel id="charts" tab={tab}>
         <Charts report={report} />
-        <PersonalKundlis report={report} />
-      </Panel>
-      <Panel id="remedies" tab={tab}>
-        <Upayas report={report} />
         <Glossary />
       </Panel>
 
@@ -847,119 +791,7 @@ function ReportView({ report }: { report: Report }) {
 
 /* ---------------- Page ---------------- */
 
-/** Score-only view for the Guna Milan page: one card per koota. */
-function GunaResult({ report }: { report: Report }) {
-  const { t } = useT();
-  const result = report.ashtaKoota;
-  return (
-    <section aria-label="Guna Milan result" className="mt-10">
-      <div className="mx-auto grid h-52 w-52 place-items-center rounded-full" style={{ background: `conic-gradient(#fbbf24 ${(result.totalScore / 36) * 360}deg, #f1e5d1 0)` }}>
-        <div className="grid h-44 w-44 place-items-center rounded-full bg-white text-center">
-          <p className="font-serif text-5xl font-semibold tabular-nums">{result.totalScore}<span className="block text-base text-stone-500">/ 36</span></p>
-        </div>
-      </div>
-      <p className="mt-4 text-center text-xl font-semibold text-orange-700">{t(result.verdict)}</p>
-      <div className="mt-8 rounded-3xl bg-[#fbf7ee] pb-6 text-stone-800"><GunaContext report={report} /></div>
-      <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {result.list.map((k) => (
-          <article key={k.koota} className="rounded-3xl border border-stone-200 bg-white p-5">
-            <p className="font-serif text-3xl font-semibold tabular-nums text-orange-700">{k.effectiveScore}<span className="text-base text-stone-500"> / {k.max}</span></p>
-            <h3 className="mt-2 font-semibold">{t(KOOTA_PROFESSIONAL[k.koota].kootaLabel)}</h3>
-            <p className="mt-1 text-sm leading-6 text-stone-600">{t(PLAIN_MEANING[k.koota])}</p>
-            {compared(k) ? <p className="mt-1 text-xs leading-5 text-[#8a6a1f]">{t(...compared(k)!)}</p> : null}
-            <span className="mt-3 block h-2 rounded-full bg-stone-200"><span className="block h-full rounded-full bg-orange-500" style={{ width: `${(k.effectiveScore / k.max) * 100}%` }} /></span>
-            {k.dosha ? <p className={`mt-3 text-xs font-bold ${k.bhanga ? "text-emerald-700" : "text-orange-700"}`}>{t(k.bhanga ? "Dosha Cancelled" : "Remedial Support Recommended")}</p> : null}
-          </article>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-/** Dashboard for the Pandit checks page: counts, then a checklist by status. */
-function PanditResult({ report }: { report: Report }) {
-  const { t } = useT();
-  const [now] = useState(() => Date.now());
-  const checks = panditChecks(report.boy.kundli, report.girl.kundli, report.boyName, report.girlName,
-    [Boolean(report.boy.birth.time), Boolean(report.girl.birth.time)], now);
-  const groups = [
-    { title: "Needs care", items: checks.filter((c) => !c.good), mark: "!", tone: "bg-orange-400/20 text-orange-700" },
-    { title: "Supportive", items: checks.filter((c) => c.good), mark: "✓", tone: "bg-emerald-400/20 text-emerald-700" },
-  ];
-  return (
-    <section aria-label="Pandit checks result" className="mx-auto mt-10 max-w-3xl">
-      <div className="grid grid-cols-2 gap-4 text-center">
-        {groups.map((g) => (
-          <div key={g.title} className="rounded-3xl border border-stone-200 bg-white p-5">
-            <p className="font-serif text-5xl font-semibold">{g.items.length}</p>
-            <p className={`mx-auto mt-2 w-fit rounded-full px-3 py-1 text-sm font-semibold ${g.tone}`}>{t(g.title)}</p>
-          </div>
-        ))}
-      </div>
-      {groups.map((g) => (
-        <ol key={g.title} className="mt-8 flex flex-col gap-3">
-          {g.items.map((c, i) => (
-            <li key={i} className="flex gap-4 rounded-2xl border border-stone-200 bg-white p-4">
-              <span aria-hidden className={`grid h-9 w-9 shrink-0 place-items-center rounded-full font-bold ${g.tone}`}>{g.mark}</span>
-              <div>
-                <p className="font-semibold">{t(c.title, c.values)}</p>
-                <p className="mt-1 text-sm leading-6 text-stone-600">{t(c.text, c.values)}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
-      ))}
-      <div className="mt-8 rounded-3xl bg-[#fbf7ee] text-stone-800"><ManglikAudit report={report} /></div>
-      <h2 className="mt-8 font-serif text-xl font-semibold">{t("Also discuss with your families (not in any chart)")}</h2>
-      <ul className="mt-3 flex flex-col gap-2">
-        {FAMILY_CHECKLIST.map((item) => (
-          <li key={item}>
-            <label className="flex cursor-pointer gap-3 rounded-xl border border-stone-200 p-3 text-sm"><input type="checkbox" className="accent-amber-400" />{t(item)}</label>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
-/** What each page explains before any details are entered. */
-function Intro({ mode }: { mode: Mode }) {
-  const { t } = useT();
-  if (mode === "gunas") {
-    const points = [1, 2, 3, 4, 5, 6, 7, 8];
-    return (
-      <div className="mb-10 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {Object.entries(PLAIN_MEANING).map(([koota, question], i) => (
-          <div key={koota} className="rounded-2xl border border-stone-200 bg-white p-4">
-            <p className="font-serif text-3xl font-semibold text-orange-700">{points[i]}</p>
-            <h2 className="mt-1 text-sm font-semibold">{t(KOOTA_PROFESSIONAL[koota as keyof typeof KOOTA_PROFESSIONAL].kootaLabel)}</h2>
-            <p className="mt-1 text-xs leading-5 text-stone-600">{t(question)}</p>
-          </div>
-        ))}
-      </div>
-    );
-  }
-  if (mode === "pandit") {
-    const steps = ["Rajju (strength of the bond)", "Vedha (stars that obstruct)", "Mahendra (growth of family)", "Stree Deergha (lasting wellbeing)", "Life periods changing together (Dasha Sandhi)", "Manglik Audit"];
-    return (
-      <ol className="mx-auto mb-10 max-w-xl border-l-2 border-amber-300/40 pl-6">
-        {steps.map((step, i) => (
-          <li key={step} className="relative py-2 text-sm">
-            <span aria-hidden className="absolute -left-[37px] grid h-6 w-6 place-items-center rounded-full bg-orange-500 text-xs font-bold text-zinc-950">{i + 1}</span>
-            {t(step)}
-          </li>
-        ))}
-      </ol>
-    );
-  }
-  return null;
-}
-
-export type Mode = "full" | "gunas" | "pandit";
-
-const PAGE_TITLES: Record<Mode, string> = { full: "Kundli Matching", gunas: "36 Guna Milan", pandit: "Pandit checks" };
-
-export function MatchExperience({ mode }: { mode: Mode }) {
+export function MatchExperience() {
   const { t } = useT();
   const [boy, storeBoy] = useStored<PersonForm>("match-boy", EMPTY_PERSON);
   const [girl, storeGirl] = useStored<PersonForm>("match-girl", EMPTY_PERSON);
@@ -1028,15 +860,14 @@ export function MatchExperience({ mode }: { mode: Mode }) {
     <main id="main" className="min-h-screen text-stone-900">
       <div className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 lg:px-8">
         <header className="mb-8 text-center print:hidden">
-          <h1 className="font-serif text-3xl font-semibold sm:text-4xl"><span className="text-[#6d1f2b]">{t(PAGE_TITLES[mode])}</span></h1>
+          <h1 className="font-serif text-3xl font-semibold text-[#6d1f2b] sm:text-4xl">{t("Kundli Matching")}</h1>
+          <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-stone-600">{t("Compare two birth charts for marriage: the 36-point score, pandit checks and life together.")}</p>
           {report ? (
-            <button type="button" onClick={() => window.print()} className="mt-4 rounded-full border border-stone-200 px-4 py-2 text-sm text-stone-700 hover:bg-orange-50">
+            <button type="button" onClick={() => { document.querySelectorAll<HTMLDetailsElement>("article details").forEach((d) => (d.open = true)); window.print(); }} className="mt-4 rounded-full border border-stone-200 px-4 py-2 text-sm text-stone-700 hover:bg-orange-50">
               {t("Print / Save PDF")}
             </button>
           ) : null}
         </header>
-
-        {!report ? <Intro mode={mode} /> : null}
 
         <form onSubmit={onMatch} noValidate className="flex flex-col gap-6 print:hidden">
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
@@ -1044,15 +875,14 @@ export function MatchExperience({ mode }: { mode: Mode }) {
             <PersonColumn title="Bride" value={girl} onChange={setGirl} />
           </div>
           <div className="flex flex-col items-center gap-3">
-            {mode === "full" ? <label className="flex items-center gap-2 text-sm text-stone-700">
-              <input type="checkbox" checked={remarriage} onChange={(e) => setRemarriage(e.target.checked)} />
+            <label className="flex min-h-11 items-center gap-3 text-sm text-stone-700">
+              <input type="checkbox" className="h-5 w-5 shrink-0" checked={remarriage} onChange={(e) => setRemarriage(e.target.checked)} />
               {t("Either of us has been married before (adds a second marriage view)")}
-            </label> : null}
-            <button type="submit" disabled={loading || !canMatch}
+            </label>
+            <button type="submit" disabled={loading}
               className="w-full max-w-sm rounded-xl bg-gradient-to-r from-orange-500 to-orange-600 px-6 py-3.5 text-sm font-semibold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50">
               {t(loading ? "Preparing report…" : "Generate Consultation Report")}
             </button>
-            {!canMatch ? <p className="text-xs text-stone-500">{t("Enter a birth date and select a birth place for both partners.")}</p> : null}
             {hasDetails ? (
               <button type="button" onClick={clearDetails} className="text-sm font-semibold text-orange-700 underline">
                 {t("Clear details")}
@@ -1062,12 +892,7 @@ export function MatchExperience({ mode }: { mode: Mode }) {
           {error ? <p role="alert" className="mx-auto w-full max-w-2xl rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-700">{t(error)}</p> : null}
         </form>
 
-        {report && mode === "full" ? <ReportView report={report} /> : null}
-        {report && mode === "gunas" ? <GunaResult report={report} /> : null}
-        {report && mode === "pandit" ? <PanditResult report={report} /> : null}
-        {report && mode !== "full" ? (
-          <p className="mt-8 text-center"><Link href="/matching" className="rounded-full border border-stone-200 px-5 py-3 text-sm font-semibold hover:bg-orange-50">{t("Open the full report")}</Link></p>
-        ) : null}
+        {report ? <ReportView report={report} /> : null}
       </div>
     </main>
   );

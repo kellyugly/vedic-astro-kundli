@@ -44,7 +44,7 @@ export function TodayPanchang() {
   const locale = { en: "en-IN", hi: "hi-IN", mr: "mr-IN", kn: "kn-IN" }[lang];
 
   return (
-    <section id="panchang" className="scroll-mt-28 rounded-3xl border border-orange-200 bg-white p-5 shadow-sm sm:p-8">
+    <section id="panchang" className="scroll-mt-20 rounded-3xl border border-orange-200 bg-white p-5 shadow-sm sm:p-8">
       <h2 className="font-serif text-2xl font-semibold text-[#6d1f2b]">{t("Today's Panchang")}</h2>
       {state === null ? <p role="status" className="mt-3 text-sm text-stone-500">{t("Loading…")}</p> : null}
       {state === "error" ? (
@@ -59,9 +59,9 @@ export function TodayPanchang() {
             {new Date(`${state.date}T12:00:00Z`).toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}
             {" · "}{t("For New Delhi at {time} IST", { time: state.time })}
           </p>
-          <dl className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <dl className="mt-4 grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-3">
             {state.rows.map(([label, value]) => (
-              <div key={label} className="rounded-2xl bg-orange-50 p-4">
+              <div key={label} className="min-w-0 rounded-2xl bg-orange-50 p-3 sm:p-4">
                 <dt className="text-xs font-bold uppercase tracking-wider text-orange-800">{LABEL[label] ? { en: "Nakshatra", hi: "नक्षत्र", mr: "नक्षत्र", kn: "ನಕ್ಷತ್ರ" }[lang] : t(label)}</dt>
                 <dd className="mt-1 font-semibold text-stone-900">{names(value)}</dd>
               </div>
