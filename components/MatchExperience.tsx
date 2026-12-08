@@ -331,7 +331,7 @@ function Connection({ report }: { report: Report }) {
           <div className="mt-3 grid gap-3 md:grid-cols-2">
             {([[boy, boyName, known[0]], [girl, girlName, known[1]]] as const).map(([person, name, timeKnown], i) => (
               <div key={i} className="break-inside-avoid rounded-xl border border-[#d9c7a0] bg-white/60 p-4 text-sm text-stone-700">
-                <p className="mb-1 font-semibold text-[#6d1f2b]">{name}</p>
+                <p className="mb-1 font-semibold text-[#6d1f2b]">{t(name)}</p>
                 <PastAndPresent kundli={person.kundli} timeKnown={timeKnown} />
               </div>
             ))}
