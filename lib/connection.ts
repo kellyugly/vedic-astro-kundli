@@ -3,17 +3,20 @@
  * ("karmic") links and a fuller numerology comparison. Browser-safe.
  *
  * Every link is a stated, checkable fact (which planet shares or faces which
- * sign); the meaning attached to it is a traditional interpretation.
+ * sign), followed by what it is read to mean.
  */
 
 import { rashiLord } from "./gun-milan.ts";
 import { numberHarmony, numerologyProfile } from "./insights.ts";
+import { BOND, TOUCHES } from "./deep-karma.ts";
 import type { Kundli, SiderealPlanetName } from "./vedic-math.ts";
 
 export interface Link {
   title: string;
   fact: string;
   meaning: string;
+  /** Further sentences, each shown on its own line. */
+  more?: string[];
 }
 
 type Point = SiderealPlanetName | "Lagna";
@@ -22,12 +25,6 @@ function signOf(k: Kundli, point: Point): { index: number; name: string } {
   const p = point === "Lagna" ? k.ascendant : k.siderealPlanets[point];
   return { index: p.signIndex, name: p.sign };
 }
-
-const KARMIC: Record<"Rahu" | "Ketu" | "Saturn", string> = {
-  Rahu: "strong pull and curiosity: this person can draw the other into new experiences. Keep expectations realistic.",
-  Ketu: "a sense of familiarity, as if you already know each other, sometimes with moments of distance. Say what you need instead of assuming.",
-  Saturn: "duty and staying power: the bond asks for patience and can mature well. Avoid letting it feel like only responsibility.",
-};
 
 const TOUCHED: Partial<Record<Point, string>> = {
   Moon: "feelings",
@@ -58,7 +55,8 @@ export function karmicLinks(a: Kundli, aName: string, b: Kundli, bName: string, 
           fact: shared
             ? `${fromName}'s ${planet} and ${toName}'s ${point} are both in ${mine.name}.`
             : `${fromName}'s Saturn in ${mine.name} faces ${toName}'s ${point} in ${theirs.name}.`,
-          meaning: `Traditionally read as ${KARMIC[planet]}`,
+          meaning: BOND[planet][0][0],
+          more: [BOND[planet][1][0], TOUCHES[point][0], BOND[planet][2][0]],
         });
       }
     }
@@ -74,7 +72,7 @@ export function partnershipLinks(a: Kundli, aName: string, b: Kundli, bName: str
     links.push({
       title: "Opposite rising signs",
       fact: `${aName} rises in ${la.sign} and ${bName} in ${lb.sign}: each one's rising sign is the other's 7th house of marriage.`,
-      meaning: "Traditionally a natural partnership pairing: you can supply what the other lacks, as long as differences are respected.",
+      meaning: "A natural partnership pairing: you can supply what the other lacks, as long as differences are respected.",
     });
   }
   for (const [x, xName, y, yName, known] of [
@@ -102,7 +100,7 @@ export function partnershipLinks(a: Kundli, aName: string, b: Kundli, bName: str
       links.push({
         title: `Jupiter support: ${xName} → ${yName}`,
         fact: `${xName}'s Jupiter ${gap === 0 ? "shares the sign of" : "aspects"} ${yName}'s Moon.`,
-        meaning: `Traditionally protective: ${xName} can encourage and steady ${yName}, especially in hard times.`,
+        meaning: `A protective tie: ${xName} can encourage and steady ${yName}, especially in hard times.`,
       });
     }
   }

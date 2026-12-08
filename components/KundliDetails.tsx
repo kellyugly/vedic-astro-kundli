@@ -5,6 +5,7 @@
 import { useState } from "react";
 import { useT } from "@/lib/i18n";
 import { MarriageInsights, YogaList } from "@/components/ChartInsights";
+import { DashaMeaning, KaalSarpMeaning, PastAndPresent, SadeSatiMeaning } from "@/components/Timing";
 import type { ReactNode } from "react";
 import type { Kundli, SiderealPlanetName } from "@/lib/vedic-math";
 import {
@@ -93,7 +94,7 @@ export function KundliDetails({ kundli, name, birthDate, timeKnown, inReport = f
         </dl>
       </Block>
 
-      <Block open={!inReport} title="What the chart says" hint="Plain-language tendencies, not fixed predictions.">
+      <Block open={!inReport} title="What the chart says" hint="Your nature, career, money, partnership and health habits.">
         {readings(kundli).map((r) => (
           <div key={r.title} className="mb-3 max-w-3xl">
             <h4 className="font-semibold text-stone-900">{t(r.title)}</h4>
@@ -113,38 +114,51 @@ export function KundliDetails({ kundli, name, birthDate, timeKnown, inReport = f
         />
       </Block>
 
-      <Block title="Yogas (special combinations)" hint="Classical combinations of planets. A yoga in the chart is a tendency, not a promise.">
+      <Block open={!inReport} title="Yogas (special combinations)" hint="What they are, what each one gives you and when it shows.">
         <YogaList kundli={kundli} timeKnown={timeKnown} />
       </Block>
 
       {inReport ? null : (
         <>
       <Group title="Marriage" />
-      <Block title="Marriage insights from D1 and D9" hint="The house, planets and Navamsa that tradition reads for marriage.">
+      <Block open title="Marriage insights from D1 and D9" hint="Your partner, how the marriage plays out and how you love.">
         <MarriageInsights kundli={kundli} timeKnown={timeKnown} />
       </Block>
 
         </>
       )}
 
+      <Group title="Past life and this life" />
+      <Block open={!inReport} title="Past life and this life (Rahu–Ketu)" hint="Rahu and Ketu are read as the thread between lives: Ketu shows what you bring from before, Rahu what this life pushes you to learn.">
+        <PastAndPresent kundli={kundli} timeKnown={timeKnown} />
+      </Block>
+
       <Group title="Timing in your life" />
-      <Block title="Life periods (Vimshottari Dasha)" hint={running && sub ? t("Now running: {a} period, {b} sub-period until {d}.", { a: running.lord, b: sub.lord, d: sub.end }) : "The planetary periods of your life."}>
-        <Table head={["Main period", "From", "To", ""]} rows={dashas.map((d) => [d.lord, d.start, d.end, d.current ? "◀ now" : ""])} />
-        {running ? (
-          <>
-            <h4 className="mb-1 mt-4 font-semibold">{t("Sub-periods inside {x}", { x: running.lord })}</h4>
-            <Table head={["Sub-period", "From", "To", ""]} rows={running.sub.map((d) => [d.lord, d.start, d.end, d.current ? "◀ now" : ""])} />
-          </>
-        ) : null}
+      <Block open={!inReport} title="Life periods (Vimshottari Dasha)" hint={running && sub ? t("Now running: {a} period, {b} sub-period until {d}.", { a: running.lord, b: sub.lord, d: sub.end }) : "The planetary periods of your life."}>
+        <DashaMeaning kundli={kundli} dashas={dashas} timeKnown={timeKnown} />
+        <details className="mt-3">
+          <summary className="cursor-pointer py-2 font-semibold text-stone-900">{t("All periods and dates")}</summary>
+          <Table head={["Main period", "From", "To", ""]} rows={dashas.map((d) => [d.lord, d.start, d.end, d.current ? "◀ now" : ""])} />
+          {running ? (
+            <>
+              <h4 className="mb-1 mt-4 font-semibold">{t("Sub-periods inside {x}", { x: running.lord })}</h4>
+              <Table head={["Sub-period", "From", "To", ""]} rows={running.sub.map((d) => [d.lord, d.start, d.end, d.current ? "◀ now" : ""])} />
+            </>
+          ) : null}
+        </details>
       </Block>
 
-      <Block title="Sade Sati (Saturn's 7½ years)" hint={inSadeSati ? t("Active now: {p} phase until about {d}.", { p: inSadeSati.phase, d: inSadeSati.end }) : "Not active today."}>
-        <p className="mb-2">{t("A slower period that tradition links with responsibility and patience. Saturn can step back and forth, so a phase may appear twice.")}</p>
-        <Table head={["Phase", "From", "To"]} rows={sadeSati.map((p) => [p.phase, p.start, p.end])} />
+      <Block open={!inReport && Boolean(inSadeSati)} title="Sade Sati (Saturn's 7½ years)" hint={inSadeSati ? t("Active now: {p} phase until about {d}.", { p: inSadeSati.phase, d: inSadeSati.end }) : "Not active today."}>
+        <SadeSatiMeaning active={inSadeSati?.phase ?? null} nextStart={sadeSati.find((p) => p.start > today)?.start ?? null} />
+        <details className="mt-3">
+          <summary className="cursor-pointer py-2 font-semibold text-stone-900">{t("All periods and dates")}</summary>
+          <p className="mb-2">{t("Saturn can step back and forth, so a phase may appear twice.")}</p>
+          <Table head={["Phase", "From", "To"]} rows={sadeSati.map((p) => [p.phase, p.start, p.end])} />
+        </details>
       </Block>
 
-      <Block title="Kaal Sarp check" hint={hasKaalSarp(kundli) ? "All planets fall on one side of Rahu and Ketu." : "Not present in this chart."}>
-        <p>{t("Checked using the seven visible planets against the Rahu–Ketu line. Astrologers differ on how much weight it deserves.")}</p>
+      <Block open={!inReport && hasKaalSarp(kundli)} title="Kaal Sarp check" hint={hasKaalSarp(kundli) ? "All planets fall on one side of Rahu and Ketu." : "Not present in this chart."}>
+        <KaalSarpMeaning kundli={kundli} timeKnown={timeKnown} />
       </Block>
 
       <Group title="Stones and numbers" />

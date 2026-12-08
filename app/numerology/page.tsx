@@ -227,7 +227,7 @@ function Report({ date, name }: { date: string; name: string }) {
       </Card>
 
       <p className="text-xs leading-6 text-stone-500">
-        {t("The arithmetic is exact and shown above. The meanings are traditional numerology, not proven predictions, and other numerology systems can give different results.")}
+        {t("The arithmetic is exact and shown above. The meanings come from numerology and are not proven predictions, and other numerology systems can give different results.")}
       </p>
     </div>
   );

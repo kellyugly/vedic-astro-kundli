@@ -38,7 +38,7 @@ const STEPS: [string, string][] = [
 const FAQ: [string, string][] = [
   ["What details do I need?", "Date, time and place of birth. Without the time, the rising sign and houses are not reliable."],
   ["My village is not in the list. What should I do?", "Choose the nearest town, or pick the spot on the map."],
-  ["Why can another website show a different result?", "Traditions differ on some tables and cancellation rules. Ask your astrologer which your family follows."],
+  ["Why can another website show a different result?", "Astrologers differ on some tables and cancellation rules. Ask your astrologer which your family follows."],
 ];
 
 const HEADING = "font-serif text-2xl font-semibold text-[#6d1f2b]";

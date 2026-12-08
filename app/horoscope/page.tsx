@@ -227,7 +227,7 @@ function Reading({ sky, rashi, star, locale }: { sky: Exclude<Sky, "error">; ras
       </div>
       </details>
       <p className="mt-5 text-xs leading-6 text-stone-500">
-        {t("Planet positions and timings are calculated with the Swiss Ephemeris (Lahiri) for sunrise, when the Hindu day begins. Meanings follow the traditional Gochara rules of Phaladeepika. This is a general reading for everyone with this Moon sign; your own chart and dasha can change it, and it is not a certainty.")}
+        {t("Planet positions and timings are calculated with the Swiss Ephemeris (Lahiri) for sunrise, when the Hindu day begins. Meanings follow the Gochara rules of Phaladeepika. This is a general reading for everyone with this Moon sign; your own chart and dasha can change it, and it is not a certainty.")}
       </p>
     </article>
   );

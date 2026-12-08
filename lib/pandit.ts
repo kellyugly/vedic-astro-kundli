@@ -41,7 +41,7 @@ export function panditChecks(
     { title: "Rajju (strength of the bond)", good: rajju, text: rajju ? "The two birth stars fall in different Rajju groups." : "Both birth stars are in the same Rajju group, which South Indian matching treats seriously." },
     { title: "Vedha (stars that obstruct)", good: vedha, text: vedha ? "The birth stars do not obstruct each other." : "The birth stars form a Vedha pair." },
     { title: "Mahendra (growth of family)", good: mahendra, text: mahendra ? "Mahendra is present." : "Mahendra is not present. This is a missing bonus, not a dosha." },
-    { title: "Stree Deergha (lasting wellbeing)", good: count > 13, text: count > 13 ? "The groom's star is well beyond the bride's star." : "The two stars are close in count; some traditions ask for care." },
+    { title: "Stree Deergha (lasting wellbeing)", good: count > 13, text: count > 13 ? "The groom's star is well beyond the bride's star." : "The two stars are close in count; some astrologers ask for care." },
   ];
 
   // Major-period changes of both people within a year of each other.

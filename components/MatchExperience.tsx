@@ -16,6 +16,7 @@ import { KundliChart, type KundliPlanet } from "@/components/KundliChart";
 import { remarriageView } from "@/lib/remarriage";
 import { KundliDetails } from "@/components/KundliDetails";
 import { FindingCards, MarriageInsights } from "@/components/ChartInsights";
+import { PastAndPresent } from "@/components/Timing";
 import { family, intimacy, KOOTA_LIFE } from "@/lib/life";
 import { basicDetails } from "@/lib/insights";
 import { karmicLinks, numerologyMatch, partnershipLinks, type Link as ChartLink } from "@/lib/connection";
@@ -268,9 +269,9 @@ const GLOSSARY: [string, string][] = [
   ["Navamsa (D9)", "A finer chart made by splitting each sign into nine parts, read especially for marriage."],
   ["Chandra Kundli", "The same planets counted from your Moon sign instead of the Lagna."],
   ["Koota / Guna", "Koota is one of eight compatibility tests; gunas are the points, 36 in all."],
-  ["Dosha", "A placement tradition flags for extra care."],
+  ["Dosha", "A placement that needs extra care."],
   ["Bhanga / Parihara", "A named rule that cancels a dosha."],
-  ["Manglik", "Mars sits in a position tradition links with friction in marriage."],
+  ["Manglik", "Mars sits in a position that can bring friction in marriage."],
   ["Upaya", "A remedy, such as a mantra, prayer or charity."],
 ];
 
@@ -302,6 +303,7 @@ function LinkList({ heading, links, empty }: { heading: string; links: ChartLink
               <p className="font-semibold text-[#6d1f2b]">{t(l.title)}</p>
               <p className="mt-1"><strong>{t("In the charts:")}</strong> {t(l.fact)}</p>
               <p className="mt-1"><strong>{t("What it suggests:")}</strong> {t(l.meaning)}</p>
+              {l.more?.map((line) => <p key={line} className="mt-1">{t(line)}</p>)}
             </li>
           ))}
         </ul>
@@ -321,10 +323,20 @@ function Connection({ report }: { report: Report }) {
     <Section
       id="connection"
       title="Karmic Connection and Numerology"
-      fold
-      note="These are separate from the 36 gunas and do not change the score. The chart facts are calculated; their meanings are traditional interpretations, not proof of past lives or a promise about the future."
+      note="These are separate from the 36 gunas and do not change the score. Past-life readings are a matter of belief and cannot be proven."
     >
       <div className="flex flex-col gap-8">
+        <div>
+          <h3 className="font-serif text-lg font-semibold text-stone-900">{t("Each of you: past life and this life")}</h3>
+          <div className="mt-3 grid gap-3 md:grid-cols-2">
+            {([[boy, boyName, known[0]], [girl, girlName, known[1]]] as const).map(([person, name, timeKnown], i) => (
+              <div key={i} className="break-inside-avoid rounded-xl border border-[#d9c7a0] bg-white/60 p-4 text-sm text-stone-700">
+                <p className="mb-1 font-semibold text-[#6d1f2b]">{name}</p>
+                <PastAndPresent kundli={person.kundli} timeKnown={timeKnown} />
+              </div>
+            ))}
+          </div>
+        </div>
         <LinkList heading="Karmic links (Rahu, Ketu, Saturn)" links={karmicLinks(boy.kundli, boyName, girl.kundli, girlName, known)}
           empty="Neither person's Rahu, Ketu or Saturn touches the other's Moon, Sun, Venus or rising sign (Saturn also checked across the chart), so no strong karmic link is read by this method." />
         <LinkList heading="Partnership links" links={partnershipLinks(boy.kundli, boyName, girl.kundli, girlName, known)}
@@ -358,7 +370,7 @@ function LifeTogether({ report }: { report: Report }) {
   ];
   return (
     <>
-      <Section id="intimacy" title="Intimacy and chemistry" note="Chemistry is read from the Yoni koota, Mars and Venus in both charts and the 8th house. These are traditional pointers, not a verdict on your relationship.">
+      <Section id="intimacy" title="Intimacy and chemistry" note="Chemistry is read from the Yoni koota, Mars and Venus in both charts and the 8th house.">
         <FindingCards items={intimacy(report.boy.kundli, report.girl.kundli, report.boyName, report.girlName, report.ashtaKoota.kootas, known)} />
       </Section>
       <Section id="family" title="Family and relatives" note="Each house and planet stands for a person in the chart owner's life. This shows tendencies in how each person relates to that relative, not how the relative will behave.">
@@ -419,7 +431,7 @@ function ScoreScale({ total }: { total: number }) {
           );
         })}
       </div>
-      <p className="mt-3 text-sm leading-6 text-stone-600">{t("Tradition treats 18 as the lowest comfortable score. A higher score shows more ease, not a guarantee. The doshas, the charts and the pandit checks matter as much as the total.")}</p>
+      <p className="mt-3 text-sm leading-6 text-stone-600">{t("18 is the lowest comfortable score. A higher score shows more ease, not a guarantee. The doshas, the charts and the pandit checks matter as much as the total.")}</p>
     </div>
   );
 }
@@ -461,7 +473,7 @@ function ManglikAudit({ report }: { report: Report }) {
       id="manglik"
       title="Manglik Audit"
       fold
-      note="Mars is checked from the Lagna, Moon and Venus, with five cancellation rules. Traditions differ on this list."
+      note="Mars is checked from the Lagna, Moon and Venus, with five cancellation rules. Astrologers differ on this list."
     >
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         {partners.map(({ name, data: { manglik, birth } }, i) => (
@@ -806,7 +818,7 @@ function ReportView({ report }: { report: Report }) {
       </Panel>
 
       <footer className="border-t border-[#d9c7a0] px-5 py-6 text-xs leading-relaxed text-stone-500 sm:px-10">
-        {t("Sidereal zodiac, Chitra Paksha (Lahiri) ayanamsa, whole-sign houses, mean lunar node. Astrology describes tendencies, not certainties, and traditions differ on some rules. The decision belongs to the couple. Calculated with the Swiss Ephemeris (Astrodienst AG), used under the AGPL.")}
+        {t("Sidereal zodiac, Chitra Paksha (Lahiri) ayanamsa, whole-sign houses, mean lunar node. Astrology describes tendencies, not certainties, and astrologers differ on some rules. The decision belongs to the couple. Calculated with the Swiss Ephemeris (Astrodienst AG), used under the AGPL.")}
       </footer>
     </article>
   );

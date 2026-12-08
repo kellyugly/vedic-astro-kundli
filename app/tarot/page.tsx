@@ -97,7 +97,7 @@ export default function TarotPage() {
             })}
           </ul>
           <p className="mt-6 text-center text-xs leading-6 text-stone-500">
-            {t("Cards are drawn at random, so the same question can give different cards. The meanings are traditional, and a reading is not a prediction or advice about health, law or money.")}
+            {t("Cards are drawn at random, so the same question can give different cards. A reading is not a prediction or advice about health, law or money.")}
           </p>
         </section>
       ) : null}

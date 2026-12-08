@@ -1570,9 +1570,9 @@ export function consultationBand(k: KootaResult): ConsultationBand {
 const CONSULTATIONS: Record<KootaName, Record<ConsultationBand, Consultation>> = {
   Varna: {
     strong: {
-      bond: "Your temperaments meet on level ground in this koota, which tradition reads as an easy basis for mutual respect. Neither of you is likely to feel that your outlook is being talked down. Keep that ease alive by asking each other's opinion before important decisions.",
+      bond: "Your temperaments meet on level ground in this koota, which gives an easy basis for mutual respect. Neither of you is likely to feel that your outlook is being talked down. Keep that ease alive by asking each other's opinion before important decisions.",
       body: "Varna does not measure the body or fertility. Its gift here is indirect: a home without a contest over status is usually a calmer place for closeness and for raising children. Physical matters are read from Yoni and Nadi.",
-      wealth: "Tradition reads this as a comfortable division of responsibilities, where each can support the other's work without rivalry. Agree early how money decisions are shared, so goodwill turns into a steady plan.",
+      wealth: "This points to a comfortable division of responsibilities, where each can support the other's work without rivalry. Agree early how money decisions are shared, so goodwill turns into a steady plan.",
     },
     mixed: {
       bond: "Varna is scored as all or nothing, so treat this as a gentle note about mutual regard. Listen to each other with curiosity and avoid comparing whose way of thinking is better.",
@@ -1580,7 +1580,7 @@ const CONSULTATIONS: Record<KootaName, Record<ConsultationBand, Consultation>> =
       wealth: "Share financial decisions openly and value both partners' contributions, paid or unpaid.",
     },
     support: {
-      bond: "The traditional temperament grades differ in the direction this koota does not reward. In daily life this can show as one partner feeling unheard or judged. It is the lightest koota (1 point) and is not a dosha: deliberate respect, especially during disagreement, answers it well.",
+      bond: "The temperament grades differ in the direction this koota does not reward. In daily life this can show as one partner feeling unheard or judged. It is the lightest koota (1 point) and is not a dosha: deliberate respect, especially during disagreement, answers it well.",
       body: "Varna says nothing about health, intimacy or children. The only care needed is that questions of pride stay out of private life and family planning.",
       wealth: "Take care that income or family background does not decide who has the final word. A written household budget that you both approve keeps decisions fair.",
     },
@@ -1604,7 +1604,7 @@ const CONSULTATIONS: Record<KootaName, Record<ConsultationBand, Consultation>> =
   },
   Tara: {
     strong: {
-      bond: "Your birth stars support each other in both directions. Tradition reads this as reassurance: each partner's presence tends to steady the other in uncertain times. Notice and acknowledge that support, as it strengthens with attention.",
+      bond: "Your birth stars support each other in both directions. This is reassuring: each partner's presence tends to steady the other in uncertain times. Notice and acknowledge that support, as it strengthens with attention.",
       body: "Tara is associated with general wellbeing and longevity of the bond, and your reading is favourable. It is an encouraging sign for family life, though it never replaces medical care.",
       wealth: "Shared ventures are read as well supported. Choosing an auspicious date for major beginnings, together with ordinary diligence, suits this combination.",
     },
@@ -1614,7 +1614,7 @@ const CONSULTATIONS: Record<KootaName, Record<ConsultationBand, Consultation>> =
       wealth: "Fortune is read as uneven rather than absent. Keep an emergency reserve and time large commitments with care.",
     },
     support: {
-      bond: "Both directions fall on testing stars. Tradition advises patience during stressful periods, when each may find it harder to comfort the other. Outside support from family or a counsellor is a strength, not a defeat.",
+      bond: "Both directions fall on testing stars. Be patient during stressful periods, when each may find it harder to comfort the other. Outside support from family or a counsellor is a strength, not a defeat.",
       body: "This calls for attention to health and rest, without implying any particular illness. Plan pregnancy and recovery with good medical guidance.",
       wealth: "Favour caution over speculation: savings, insurance and well-chosen timing give the stability this koota asks you to build.",
     },
@@ -1673,7 +1673,7 @@ const CONSULTATIONS: Record<KootaName, Record<ConsultationBand, Consultation>> =
   Bhakoot: {
     strong: {
       bond: "This koota reads supportively for your Moon signs. This reads as an ability to grow in the same direction and to feel part of one family.",
-      body: "Tradition links this koota to family growth and welfare, and the reading is supportive. Medical advice remains the guide for health and conception.",
+      body: "This koota governs family growth and welfare, and the reading is supportive. Medical advice remains the guide for health and conception.",
       wealth: "This is the koota most associated with household prosperity. The reading favours building assets together through steady, shared planning.",
     },
     mixed: {
@@ -1682,8 +1682,8 @@ const CONSULTATIONS: Record<KootaName, Record<ConsultationBand, Consultation>> =
       wealth: "Keep finances transparent and review them jointly.",
     },
     support: {
-      bond: "The Moon signs stand in a Bhakoot Dosha position that is not cancelled, so Remedial Support is Recommended. Tradition associates it with differing emotional rhythms and in-law strain. Agree boundaries with both families and make time to reconnect.",
-      body: "Traditional texts advise care for family welfare and timing of children under this placement. It is a prompt for health checks and planning, not a prediction.",
+      bond: "The Moon signs stand in a Bhakoot Dosha position that is not cancelled, so Remedial Support is Recommended. It can bring differing emotional rhythms and in-law strain. Agree boundaries with both families and make time to reconnect.",
+      body: "Take care over family welfare and timing of children under this placement. It is a prompt for health checks and planning, not a prediction.",
       wealth: "Be deliberate about money: a joint budget, an emergency fund, limited debt and no lending without both partners agreeing.",
     },
   },
@@ -1700,7 +1700,7 @@ const CONSULTATIONS: Record<KootaName, Record<ConsultationBand, Consultation>> =
     },
     support: {
       bond: "You share the same Nadi and no cancellation applies, so Remedial Support is Recommended. Similar constitutions may react to stress in the same way at the same time. Build calming routines and know whom you will turn to when both are depleted.",
-      body: "Tradition gives this particular care in matters of health and progeny. Consider preconception counselling, including genetic screening where a doctor advises it, alongside the remedies below.",
+      body: "Give particular care to health and children. Consider preconception counselling, including genetic screening where a doctor advises it, alongside the remedies below.",
       wealth: "There is no direct financial prediction. Health insurance and a medical reserve give practical peace of mind.",
     },
   },

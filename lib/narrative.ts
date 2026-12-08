@@ -738,7 +738,7 @@ export const NADI_DOSHA_REMEDIES: VedicRemedy[] = [
     dosha: "Nadi",
     deity: "Lord Shiva (and Goddess Parvati)",
     practice:
-      "Perform a dedicated Nadi Dosha Nivarana shanti puja at a Shiva temple — classically Trimbakeshwar (Maharashtra), Kashi Vishwanath (Varanasi), or Somnath — offering water, milk, bel leaves, and white flowers to the Shiva Lingam, with a pandit reciting the dosha-shanti mantras and homa.",
+      "Perform a dedicated Nadi Dosha Nivarana shanti puja at a Shiva temple — for example Trimbakeshwar (Maharashtra), Kashi Vishwanath (Varanasi), or Somnath — offering water, milk, bel leaves, and white flowers to the Shiva Lingam, with a pandit reciting the dosha-shanti mantras and homa.",
     timing: "On an auspicious muhurta; many families observe it in the month of Margashirsha or on Mondays / Mahashivratri; before or at the wedding.",
     note: "A ritual offering toward the classical reading; verify Dosha Bhanga first.",
   },
@@ -748,7 +748,7 @@ export const NADI_DOSHA_REMEDIES: VedicRemedy[] = [
     deity: "Lord Shiva",
     mantra: "Oṃ Tryambakaṃ Yajāmahe Sugandhiṃ Puṣṭivardhanam | Urvārukamiva Bandhanān Mṛtyormukṣīya Māmṛtāt || (108× daily)",
     practice:
-      "Chant the Maha Mrityunjaya mantra 108 times daily (or 108 × 11 = 1188 on Pradosha) for protection of health and progeny; classically combined with Mrityunjaya homa. Both partners chant together or separately.",
+      "Chant the Maha Mrityunjaya mantra 108 times daily (or 108 × 11 = 1188 on Pradosha) for protection of health and progeny; often combined with Mrityunjaya homa. Both partners chant together or separately.",
     timing: "Daily; intensified for 40 days (one month + a week) before the wedding; on Pradosha Trayodashi.",
     note: "The mantra's classical purpose is health-protection; it is not a guarantee.",
   },
@@ -927,7 +927,7 @@ export const BHAKOOT_REMEDY_BY_PAIR: Record<BhakootDoshaPair, VedicRemedy[]> = {
       dosha: "Bhakoot",
       deity: "Vishnu & Lakshmi",
       practice:
-        "Address the classical wealth-drain reading: Vishnu–Lakshmi puja, Moon strengthening, donation of silver/white items, and transparent joint finances; verify bhanga.",
+        "For money drain: Vishnu–Lakshmi puja, Moon strengthening, donation of silver/white items, and transparent joint finances; verify bhanga.",
       donation: "Silver; white cloth; white rice.",
     },
   ],
@@ -937,7 +937,7 @@ export const BHAKOOT_REMEDY_BY_PAIR: Record<BhakootDoshaPair, VedicRemedy[]> = {
       dosha: "Bhakoot",
       deity: "Lakshmi; Vishnu; Lord Subramanya",
       practice:
-        "Address the classical fortune-and-progeny reading: Lakshmi puja on Thursdays, Vishnu puja, donate yellow silk / turmeric / gold; where progeny concerns arise, classical couples add Subramanya / Santana-Gopala remedy and medical review.",
+        "For fortune and children: Lakshmi puja on Thursdays, Vishnu puja, donate yellow silk / turmeric / gold; where progeny concerns arise, couples also add Subramanya / Santana-Gopala remedy and medical review.",
       donation: "Yellow silk; turmeric; gold; kheer.",
       note: "Progeny aspects belong with medicine + pandit; no outcome guaranteed.",
     },
@@ -948,7 +948,7 @@ export const BHAKOOT_REMEDY_BY_PAIR: Record<BhakootDoshaPair, VedicRemedy[]> = {
       dosha: "Bhakoot",
       deity: "Lord Shiva; Moon; Lord Subramanya",
       practice:
-        "Address the classical health-and-obstacle reading: Shiva puja, Maha Mrityunjaya jaap, Moon strengthening, Subramanya shanti; donate red items / sandalwood; take medical care.",
+        "For health and obstacles: Shiva puja, Maha Mrityunjaya jaap, Moon strengthening, Subramanya shanti; donate red items / sandalwood; take medical care.",
       donation: "Red cloth; sandalwood; sindoor; silver.",
       note: "Health aspects belong with medicine + pandit; no outcome guaranteed.",
     },

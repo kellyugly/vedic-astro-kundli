@@ -110,6 +110,9 @@ const AREA: Record<number, string> = {
   10: "career, reputation and responsibility", 11: "income, networks and fulfilled goals", 12: "foreign places, spending, rest and spirituality",
 };
 
+/** The life area of a house, capitalised as the translations expect it. */
+export const areaOf = (house: number) => AREA[house][0].toUpperCase() + AREA[house].slice(1);
+
 export interface Reading {
   title: string;
   text: string;
@@ -129,7 +132,7 @@ export function readings(k: Kundli): Reading[] {
   };
   return [
     { title: "Personality (rising sign)", text: LAGNA_READING[lagna] },
-    { title: `Inner nature (${NAKSHATRAS[moon.nakshatraIndex]} birth star)`, text: `Tradition describes people of this star as ${STAR_READING[moon.nakshatraIndex]}.` },
+    { title: `Inner nature (${NAKSHATRAS[moon.nakshatraIndex]} birth star)`, text: `People born under this star tend to be ${STAR_READING[moon.nakshatraIndex]}.` },
     { title: "Career grows through", text: lordPlacement(10) },
     { title: "Savings grow through", text: lordPlacement(2) },
     { title: "Income comes through", text: lordPlacement(11) },

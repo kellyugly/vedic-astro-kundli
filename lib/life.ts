@@ -16,10 +16,10 @@ const GRAHAS: SiderealPlanetName[] = ["Sun", "Moon", "Mars", "Mercury", "Jupiter
 
 /** How two signs sit from each other (0 = same sign). */
 function sky(distance: number): string {
-  if (distance === 0) return "They share a sign, which tradition reads as strong, immediate attraction.";
-  if (distance === 6) return "They face each other across the 7th, a classic sign of attraction.";
+  if (distance === 0) return "They share a sign, which brings strong, immediate attraction.";
+  if (distance === 6) return "They face each other across the 7th, a clear sign of attraction.";
   if (distance === 4 || distance === 8) return "They form a trine (5th and 9th), a warm and easy flow of affection.";
-  if (distance === 5 || distance === 7) return "They are in the 6th and 8th from each other, which tradition reads as attraction mixed with friction.";
+  if (distance === 5 || distance === 7) return "They are in the 6th and 8th from each other, which brings attraction mixed with friction.";
   return "They are in a neutral relation, so no special pull or friction is read.";
 }
 
@@ -60,7 +60,7 @@ export function intimacy(
   const second = link(girl, girlName, boy, boyName);
   out.push({
     title: "Mars and Venus between you",
-    text: "Mars stands for desire and drive, Venus for love and pleasure. How one person's Mars sits against the other's Venus is a classic sign of chemistry.",
+    text: "Mars stands for desire and drive, Venus for love and pleasure. How one person's Mars sits against the other's Venus shows the chemistry between you.",
     more: [
       { text: first.text, values: first.values },
       { text: first.relation },
@@ -98,7 +98,7 @@ export function intimacy(
   });
   out.push({
     title: "The 8th house (trust and closeness)",
-    text: "Tradition links the 8th house with deep trust, privacy and shared life.",
+    text: "The 8th house governs deep trust, privacy and shared life.",
     more: eighth,
   });
 
@@ -140,5 +140,5 @@ export const KOOTA_LIFE: Record<string, [title: string, strong: string, mixed: s
   GrahaMaitri: ["Friendship and thinking", "You think alike and get along like friends.", "You get along but see some things differently.", "You may not see things alike; build friendship deliberately."],
   Gana: ["Temperament", "Your temperaments suit each other.", "Your temperaments differ somewhat; adjust to each other.", "Your temperaments may clash; agree on how to handle anger and habits."],
   Bhakoot: ["Love, family and money", "Love, family life and money are likely to flow well together.", "There may be some strain between love, family and money; plan together.", "Family and money matters need extra care and planning."],
-  Nadi: ["Health and children", "Your constitutions complement each other, which tradition links with good health and children.", "Your constitutions are partly complementary.", "The Nadi is the same: tradition advises care for health and children. See the remedies, and a doctor if you are worried."],
+  Nadi: ["Health and children", "Your constitutions complement each other, which supports good health and children.", "Your constitutions are partly complementary.", "The Nadi is the same: take extra care for health and children. See the remedies, and a doctor if you are worried."],
 };

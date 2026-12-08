@@ -47,7 +47,7 @@ export function readHouse(k: Kundli, house: number, significator?: Significator)
   if (inside.includes("Venus")) support.push("Venus is in this house");
   if (strength.startsWith("Exalted") || strength.startsWith("Own")) support.push(`its ruler ${lord} is strong`);
   if (strength.startsWith("Debilitated")) care.push(`its ruler ${lord} is weak`);
-  if ([6, 8, 12].includes(at)) care.push(`its ruler is in the ${at}th house, traditionally a harder place`);
+  if ([6, 8, 12].includes(at)) care.push(`its ruler is in the ${at}th house, a harder place`);
   for (const p of ["Saturn", "Mars", "Rahu", "Ketu"] as const) {
     if (inside.includes(p) && p !== lord) care.push(`${p} is in this house`);
   }
