@@ -237,10 +237,12 @@ function Charts({ report }: { report: Report }) {
                 ].map((line) => <li key={line}>{t(line)}</li>)}
               </ul>
             </details>
-            <h4 className="mb-3 mt-6 font-semibold text-stone-900">{t("Marriage insights from D1 and D9")}</h4>
-            <MarriageInsights kundli={kundli} timeKnown={Boolean(birth.time)} />
+            <details className="mt-4 rounded-2xl border border-[#d9c7a0] bg-white/70 px-4">
+              <summary className="cursor-pointer py-3 font-semibold text-[#6d1f2b]">{t("Marriage insights from D1 and D9")}</summary>
+              <div className="pb-4"><MarriageInsights kundli={kundli} timeKnown={Boolean(birth.time)} /></div>
+            </details>
             <h4 className="mb-3 mt-8 font-semibold text-stone-900">{t("Each Person in Detail")}</h4>
-            <KundliDetails kundli={kundli} name={name} birthDate={birth.date} timeKnown={Boolean(birth.time)} hideMarriage />
+            <KundliDetails kundli={kundli} name={name} birthDate={birth.date} timeKnown={Boolean(birth.time)} inReport />
           </div>
         );
       })}
@@ -458,6 +460,7 @@ function ManglikAudit({ report }: { report: Report }) {
     <Section
       id="manglik"
       title="Manglik Audit"
+      fold
       note="Mars is checked from the Lagna, Moon and Venus, with five cancellation rules. Traditions differ on this list."
     >
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
@@ -638,30 +641,48 @@ function PanditSection({ report }: { report: Report }) {
   const checks = panditChecks(report.boy.kundli, report.girl.kundli, report.boyName, report.girlName,
     [Boolean(report.boy.birth.time), Boolean(report.girl.birth.time)], now);
   return (
-    <Section id="pandit" title="What a Pandit Also Checks" note="These are extra to the 36 gunas and do not change the score. Customs differ by region.">
-      <ul className="grid gap-3 md:grid-cols-2">
-        {checks.map((c, i) => (
-          <li key={i} className="break-inside-avoid rounded-2xl border border-[#d9c7a0] bg-white/70 p-4">
-            <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${c.good ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-900"}`}>
-              {t(c.good ? "Supportive" : "Needs care")}
-            </span>
-            <p className="mt-2 font-semibold text-stone-900">{t(c.title, c.values)}</p>
-            <p className="mt-1 text-sm leading-6 text-stone-600">{t(c.text, c.values)}</p>
-          </li>
-        ))}
-      </ul>
-      <h3 className="mt-8 font-serif text-lg font-semibold text-stone-900">{t("Also discuss with your families (not in any chart)")}</h3>
-      <ul className="mt-3 grid gap-2 text-sm md:grid-cols-2">
-        {FAMILY_CHECKLIST.map((item) => (
-          <li key={item}>
-            <label className="flex cursor-pointer items-start gap-2 rounded-xl border border-stone-200 bg-white/70 p-3">
-              <input type="checkbox" className="mt-0.5 accent-[#6d1f2b]" />
-              <span>{t(item)}</span>
-            </label>
-          </li>
-        ))}
-      </ul>
-    </Section>
+    <>
+      <Section id="pandit" title="What a Pandit Also Checks" note="These are extra to the 36 gunas and do not change the score. Customs differ by region.">
+        {[false, true].map((good) => {
+          const list = checks.filter((c) => c.good === good);
+          if (!list.length) return null;
+          const cards = (
+            <ul className="mt-3 grid gap-3 md:grid-cols-2">
+              {list.map((c, i) => (
+                <li key={i} className="break-inside-avoid rounded-2xl border border-[#d9c7a0] bg-white/70 p-4">
+                  <p className="font-semibold text-stone-900">{t(c.title, c.values)}</p>
+                  <p className="mt-1 text-sm leading-6 text-stone-600">{t(c.text, c.values)}</p>
+                </li>
+              ))}
+            </ul>
+          );
+          const heading = <span className={`rounded-full px-3 py-1 text-sm font-bold ${good ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-900"}`}>{t(good ? "Supportive" : "Needs care")}: {list.length}</span>;
+          return good ? (
+            <details key="good" className="mt-4">
+              <summary className="cursor-pointer py-2">{heading}</summary>
+              {cards}
+            </details>
+          ) : (
+            <div key="care">
+              <p>{heading}</p>
+              {cards}
+            </div>
+          );
+        })}
+      </Section>
+      <Section title="Also discuss with your families (not in any chart)" fold>
+        <ul className="grid gap-2 text-sm md:grid-cols-2">
+          {FAMILY_CHECKLIST.map((item) => (
+            <li key={item}>
+              <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border border-stone-200 bg-white/70 p-3">
+                <input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0 accent-[#6d1f2b]" />
+                <span>{t(item)}</span>
+              </label>
+            </li>
+          ))}
+        </ul>
+      </Section>
+    </>
   );
 }
 

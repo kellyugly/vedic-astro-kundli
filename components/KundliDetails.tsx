@@ -59,10 +59,10 @@ function Table({ head, rows }: { head: string[]; rows: (string | number)[][] }) 
   );
 }
 
-export function KundliDetails({ kundli, name, birthDate, timeKnown, hideMarriage = false }: {
+export function KundliDetails({ kundli, name, birthDate, timeKnown, inReport = false }: {
   kundli: Kundli; name: string; birthDate: string | null; timeKnown: boolean;
-  /** Leave out the marriage insights when they are already shown above. */
-  hideMarriage?: boolean;
+  /** Inside the matching report: marriage insights are shown above, and everything starts folded. */
+  inReport?: boolean;
 }) {
   const { t } = useT();
   const [now] = useState(() => Date.now());
@@ -82,7 +82,7 @@ export function KundliDetails({ kundli, name, birthDate, timeKnown, hideMarriage
       ) : null}
 
       <Group title="Your nature" />
-      <Block open title="Basic details" hint="Your birth star, signs and the lunar calendar on the day you were born.">
+      <Block open={!inReport} title="Basic details" hint="Your birth star, signs and the lunar calendar on the day you were born.">
         <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
           {basicDetails(kundli, birthDate).map(([label, value]) => (
             <div key={label} className="flex justify-between gap-3 border-b border-stone-200 pb-1">
@@ -93,7 +93,7 @@ export function KundliDetails({ kundli, name, birthDate, timeKnown, hideMarriage
         </dl>
       </Block>
 
-      <Block open title="What the chart says" hint="Plain-language tendencies, not fixed predictions.">
+      <Block open={!inReport} title="What the chart says" hint="Plain-language tendencies, not fixed predictions.">
         {readings(kundli).map((r) => (
           <div key={r.title} className="mb-3 max-w-3xl">
             <h4 className="font-semibold text-stone-900">{t(r.title)}</h4>
@@ -117,7 +117,7 @@ export function KundliDetails({ kundli, name, birthDate, timeKnown, hideMarriage
         <YogaList kundli={kundli} timeKnown={timeKnown} />
       </Block>
 
-      {hideMarriage ? null : (
+      {inReport ? null : (
         <>
       <Group title="Marriage" />
       <Block title="Marriage insights from D1 and D9" hint="The house, planets and Navamsa that tradition reads for marriage.">
