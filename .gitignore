@@ -39,3 +39,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Android build output, and the key that signs the app (never publish it)
+/android/build/
+/android/signing/

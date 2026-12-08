@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.vedicastro.kundli",
+      "sha256_cert_fingerprints": [
+        "06:B0:B1:DB:48:07:80:FD:14:80:2B:9B:CB:76:55:B0:A4:9C:00:7E:8B:7F:5F:7E:07:BE:78:15:A8:6B:62:24"
+      ]
+    }
+  }
+]

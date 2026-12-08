@@ -8,6 +8,16 @@ const nextConfig: NextConfig = {
     return ["/guna-milan", "/pandit-checks"].map((source) => ({ source, destination: "/matching", permanent: false }));
   },
   partialPrefetching: true,
+  /* The Android app offered for download from the site. */
+  async headers() {
+    return [{
+      source: "/vedic-astro.apk",
+      headers: [
+        { key: "Content-Type", value: "application/vnd.android.package-archive" },
+        { key: "Content-Disposition", value: "attachment; filename=vedic-astro.apk" },
+      ],
+    }];
+  },
   /* geo-tz reads offline timezone-boundary data from disk at runtime;
      make sure those files are traced into server output. */
   outputFileTracingIncludes: {

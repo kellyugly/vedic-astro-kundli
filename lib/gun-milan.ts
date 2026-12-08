@@ -229,16 +229,15 @@ export function vashyaOf(rashiIndex: number, degreeInSign = 0): VashyaClass {
 }
 
 /**
- * Vashya scoring matrix (groom row, bride column), 0 / 0.5 / 1 / 2.
- * Same class = 2. Classical sources vary in the cross cells; the table
- * below is explicit + symmetric.
+ * Vashya scoring matrix (groom row, bride column), 0 / 0.5 / 1 / 2. Every cell
+ * matches AstroSage's matching report (compared with made-up couples, Dec 2026).
  */
 export const VASHYA_MATRIX: Record<VashyaClass, Record<VashyaClass, number>> = {
-  Nara: { Nara: 2, Chatushpada: 1, Jalachara: 1, Vanachara: 0.5, Keeta: 1 },
-  Chatushpada: { Nara: 1, Chatushpada: 2, Jalachara: 0.5, Vanachara: 1, Keeta: 0.5 },
-  Jalachara: { Nara: 1, Chatushpada: 0.5, Jalachara: 2, Vanachara: 1, Keeta: 1 },
-  Vanachara: { Nara: 0.5, Chatushpada: 1, Jalachara: 1, Vanachara: 2, Keeta: 1 },
-  Keeta: { Nara: 1, Chatushpada: 0.5, Jalachara: 1, Vanachara: 1, Keeta: 2 },
+  Nara: { Nara: 2, Chatushpada: 1, Jalachara: 0.5, Vanachara: 0, Keeta: 0 },
+  Chatushpada: { Nara: 1, Chatushpada: 2, Jalachara: 1, Vanachara: 0, Keeta: 1 },
+  Jalachara: { Nara: 0.5, Chatushpada: 1, Jalachara: 2, Vanachara: 1, Keeta: 1 },
+  Vanachara: { Nara: 0, Chatushpada: 0.5, Jalachara: 1, Vanachara: 2, Keeta: 0 },
+  Keeta: { Nara: 1, Chatushpada: 1, Jalachara: 1, Vanachara: 0, Keeta: 2 },
 };
 
 /* ---------------------------------------------------------------------------
@@ -731,7 +730,7 @@ export function computeGana(boy: MoonPlacement, girl: MoonPlacement): KootaResul
   if (boyGana === girlGana) { score = 6; relation = "same-gana"; }
   else if (boyGana === "Deva" && girlGana === "Manushya") { score = 6; relation = "Deva-groom + Manushya-bride"; }
   else if (boyGana === "Manushya" && girlGana === "Deva") { score = 5; relation = "Manushya-groom + Deva-bride"; }
-  else if (boyGana === "Rakshasa" && girlGana !== "Rakshasa") { score = 1; relation = "Rakshasa-groom"; }
+  else if (boyGana === "Rakshasa" && girlGana === "Deva") { score = 1; relation = "Rakshasa-groom + Deva-bride"; }
   else { score = 0; relation = `${boyGana}-groom + ${girlGana}-bride`; }
   const dosha = score === 0;
   const friendship = dosha ? moonLordFriendship(boy.rashiIndex, girl.rashiIndex) : null;

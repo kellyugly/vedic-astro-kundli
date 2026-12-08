@@ -19,6 +19,7 @@ import { MarriageInsights } from "@/components/ChartInsights";
 import { PastAndPresent } from "@/components/Timing";
 import { LifeCards, VerdictChip } from "@/components/LifeCards";
 import { dateInWords } from "@/lib/format-date";
+import { WhatsAppShare } from "@/components/ShareButtons";
 import { family, intimacy, KOOTA_LIFE } from "@/lib/life";
 import { basicDetails } from "@/lib/insights";
 import { karmicLinks, numerologyMatch, partnershipLinks, type Link as ChartLink } from "@/lib/connection";
@@ -947,6 +948,7 @@ export function MatchExperience() {
             <button type="button" onClick={() => { document.querySelectorAll<HTMLDetailsElement>("article details").forEach((d) => (d.open = true)); window.print(); }} className="mt-3 min-h-11 rounded-full border border-stone-200 px-5 text-sm text-stone-700 hover:bg-orange-50">
               {t("Print / Save PDF")}
             </button>
+            <WhatsAppShare className="mt-3" />
             </div>
           ) : null}
         </header>

@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   title: PAGES["/about"].title,
   description: PAGES["/about"].description,
   alternates: { canonical: "/about" },
-  openGraph: { title: PAGES["/about"].title, description: PAGES["/about"].description, url: "/about" },
+  openGraph: { type: "website", siteName: "Vedic Astro", title: PAGES["/about"].title, description: PAGES["/about"].description, url: "/about" },
 };
 
 export default function Layout({ children }: { children: ReactNode }) {

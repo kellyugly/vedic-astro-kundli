@@ -10,6 +10,8 @@ import { TodayPanchang } from "@/components/TodayPanchang";
 import type { BirthRecord } from "@/lib/birth-record";
 import { useT } from "@/lib/i18n";
 import { dateInWords } from "@/lib/format-date";
+import { WhatsAppShare } from "@/components/ShareButtons";
+import { AppDownload } from "@/components/AppDownload";
 import type { Kundli } from "@/lib/vedic-math";
 
 /** Response shape of POST /api/kundli. */
@@ -106,6 +108,10 @@ export default function Home() {
             <Link href="/matching" className="mt-2 inline-flex min-h-11 items-center font-semibold text-orange-800 underline underline-offset-4 lg:mt-5">
               {t("Matching two people? Start here")} →
             </Link>
+            <div className="mt-2 hidden flex-wrap gap-2 lg:flex">
+              <WhatsAppShare />
+              <AppDownload className="border-[#6d1f2b] text-[#6d1f2b] hover:bg-orange-100" />
+            </div>
           </section>
 
           {/* No overflow-hidden or transform here: the place list must float above everything. */}
@@ -150,6 +156,11 @@ export default function Home() {
             <KundliDetails kundli={result.kundli} name={result.birth?.name ?? ""} birthDate={result.birth?.date ?? null} timeKnown={Boolean(result.birth?.time)} />
           </section>
         ) : null}
+
+        <div className="flex flex-wrap justify-center gap-2 lg:hidden">
+          <WhatsAppShare />
+          <AppDownload className="border-[#6d1f2b] text-[#6d1f2b] hover:bg-orange-50" />
+        </div>
 
         <section aria-label={t("Explore")}>
           <h2 className={HEADING}>{t("Explore")}</h2>

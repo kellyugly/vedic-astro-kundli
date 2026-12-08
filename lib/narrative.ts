@@ -389,7 +389,7 @@ const PROFILES: Record<KootaName, KootaProfile> = {
     essence:
       "Temperament class — Deva / Manushya / Rakshasa; nature match; 6 points; classical asymmetry for groom; no dosha.",
     meaning:
-      "Gana, 'class'/'tribe', reads innate temperament from each Moon nakshatra into Deva (gentle, refined, spiritual, serene, kind, sattvic), Manushya (ordinary, practical, social, balanced), and Rakshasa (intense, self-willed, emotionally raw, ambitious, sometimes blunt or dominant). Same-gana scores 6; Deva-groom+Manushya-bride 6; Manushya-groom+Deva-bride 5; Rakshasa-groom with non-Rakshasa bride 1; Rakshasa+Rakshasa 6; else 0.",
+      "Gana, 'class'/'tribe', reads innate temperament from each Moon nakshatra into Deva (gentle, refined, spiritual, serene, kind, sattvic), Manushya (ordinary, practical, social, balanced), and Rakshasa (intense, self-willed, emotionally raw, ambitious, sometimes blunt or dominant). Same-gana scores 6; Deva-groom+Manushya-bride 6; Manushya-groom+Deva-bride 5; Rakshasa-groom+Deva-bride 1; Rakshasa+Rakshasa 6; else 0.",
     mental: {
       full:
         "Matching or classically paired ganas (full or high marks) suggest ease of temperament, mutual understanding of emotional register, and few clashes between gentle and fierce natures; mental health is supported because each feels the other's inner style is native. Deva natures contribute calm, Manushya practicality, Rakshasa drive; full marks mean these are harmonized. The classical asymmetry reflects traditional roles, not intrinsic superiority. Notably Gana raises no dosha; a score is temperament, not pathology.",
@@ -420,7 +420,7 @@ const PROFILES: Record<KootaName, KootaProfile> = {
         "Zero Gana means sharply differing money-temperament; explicitly agree spending, saving, and ambition; not a prediction of poverty. No dosha; conduct + shared values build wealth. Rest on Bhakoot/Graha Maitri/Tara for prosperity.",
     },
     classicalNote:
-      "Gana Koota, 6 points. Deva / Manushya / Rakshasa by nakshatra. Same=6; Deva-groom+Manushya-bride=6; Manushya-groom+Deva-bride=5; Rakshasa-groom(non-Rakshasa bride)=1; Rakshasa+Rakshasa=6; else 0. Domain: temperament. No dosha.",
+      "Gana Koota, 6 points. Deva / Manushya / Rakshasa by nakshatra. Same=6; Deva-groom+Manushya-bride=6; Manushya-groom+Deva-bride=5; Rakshasa-groom+Deva-bride=1; Rakshasa+Rakshasa=6; else 0. Domain: temperament. No dosha.",
   },
 
   /* ============================ 7. BHAKOOT (7) ============================ */

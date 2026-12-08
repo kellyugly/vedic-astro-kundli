@@ -8,7 +8,7 @@ import {
   navamsaSignIndex,
   navamsaSignIndexFromParts,
 } from "../lib/vedic-math.ts";
-import { computeAshtaKoota, YONI_TABLE, YONI_TABLE_ORDER, NAKSHATRA_YONI } from "../lib/gun-milan.ts";
+import { computeAshtaKoota, computeGana, VASHYA_MATRIX, YONI_TABLE, YONI_TABLE_ORDER, NAKSHATRA_YONI } from "../lib/gun-milan.ts";
 import { computeManglik } from "../lib/dosha.ts";
 
 /* Ayanamsa: Swiss Ephemeris Lahiri at J2000.0 is about 23.8571 degrees. */
@@ -46,6 +46,18 @@ for (let sign = 0; sign < 12; sign++) {
     assert.equal(navamsaSignIndexFromParts(sign, degree), navamsaSignIndex(sign * 30 + degree));
   }
 }
+
+/* Vashya and Gana cells that AstroSage's report was checked against (groom first). */
+assert.deepEqual(
+  [VASHYA_MATRIX.Chatushpada.Vanachara, VASHYA_MATRIX.Vanachara.Chatushpada, VASHYA_MATRIX.Nara.Keeta, VASHYA_MATRIX.Keeta.Nara, VASHYA_MATRIX.Nara.Jalachara],
+  [0, 0.5, 0, 1, 0.5],
+);
+const star = (nakshatraIndex: number) => ({ rashiIndex: 0, nakshatraIndex, pada: 1, degreeInSign: 1 });
+// Ashwini is Deva, Bharani is Manushya, Krittika is Rakshasa.
+assert.deepEqual(
+  [[0, 1], [1, 0], [0, 2], [2, 0], [1, 2], [2, 1]].map(([boy, girl]) => computeGana(star(boy), star(girl)).rawScore),
+  [6, 5, 0, 1, 0, 0],
+);
 
 /* Yoni table is symmetric and covers every birth star. */
 YONI_TABLE.forEach((row, i) => row.forEach((value, j) => assert.equal(value, YONI_TABLE[j][i], `yoni ${i},${j}`)));

@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useT } from "@/lib/i18n";
+import { WhatsAppShare } from "@/components/ShareButtons";
+import { AppDownload } from "@/components/AppDownload";
 
 const LINKS: [string, string][] = [
   ["/#kundli", "Birth Chart"],
@@ -21,6 +23,10 @@ export function SiteFooter() {
         <div>
           <p className="font-serif text-lg font-semibold">✦ {t("Vedic Astro")}</p>
           <p className="mt-2 max-w-sm text-orange-100/80">{t("Astrology describes tendencies, not certainties.")}</p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <WhatsAppShare />
+            <AppDownload />
+          </div>
         </div>
         <ul className="grid grid-cols-2 gap-x-4">
           {LINKS.map(([href, label]) => (
