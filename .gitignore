@@ -43,3 +43,6 @@ next-env.d.ts
 # Android build output, and the key that signs the app (never publish it)
 /android/build/
 /android/signing/
+
+# Personal Telegram tool for Craft Anything (holds a secret token)
+/telegram-bridge/
