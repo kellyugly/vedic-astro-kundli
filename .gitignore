@@ -46,3 +46,18 @@ next-env.d.ts
 
 # Personal Telegram tool for Craft Anything (holds a secret token)
 /telegram-bridge/
+
+# Craft Anything's own records (screenshots you send, captures, logs): private, never published
+/attachments/
+/capture/
+/checks/
+/inbox/
+/investigation.cany/
+/agent-session.jsonl
+/build-activity.log
+/build-activity.old.log
+/craft.json
+/feed.json
+/usage.json
+/questions.json
+/transcript.json
