@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import { calculateKundli, type Kundli } from "@/lib/vedic-math";
+import { calculateSky, type Kundli } from "@/lib/vedic-math";
 import { dayReading, gochara, type Rating } from "@/lib/horoscope";
 
 /**
@@ -24,7 +24,7 @@ export async function GET(request: NextRequest): Promise<Response> {
     for (let i = 0; i < days; i++) {
       const t = Date.parse(`${from}T00:00:00Z`) + i * dayMs;
       const date = new Date(t).toISOString().slice(0, 10);
-      skies.push({ date, weekday: new Date(t).getUTCDay(), sky: calculateKundli(date, "06:00+05:30", 28.6139, 77.209) });
+      skies.push({ date, weekday: new Date(t).getUTCDay(), sky: calculateSky(date, "06:00+05:30") });
     }
     const out = skies.map(({ date, weekday, sky }) => {
       const reading = dayReading(sky, sky, rashi, weekday, null);

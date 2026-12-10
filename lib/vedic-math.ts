@@ -1081,3 +1081,29 @@ export function calculateKundli(
     sadeSati,
   };
 }
+
+/**
+ * Only the planets, for work that needs the sky on many days (a month or a year of rashifal).
+ * Same positions as calculateKundli, without the houses, divisional charts and Sade Sati search.
+ */
+export function calculateSky(date: KundliDateInput, time: KundliTimeInput): Kundli {
+  const instant = parseKundliInstant(date, time);
+  swe.set_ephe_path(path.join(process.cwd(), "ephe"));
+  swe.set_sid_mode(swe.constants.SE_SIDM_LAHIRI, 0, 0);
+  const jdUt = swe.utc_to_jd(
+    instant.getUTCFullYear(), instant.getUTCMonth() + 1, instant.getUTCDate(),
+    instant.getUTCHours(), instant.getUTCMinutes(), instant.getUTCSeconds(), swe.constants.SE_GREG_CAL,
+  ).data[1];
+  const ayanamsaValue = normalizeDegrees(position(jdUt, swe.constants.SE_SUN, false).longitude - position(jdUt, swe.constants.SE_SUN, true).longitude);
+  const planets = SWE_BODIES.filter(({ name }) => !["Uranus", "Neptune", "Pluto"].includes(name)).map(({ name, id }) => {
+    const sidereal = position(jdUt, id, true);
+    const planet = makeSiderealPlanet(name, sidereal.longitude, position(jdUt, id, false).longitude, sidereal.latitude, ayanamsaValue);
+    planet.retrograde = sidereal.speed < 0;
+    return planet;
+  });
+  const rahu = planets[planets.length - 1];
+  planets.push(makeSiderealPlanet("Ketu", rahu.siderealLongitude + 180, rahu.tropicalLongitude + 180, 0, ayanamsaValue));
+  const siderealPlanets = {} as Record<SiderealPlanetName, SiderealPlanet>;
+  for (const p of planets) siderealPlanets[p.name] = p;
+  return { siderealPlanets } as unknown as Kundli;
+}
