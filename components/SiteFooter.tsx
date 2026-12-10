@@ -11,6 +11,7 @@ const LINKS: [string, string][] = [
   ["/horoscope", "Daily Rashifal"],
   ["/numerology", "Numerology"],
   ["/tarot", "Tarot"],
+  ["/horoscope/outlook", "Monthly and yearly rashifal"],
   ["/panchang", "Panchang for any date"],
   ["/about", "About and privacy"],
 ];

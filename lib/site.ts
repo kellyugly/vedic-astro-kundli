@@ -27,6 +27,10 @@ export const PAGES: Record<string, { title: string; description: string }> = {
     title: "Panchang for any date",
     description: "Tithi, nakshatra, yoga, karana, sunrise, sunset, Rahu Kaal and Abhijit Muhurat for any date, in English, Hindi, Marathi and Kannada.",
   },
+  "/horoscope/outlook": {
+    title: "Monthly and yearly rashifal by Moon sign",
+    description: "A day-by-day calendar for the month and a whole-year outlook for each Moon sign, from real planet transits (Gochara) by Hindu Vedic astrology.",
+  },
   "/get-app": {
     title: "Get the Vedic Astro Android app",
     description: "Download the free app: kundli, marriage matching, daily rashifal, numerology and tarot in English, Hindi, Marathi and Kannada.",

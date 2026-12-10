@@ -22,6 +22,7 @@ const nextConfig: NextConfig = {
      make sure those files are traced into server output. */
   outputFileTracingIncludes: {
     "/api/timezone": ["./node_modules/geo-tz/data/**/*"],
+    "/api/rashifal": ["./ephe/**/*", "./node_modules/sweph/prebuilds/**/*"],
     "/api/day": ["./ephe/**/*", "./node_modules/sweph/prebuilds/**/*"],
     "/api/kundli": ["./node_modules/geo-tz/data/**/*", "./ephe/**/*", "./node_modules/sweph/prebuilds/**/*"],
     "/api/match": ["./node_modules/geo-tz/data/**/*", "./ephe/**/*", "./node_modules/sweph/prebuilds/**/*"],

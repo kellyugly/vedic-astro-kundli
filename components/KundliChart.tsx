@@ -32,7 +32,7 @@
  * ---------------------------------------------------------------------------
  */
 
-import { useState } from "react";
+import { useSyncExternalStore } from "react";
 import { useT } from "@/lib/i18n";
 
 /** A planet to place on the chart. */
@@ -95,6 +95,13 @@ export interface KundliChartProps {
   /** Render the North/South Indian toggle switch. Default true. */
   showToggle?: boolean;
 }
+
+const styleListeners = new Set<() => void>();
+const subscribeStyle = (notify: () => void) => { styleListeners.add(notify); return () => styleListeners.delete(notify); };
+const readStyle = (): KundliChartStyle | null => {
+  const saved = window.localStorage.getItem("vedic-chart-style");
+  return saved === "north" || saved === "south" ? saved : null;
+};
 
 /** Zodiac sign names, index 0 = Aries. */
 export const ZODIAC_SIGNS: readonly string[] = [
@@ -398,9 +405,9 @@ export function KundliChart({
   onStyleChange,
   showToggle = true,
 }: KundliChartProps) {
-  const { t } = useT();
-  const [internalStyle, setInternalStyle] = useState<KundliChartStyle>(defaultStyle);
-  const style: KundliChartStyle = chartStyle ?? internalStyle;
+  const { t, lang } = useT();
+  const remembered = useSyncExternalStore(subscribeStyle, readStyle, () => null);
+  const style: KundliChartStyle = chartStyle ?? remembered ?? (lang === "kn" ? "south" : defaultStyle);
 
   // Planet labels follow the chosen language.
   const shown = normalizePlanets(planets).map((p) => ({ ...p, name: t(p.name) }));
@@ -408,7 +415,7 @@ export function KundliChart({
   const south = buildSignBuckets(shown, houses, ascendantSignIndex);
 
   function setStyle(next: KundliChartStyle) {
-    if (chartStyle === undefined) setInternalStyle(next);
+    if (chartStyle === undefined) { window.localStorage.setItem("vedic-chart-style", next); styleListeners.forEach((l) => l()); }
     onStyleChange?.(next);
   }
 
