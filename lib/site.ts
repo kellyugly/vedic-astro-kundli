@@ -23,6 +23,10 @@ export const PAGES: Record<string, { title: string; description: string }> = {
     title: "Kundli Matching: full wedding consultation report",
     description: "Complete kundli matching for a couple: 36 Guna Milan, Manglik check, pandit checks, charts, karmic links, numerology and remedies.",
   },
+  "/panchang": {
+    title: "Panchang for any date",
+    description: "Tithi, nakshatra, yoga, karana, sunrise, sunset, Rahu Kaal and Abhijit Muhurat for any date, in English, Hindi, Marathi and Kannada.",
+  },
   "/get-app": {
     title: "Get the Vedic Astro Android app",
     description: "Download the free app: kundli, marriage matching, daily rashifal, numerology and tarot in English, Hindi, Marathi and Kannada.",

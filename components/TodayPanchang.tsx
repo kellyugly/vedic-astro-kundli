@@ -3,6 +3,7 @@
 /** The Panchang at this moment for New Delhi, from the same engine as the birth chart. */
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useT } from "@/lib/i18n";
 import { basicDetails } from "@/lib/insights";
 import type { Kundli } from "@/lib/vedic-math";
@@ -67,6 +68,7 @@ export function TodayPanchang() {
               </div>
             ))}
           </dl>
+          <Link href="/panchang" className="mt-4 inline-flex min-h-11 items-center font-semibold text-orange-800 underline underline-offset-4">{t("Panchang for any date")} →</Link>
         </>
       ) : null}
     </section>

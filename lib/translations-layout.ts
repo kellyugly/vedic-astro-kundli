@@ -51,4 +51,10 @@ export const LAYOUT_TEXT: [string, string, string, string][] = [
   ["If nothing downloads, open this page in Chrome.", "डाउनलोड शुरू न हो तो यह पेज Chrome में खोलें।", "डाउनलोड होत नसेल तर हे पेज Chrome मध्ये उघडा.", "ಡೌನ್‌ಲೋಡ್ ಆಗದಿದ್ದರೆ ಈ ಪೇಜ್ ಅನ್ನು Chrome ನಲ್ಲಿ ತೆರೆಯಿರಿ."],
   ["On an iPhone", "iPhone पर", "iPhone वर", "iPhone ನಲ್ಲಿ"],
   ["The app is for Android only. On an iPhone, open the website in Safari, tap Share, then “Add to Home Screen”.", "ऐप सिर्फ़ Android के लिए है। iPhone पर वेबसाइट Safari में खोलें, Share पर टैप करें, फिर “Add to Home Screen” चुनें।", "ॲप फक्त Android साठी आहे. iPhone वर वेबसाइट Safari मध्ये उघडा, Share वर टॅप करा, मग “Add to Home Screen” निवडा.", "ಆ್ಯಪ್ Android ಗೆ ಮಾತ್ರ. iPhone ನಲ್ಲಿ ವೆಬ್‌ಸೈಟ್ ಅನ್ನು Safari ನಲ್ಲಿ ತೆರೆದು, Share ಒತ್ತಿ, ನಂತರ “Add to Home Screen” ಆರಿಸಿ."],
+  ["Panchang for any date", "किसी भी तारीख का पंचांग", "कोणत्याही तारखेचे पंचांग", "ಯಾವುದೇ ದಿನಾಂಕದ ಪಂಚಾಂಗ"],
+  ["Tithi, nakshatra, yoga, karana and the good and bad timings of the day, for New Delhi. Change the date to look ahead or back.", "नई दिल्ली के लिए तिथि, नक्षत्र, योग, करण और दिन के शुभ-अशुभ समय। आगे या पीछे देखने के लिए तारीख बदलें।", "नवी दिल्लीसाठी तिथी, नक्षत्र, योग, करण आणि दिवसाच्या शुभ-अशुभ वेळा. पुढे किंवा मागे पाहण्यासाठी तारीख बदला.", "ನವದೆಹಲಿಗೆ ತಿಥಿ, ನಕ್ಷತ್ರ, ಯೋಗ, ಕರಣ ಮತ್ತು ದಿನದ ಶುಭ-ಅಶುಭ ಸಮಯ. ಮುಂದೆ ಅಥವಾ ಹಿಂದೆ ನೋಡಲು ದಿನಾಂಕ ಬದಲಿಸಿ."],
+  ["Choose a date", "तारीख चुनें", "तारीख निवडा", "ದಿನಾಂಕ ಆರಿಸಿ"],
+  ["Previous day", "पिछला दिन", "मागचा दिवस", "ಹಿಂದಿನ ದಿನ"],
+  ["Next day", "अगला दिन", "पुढचा दिवस", "ಮುಂದಿನ ದಿನ"],
+  ["Times are Indian Standard Time. Tithi, nakshatra, yoga and karana are read at sunrise, when the Hindu day begins.", "समय भारतीय मानक समय में हैं। तिथि, नक्षत्र, योग और करण सूर्योदय के समय देखे जाते हैं, जब हिंदू दिन शुरू होता है।", "वेळा भारतीय प्रमाणवेळेत आहेत. तिथी, नक्षत्र, योग आणि करण सूर्योदयाच्या वेळी पाहिले जातात, जेव्हा हिंदू दिवस सुरू होतो.", "ಸಮಯ ಭಾರತೀಯ ಪ್ರಮಾಣಿತ ಸಮಯದಲ್ಲಿದೆ. ತಿಥಿ, ನಕ್ಷತ್ರ, ಯೋಗ ಮತ್ತು ಕರಣವನ್ನು ಸೂರ್ಯೋದಯದಲ್ಲಿ, ಹಿಂದೂ ದಿನ ಆರಂಭವಾಗುವಾಗ ನೋಡಲಾಗುತ್ತದೆ."],
 ];
