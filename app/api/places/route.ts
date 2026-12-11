@@ -63,12 +63,18 @@ export async function GET(request: NextRequest): Promise<Response> {
   }
 
   try {
-    const params = new URLSearchParams({ q, format: "geojson", addressdetails: "1", limit: String(limit + 4), "accept-language": "en" });
-    const response = await fetch(`${NOMINATIM}?${params}`, { headers: { "User-Agent": AGENT }, signal: AbortSignal.timeout(8000) });
-    if (!response.ok) throw new Error(String(response.status));
-    const data = (await response.json()) as { features?: NominatimFeature[] };
-    let features = Array.isArray(data.features) ? data.features : [];
-    if (tag === "place") features = features.filter((f) => f.properties.category === "place");
+    // Nominatim wants whole words, so a half-typed second part ("dhapti, kand") is dropped if it finds nothing.
+    const attempts = [...new Set([q, q.split(",")[0].trim()])].filter((x) => x.length >= 2);
+    let features: NominatimFeature[] = [];
+    for (const attempt of attempts) {
+      const params = new URLSearchParams({ q: attempt, format: "geojson", addressdetails: "1", limit: String(limit + 4), "accept-language": "en" });
+      const response = await fetch(`${NOMINATIM}?${params}`, { headers: { "User-Agent": AGENT }, signal: AbortSignal.timeout(8000) });
+      if (!response.ok) throw new Error(String(response.status));
+      const data = (await response.json()) as { features?: NominatimFeature[] };
+      features = Array.isArray(data.features) ? data.features : [];
+      if (tag === "place") features = features.filter((f) => f.properties.category === "place");
+      if (features.length) break;
+    }
     return Response.json({ type: "FeatureCollection", features: features.slice(0, limit).map(toPhoton) }, { headers: CACHE });
   } catch {
     return Response.json({ error: "Place search is busy right now. Try again in a moment, or use Pick on Map." }, { status: 502 });
