@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { useT } from "@/lib/i18n";
+import { fetchSteady } from "@/lib/friendly";
 import type { Rating } from "@/lib/horoscope";
 
 const RASHI = ["Mesha", "Vrishabha", "Mithuna", "Karka", "Simha", "Kanya", "Tula", "Vrishchika", "Dhanu", "Makara", "Kumbha", "Meena"];
@@ -45,7 +46,7 @@ export default function Outlook() {
     const from = mode === "month" ? `${ym}-01` : `${y}-01-01`;
     const days = mode === "month" ? monthLength(ym) : (y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0) ? 366 : 365);
     const abort = new AbortController();
-    fetch(`/api/rashifal?rashi=${rashi}&from=${from}&days=${days}`, { signal: abort.signal })
+    fetchSteady(`/api/rashifal?rashi=${rashi}&from=${from}&days=${days}`, { signal: abort.signal })
       .then(async (r) => { if (!r.ok) throw new Error(); setData(await r.json()); })
       .catch(() => { if (!abort.signal.aborted) setData("error"); });
     return () => abort.abort();

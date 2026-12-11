@@ -7,6 +7,7 @@
 import { useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { useT } from "@/lib/i18n";
+import { fetchSteady, friendlyMessage } from "@/lib/friendly";
 import { useStored } from "@/lib/match-store";
 import { HEADINGS, READINGS } from "@/lib/consultations-i18n";
 import { FAMILY_CHECKLIST, panditChecks } from "@/lib/pandit";
@@ -909,7 +910,7 @@ export function MatchExperience() {
     }
     setLoading(true);
     try {
-      const response = await fetch("/api/match", {
+      const response = await fetchSteady("/api/match", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ boy: personPayload(boy), girl: personPayload(girl) }),
@@ -927,7 +928,7 @@ export function MatchExperience() {
       setEditing(false);
       window.scrollTo({ top: 0 });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong.");
+      setError(friendlyMessage(err));
     } finally {
       setLoading(false);
     }

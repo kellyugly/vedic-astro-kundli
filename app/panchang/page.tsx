@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useT } from "@/lib/i18n";
+import { fetchSteady } from "@/lib/friendly";
 import { basicDetails } from "@/lib/insights";
 import { dateInWords } from "@/lib/format-date";
 import type { Kundli } from "@/lib/vedic-math";
@@ -34,10 +35,10 @@ export default function PanchangPage() {
     const abort = new AbortController();
     (async () => {
       try {
-        const dayResponse = await fetch(`/api/day?date=${day}`, { signal: abort.signal });
+        const dayResponse = await fetchSteady(`/api/day?date=${day}`, { signal: abort.signal });
         if (!dayResponse.ok) throw new Error("day");
         const times = (await dayResponse.json()) as Times;
-        const sky = await fetch("/api/kundli", {
+        const sky = await fetchSteady("/api/kundli", {
           method: "POST",
           signal: abort.signal,
           headers: { "Content-Type": "application/json" },

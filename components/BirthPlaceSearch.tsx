@@ -25,6 +25,7 @@
  */
 
 import { useT } from "@/lib/i18n";
+import { fetchSteady, friendlyMessage } from "@/lib/friendly";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 import { PrecisionMap } from "@/components/PrecisionMap";
@@ -421,7 +422,7 @@ export async function searchPhotonPlaces(
   if (options.osmTag) params.set("osm_tag", options.osmTag);
 
   const fetchFeatures = async (p: URLSearchParams): Promise<PhotonFeature[]> => {
-    const response = await fetch(`${endpoint}?${p.toString()}`, {
+    const response = await fetchSteady(`${endpoint}?${p.toString()}`, {
       signal: options.signal,
       headers: { Accept: "application/json" },
     });
@@ -504,7 +505,7 @@ async function fetchTimezoneForCoordinates(
   endpoint: string,
   signal?: AbortSignal,
 ): Promise<Partial<BirthPlace>> {
-  const response = await fetch(
+  const response = await fetchSteady(
     `${endpoint}?lat=${encodeURIComponent(String(latitude))}&lon=${encodeURIComponent(String(longitude))}`,
     { signal, headers: { Accept: "application/json" } },
   );
@@ -623,7 +624,7 @@ export function BirthPlaceSearch({
           if (err instanceof Error && err.name === "AbortError") return;
           if (requestId !== requestIdRef.current) return;
           setResults([]);
-          setError(err instanceof Error ? err.message : "Place search failed.");
+          setError(friendlyMessage(err, "Place search is busy right now. Try again in a moment, or use Pick on Map."));
           setOpen(true);
         })
         .finally(() => {

@@ -5,6 +5,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useT } from "@/lib/i18n";
+import { fetchSteady } from "@/lib/friendly";
 import { basicDetails } from "@/lib/insights";
 import type { Kundli } from "@/lib/vedic-math";
 
@@ -24,7 +25,7 @@ export function TodayPanchang() {
     // Current date and time in India, whatever the visitor's own time zone is.
     const [date, time] = new Date().toLocaleString("sv-SE", { timeZone: "Asia/Kolkata" }).split(" ");
     const hhmm = time.slice(0, 5);
-    fetch("/api/kundli", {
+    fetchSteady("/api/kundli", {
       method: "POST",
       signal: abort.signal,
       headers: { "Content-Type": "application/json" },

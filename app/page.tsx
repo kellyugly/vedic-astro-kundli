@@ -9,6 +9,7 @@ import { BirthPlaceSearch, type BirthPlace } from "@/components/BirthPlaceSearch
 import { TodayPanchang } from "@/components/TodayPanchang";
 import type { BirthRecord } from "@/lib/birth-record";
 import { useT } from "@/lib/i18n";
+import { fetchSteady, friendlyMessage } from "@/lib/friendly";
 import { dateInWords } from "@/lib/format-date";
 import { WhatsAppShare } from "@/components/ShareButtons";
 import { AppDownload } from "@/components/AppDownload";
@@ -70,7 +71,7 @@ export default function Home() {
     setLoading(true);
     try {
       // `time` is local time at the birth place; the server resolves the time zone from the coordinates.
-      const response = await fetch("/api/kundli", {
+      const response = await fetchSteady("/api/kundli", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -90,7 +91,7 @@ export default function Home() {
       setResult({ kundli: payload.kundli ?? payload, birth: payload.birth ?? null });
     } catch (err) {
       setResult(null);
-      setError(err instanceof Error ? err.message : "Something went wrong.");
+      setError(friendlyMessage(err));
     } finally {
       setLoading(false);
     }

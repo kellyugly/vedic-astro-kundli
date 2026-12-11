@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { useT } from "@/lib/i18n";
+import { fetchSteady } from "@/lib/friendly";
 import { MOON_DAY, dayReading } from "@/lib/horoscope";
 import { PLANET_REMEDY } from "@/lib/insights";
 import { taraName } from "@/lib/gun-milan";
@@ -47,11 +48,11 @@ interface Times {
 type Sky = { times: Times; morning: Kundli; night: Kundli } | "error";
 
 async function load(date: string, signal: AbortSignal): Promise<Exclude<Sky, "error">> {
-  const day = await fetch(`/api/day?date=${date}`, { signal });
+  const day = await fetchSteady(`/api/day?date=${date}`, { signal });
   if (!day.ok) throw new Error("day");
   const times = (await day.json()) as Times;
   const at = async (time: string) => {
-    const response = await fetch("/api/kundli", {
+    const response = await fetchSteady("/api/kundli", {
       method: "POST",
       signal,
       headers: { "Content-Type": "application/json" },
