@@ -163,7 +163,7 @@ export interface BirthPlaceSearchProps {
   disabled?: boolean;
   /** Required field. */
   required?: boolean;
-  /** Photon endpoint override (default https://photon.komoot.io/api/). */
+  /** Place search endpoint override (default /api/places, which asks Photon and falls back to Nominatim). */
   endpoint?: string;
   /** Our timezone API endpoint override (default /api/timezone). */
   timezoneEndpoint?: string;
@@ -173,7 +173,7 @@ export interface BirthPlaceSearchProps {
   autoTimezone?: boolean;
 }
 
-const PHOTON_ENDPOINT = "https://photon.komoot.io/api/";
+const PHOTON_ENDPOINT = "/api/places";
 const TIMEZONE_ENDPOINT = "/api/timezone";
 const DEFAULT_LIMIT = 8;
 const DEFAULT_MIN_LENGTH = 2;
@@ -425,7 +425,7 @@ export async function searchPhotonPlaces(
       signal: options.signal,
       headers: { Accept: "application/json" },
     });
-    if (!response.ok) throw new Error(`Place search failed (${response.status}).`);
+    if (!response.ok) throw new Error("Place search is busy right now. Try again in a moment, or use Pick on Map.");
     const data = (await response.json()) as PhotonResponse;
     return Array.isArray(data.features) ? data.features : [];
   };
