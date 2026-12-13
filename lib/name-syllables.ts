@@ -1,0 +1,33 @@
+/**
+ * The four naming syllables (akshara) of each of the 27 nakshatras, one for each pada, in Latin,
+ * Devanagari (Hindi, Marathi) and Kannada letters. Ashwini first.
+ */
+export const SYLLABLES: { latin: string[]; deva: string[]; kannada: string[] }[] = [
+  { latin: ["Chu", "Che", "Cho", "La"], deva: ["चू", "चे", "चो", "ला"], kannada: ["ಚು", "ಚೇ", "ಚೋ", "ಲಾ"] },
+  { latin: ["Li", "Lu", "Le", "Lo"], deva: ["ली", "लू", "ले", "लो"], kannada: ["ಲೀ", "ಲೂ", "ಲೇ", "ಲೋ"] },
+  { latin: ["A", "I", "U", "E"], deva: ["अ", "ई", "ऊ", "ए"], kannada: ["ಅ", "ಈ", "ಊ", "ಏ"] },
+  { latin: ["O", "Va", "Vi", "Vu"], deva: ["ओ", "वा", "वी", "वू"], kannada: ["ಓ", "ವಾ", "ವೀ", "ವೂ"] },
+  { latin: ["Ve", "Vo", "Ka", "Ki"], deva: ["वे", "वो", "का", "की"], kannada: ["ವೇ", "ವೋ", "ಕಾ", "ಕೀ"] },
+  { latin: ["Ku", "Gha", "Ng", "Chha"], deva: ["कू", "घ", "ङ", "छ"], kannada: ["ಕೂ", "ಘ", "ಙ", "ಛ"] },
+  { latin: ["Ke", "Ko", "Ha", "Hi"], deva: ["के", "को", "हा", "ही"], kannada: ["ಕೇ", "ಕೋ", "ಹಾ", "ಹೀ"] },
+  { latin: ["Hu", "He", "Ho", "Da"], deva: ["हू", "हे", "हो", "ड"], kannada: ["ಹೂ", "ಹೇ", "ಹೋ", "ಡ"] },
+  { latin: ["Di", "Du", "De", "Do"], deva: ["डी", "डू", "डे", "डो"], kannada: ["ಡೀ", "ಡೂ", "ಡೇ", "ಡೋ"] },
+  { latin: ["Ma", "Mi", "Mu", "Me"], deva: ["मा", "मी", "मू", "मे"], kannada: ["ಮಾ", "ಮೀ", "ಮೂ", "ಮೇ"] },
+  { latin: ["Mo", "Ta", "Ti", "Tu"], deva: ["मो", "टा", "टी", "टू"], kannada: ["ಮೋ", "ಟಾ", "ಟೀ", "ಟೂ"] },
+  { latin: ["Te", "To", "Pa", "Pi"], deva: ["टे", "टो", "पा", "पी"], kannada: ["ಟೇ", "ಟೋ", "ಪಾ", "ಪೀ"] },
+  { latin: ["Pu", "Sha", "Na", "Tha"], deva: ["पू", "ष", "ण", "ठ"], kannada: ["ಪೂ", "ಷ", "ಣ", "ಠ"] },
+  { latin: ["Pe", "Po", "Ra", "Ri"], deva: ["पे", "पो", "रा", "री"], kannada: ["ಪೇ", "ಪೋ", "ರಾ", "ರೀ"] },
+  { latin: ["Ru", "Re", "Ro", "Ta"], deva: ["रू", "रे", "रो", "ता"], kannada: ["ರೂ", "ರೇ", "ರೋ", "ತಾ"] },
+  { latin: ["Ti", "Tu", "Te", "To"], deva: ["ती", "तू", "ते", "तो"], kannada: ["ತೀ", "ತೂ", "ತೇ", "ತೋ"] },
+  { latin: ["Na", "Ni", "Nu", "Ne"], deva: ["ना", "नी", "नू", "ने"], kannada: ["ನಾ", "ನೀ", "ನೂ", "ನೇ"] },
+  { latin: ["No", "Ya", "Yi", "Yu"], deva: ["नो", "या", "यी", "यू"], kannada: ["ನೋ", "ಯಾ", "ಯೀ", "ಯೂ"] },
+  { latin: ["Ye", "Yo", "Bha", "Bhi"], deva: ["ये", "यो", "भा", "भी"], kannada: ["ಯೇ", "ಯೋ", "ಭಾ", "ಭೀ"] },
+  { latin: ["Bhu", "Dha", "Pha", "Dha"], deva: ["भू", "धा", "फा", "ढा"], kannada: ["ಭೂ", "ಧಾ", "ಫಾ", "ಢಾ"] },
+  { latin: ["Bhe", "Bho", "Ja", "Ji"], deva: ["भे", "भो", "जा", "जी"], kannada: ["ಭೇ", "ಭೋ", "ಜಾ", "ಜೀ"] },
+  { latin: ["Khi", "Khu", "Khe", "Kho"], deva: ["खी", "खू", "खे", "खो"], kannada: ["ಖೀ", "ಖೂ", "ಖೇ", "ಖೋ"] },
+  { latin: ["Ga", "Gi", "Gu", "Ge"], deva: ["गा", "गी", "गू", "गे"], kannada: ["ಗಾ", "ಗೀ", "ಗೂ", "ಗೇ"] },
+  { latin: ["Go", "Sa", "Si", "Su"], deva: ["गो", "सा", "सी", "सू"], kannada: ["ಗೋ", "ಸಾ", "ಸೀ", "ಸೂ"] },
+  { latin: ["Se", "So", "Da", "Di"], deva: ["से", "सो", "दा", "दी"], kannada: ["ಸೇ", "ಸೋ", "ದಾ", "ದೀ"] },
+  { latin: ["Du", "Tha", "Jha", "Na"], deva: ["दू", "थ", "झ", "ञ"], kannada: ["ದೂ", "ಥ", "ಝ", "ಞ"] },
+  { latin: ["De", "Do", "Cha", "Chi"], deva: ["दे", "दो", "चा", "ची"], kannada: ["ದೇ", "ದೋ", "ಚಾ", "ಚೀ"] },
+];

@@ -31,6 +31,18 @@ export const PAGES: Record<string, { title: string; description: string }> = {
     title: "Monthly and yearly rashifal by Moon sign",
     description: "A day-by-day calendar for the month and a whole-year outlook for each Moon sign, from real planet transits (Gochara) by Hindu Vedic astrology.",
   },
+  "/muhurat": {
+    title: "Muhurat finder for wedding, house entry and vehicle",
+    description: "Auspicious days for a wedding, griha pravesh or a new vehicle from the Panchang: tithi, nakshatra, weekday, yoga and Bhadra, with the best time of day.",
+  },
+  "/baby-names": {
+    title: "Baby names by birth star (nakshatra)",
+    description: "Find the starting syllable for your baby's name from the Moon's nakshatra and pada at birth, in English, Hindi, Marathi and Kannada.",
+  },
+  "/vastu": {
+    title: "Vastu Shastra room guide",
+    description: "Where each room of a home fits best by Vastu Shastra, what to avoid and simple fixes: entrance, kitchen, bedroom, puja room and more.",
+  },
   "/get-app": {
     title: "Get the Vedic Astro Android app",
     description: "Download the free app: kundli, marriage matching, daily rashifal, numerology and tarot in English, Hindi, Marathi and Kannada.",

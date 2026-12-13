@@ -30,6 +30,10 @@ const SERVICES: [string, string, string, string][] = [
   ["/horoscope", "☀︎", "Daily Rashifal", "Your Moon sign, day by day, with today's good and bad timings."],
   ["/numerology", "№", "Numerology", "What your birth date and name numbers say about you."],
   ["/tarot", "☾", "Tarot", "Draw cards for a question and read their meaning."],
+  ["/muhurat", "◷", "Muhurat", "Good days for a wedding, house entry or a new vehicle."],
+  ["/baby-names", "☺", "Baby names", "Starting sounds for your baby's name, from the birth star."],
+  ["/vastu", "⌂", "Vastu Shastra", "Best place, things to avoid and simple fixes for each room."],
+  ["/panchang", "◑", "Panchang", "Panchang, tithi, nakshatra and timings for any date."],
 ];
 
 const STEPS: [string, string][] = [
@@ -154,6 +158,10 @@ export default function Home() {
             <div className="mx-auto mb-6 max-w-[460px] text-[#6d1f2b]">
               <KundliChart planets={result.kundli.planets.filter((p) => !["Uranus", "Neptune", "Pluto"].includes(p.name))} ascendantSignIndex={result.kundli.ascendant.signIndex} size={460} title="Kundli" />
             </div>
+            <button type="button" onClick={() => { document.querySelectorAll<HTMLDetailsElement>("main details").forEach((d) => (d.open = true)); window.print(); }}
+              className="mb-4 min-h-11 rounded-full border border-[#6d1f2b] px-5 text-sm font-semibold text-[#6d1f2b] hover:bg-orange-50 print:hidden">
+              {t("Print / Save PDF")}
+            </button>
             <KundliDetails kundli={result.kundli} name={result.birth?.name ?? ""} birthDate={result.birth?.date ?? null} timeKnown={Boolean(result.birth?.time)} />
           </section>
         ) : null}

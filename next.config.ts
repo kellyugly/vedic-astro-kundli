@@ -23,6 +23,7 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/api/timezone": ["./node_modules/geo-tz/data/**/*"],
     "/api/rashifal": ["./ephe/**/*", "./node_modules/sweph/prebuilds/**/*"],
+    "/api/muhurat": ["./ephe/**/*", "./node_modules/sweph/prebuilds/**/*"],
     "/api/day": ["./ephe/**/*", "./node_modules/sweph/prebuilds/**/*"],
     "/api/kundli": ["./node_modules/geo-tz/data/**/*", "./ephe/**/*", "./node_modules/sweph/prebuilds/**/*"],
     "/api/match": ["./node_modules/geo-tz/data/**/*", "./ephe/**/*", "./node_modules/sweph/prebuilds/**/*"],

@@ -12,6 +12,9 @@ const LINKS: [string, string][] = [
   ["/numerology", "Numerology"],
   ["/tarot", "Tarot"],
   ["/horoscope/outlook", "Monthly and yearly rashifal"],
+  ["/muhurat", "Muhurat finder"],
+  ["/baby-names", "Baby names"],
+  ["/vastu", "Vastu Shastra"],
   ["/panchang", "Panchang for any date"],
   ["/about", "About and privacy"],
 ];
