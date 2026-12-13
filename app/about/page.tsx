@@ -6,8 +6,8 @@ const SECTIONS: [string, string][] = [
   ["How the calculations are made", "Planet positions come from the Swiss Ephemeris, the data used by professional astronomy software. We use the Lahiri (Chitra Paksha) ayanamsa, whole-sign houses and the mean lunar node."],
   ["What astrology can and cannot tell you", "Astrology, numerology and tarot describe tendencies. They are not proven to predict events, and they are not medical, legal or financial advice. The decision is always yours."],
   ["Where astrologers differ", "Schools differ on some rules, such as which Manglik cancellations apply. We show the rule we used so your astrologer can check it."],
-  ["Your privacy", "Your birth details are used to calculate your chart and are not saved by this site. While you move between pages they are kept only in your browser's memory and disappear when you refresh. We do not ask you to sign up."],
-  ["Services we use", "Place search uses the public Photon service and maps use OpenStreetMap, so the place you type is sent to them. Our hosting provider may keep standard technical logs."],
+  ["Your privacy", "Your birth details are used to calculate your chart and are not saved by this site. While you move between pages they are kept only in your browser's memory and disappear when you refresh. We do not ask you to sign up. We count visits with Vercel Analytics, which uses no cookies and never sees your birth details."],
+  ["Services we use", "Place search runs through our server, which asks the public Photon and OpenStreetMap services, so the place you type is sent to them. Our hosting provider may keep standard technical logs."],
   ["Open source", "The code is public under the AGPL-3.0 licence."],
 ];
 
