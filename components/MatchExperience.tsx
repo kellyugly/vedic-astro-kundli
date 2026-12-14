@@ -713,6 +713,19 @@ function FitSection({ report }: { report: Report }) {
         <span className="text-sm text-stone-700">{t("{s} support, {n} neutral, {c} need care", { s: fit.support, n: fit.neutral, c: fit.care })}</span>
       </div>
       {missing ? <p className="mt-3 rounded-lg bg-amber-100 p-3 text-sm text-amber-900">{t("Birth time is missing for one partner, so their houses cannot be read; only Venus and the Navamsa signs are used for them.")}</p> : null}
+      <details className="mt-4 rounded-2xl border border-[#d9c7a0] bg-white/70 p-4 text-sm leading-6 text-stone-700">
+        <summary className="cursor-pointer font-semibold text-stone-900">{t("How this is calculated")}</summary>
+        <ul className="mt-2 flex list-disc flex-col gap-2 pl-5">
+          {[
+            "The 7th house: its ruler's strength and house, planets in it, the protecting look of Jupiter and the pressure of Saturn or Mars, and its Ashtakavarga points. These are the standard Parashari rules for marriage.",
+            "Venus is the planet of love: its strength, house, company and Ashtakavarga points.",
+            "The Darakaraka, the planet with the lowest degree, stands for the spouse in Jaimini astrology: its strength and house.",
+            "The Navamsa (D9) shows how lasting a marriage is: the 7th lord and Venus in D9, and vargottama.",
+            "Gunas, Mangal Dosha, rising-sign lords, links and running periods use the same rules as the rest of this report. Joint marriage windows are the main and sub-periods of the rulers of the 2nd, 7th and 11th houses, Venus, Jupiter and planets in the 7th, where both charts overlap in the next 10 years.",
+            "Each factor is marked Supports, Neutral or Needs care by its own rules. The label at the top is only a tally of those marks: Strong fit when the supports lead the needs-care by 5 or more, Good fit by 2 to 4, Mixed fit within 1, and Needs care when behind by 2 or more. No classical text gives one number for a marriage, so this tally is our own simple summary: read the individual factors, which follow the classical rules, more than the label.",
+          ].map((text) => <li key={text}>{t(text)}</li>)}
+        </ul>
+      </details>
       <ul className="mt-4 grid gap-3 md:grid-cols-2">
         {fit.factors.map((f, i) => (
           <li key={i} className="break-inside-avoid rounded-2xl border border-[#d9c7a0] bg-white/70 p-4">

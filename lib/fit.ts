@@ -5,6 +5,7 @@
  */
 
 import { dignity, houseOf, vimshottari } from "./insights.ts";
+import { ashtakavarga, type AvPlanet } from "./ashtakavarga.ts";
 import { naturalRelation, rashiLord } from "./gun-milan.ts";
 import { weaknessCancelled, type Line } from "./chart-insights.ts";
 import { karmicLinks, partnershipLinks } from "./connection.ts";
@@ -40,6 +41,7 @@ const MALEFICS: SiderealPlanetName[] = ["Saturn", "Mars", "Rahu", "Ketu", "Sun"]
 const strong = (d: string) => d.startsWith("Exalted") || d.startsWith("Own");
 const weak = (d: string) => d.startsWith("Debilitated");
 const toneOf = (points: number, up = 2): Tone => (points >= up ? "support" : points <= -up ? "care" : "neutral");
+const AV_NAMES = ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn"];
 const NOTHING: Line = { text: "Nothing stands out for or against here." };
 
 /** The planets whose periods favour marriage: rulers of the 2nd, 7th and 11th, Venus, Jupiter and planets in the 7th. */
@@ -71,6 +73,14 @@ function personFactors(k: Kundli, name: string, timeKnown: boolean): Factor[] {
   const d9 = (planet: SiderealPlanetName) => p[planet].navamsa.d9SignIndex;
   const factors: Factor[] = [];
   const v = { n: name };
+  const av = ashtakavarga(k);
+  /** Standard Ashtakavarga reading: a planet with 5 or more of 8 points in its sign is strong, 2 or fewer is weak. */
+  const bindus = (planet: AvPlanet, lines: Line[]) => {
+    const n = av.bhinna[planet][p[planet].signIndex];
+    if (n >= 5) { lines.push({ text: "{p} holds {n} of 8 Ashtakavarga points in its sign: strong.", values: { p: planet, n } }); return 1; }
+    if (n <= 2) { lines.push({ text: "{p} holds {n} of 8 Ashtakavarga points in its sign: weak.", values: { p: planet, n } }); return -1; }
+    return 0;
+  };
 
   /* 1. The 7th house */
   if (timeKnown) {
@@ -93,6 +103,11 @@ function personFactors(k: Kundli, name: string, timeKnown: boolean): Factor[] {
     const at = (x: SiderealPlanetName) => houseOf(k, p[x].signIndex);
     if ([1, 3, 11].includes(at("Jupiter"))) { lines.push({ text: "Jupiter looks at the 7th house and protects it." }); points += 1; }
     if ([5, 1, 10].includes(at("Saturn")) || [4, 1, 12].includes(at("Mars"))) { lines.push({ text: "Saturn or Mars looks at the 7th house and adds pressure." }); points -= 1; }
+    // Sarva Ashtakavarga: the 7th house holds 28 points on average.
+    const sarva = av.sarva[sign7];
+    if (sarva >= 30) { lines.push({ text: "The 7th house holds {n} Ashtakavarga points (the average is 28): strong support.", values: { n: sarva } }); points += 1; }
+    if (sarva <= 24) { lines.push({ text: "The 7th house holds {n} Ashtakavarga points (the average is 28): little support.", values: { n: sarva } }); points -= 1; }
+    if ((AV_NAMES as string[]).includes(lord)) points += bindus(lord as AvPlanet, lines);
     factors.push({ title: "{n}: the 7th house of marriage", titleValues: v, tone: toneOf(points), lines: lines.length ? lines : [NOTHING] });
   }
 
@@ -108,6 +123,7 @@ function personFactors(k: Kundli, name: string, timeKnown: boolean): Factor[] {
       if (["Saturn", "Rahu", "Ketu", "Mars"].includes(x)) { lines.push({ text: "Venus is with {p}, which adds strain.", values: { p: x } }); points -= 1; }
       if (x === "Jupiter" || x === "Mercury") { lines.push({ text: "Venus is with {p}, which supports it.", values: { p: x } }); points += 1; }
     }
+    points += bindus("Venus", lines);
     factors.push({ title: "{n}: Venus, the planet of love", titleValues: v, tone: toneOf(points, 1), lines: lines.length ? lines : [NOTHING] });
   }
 
