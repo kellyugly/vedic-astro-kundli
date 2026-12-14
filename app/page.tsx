@@ -9,6 +9,7 @@ import { BirthPlaceSearch, type BirthPlace } from "@/components/BirthPlaceSearch
 import { TodayPanchang } from "@/components/TodayPanchang";
 import type { BirthRecord } from "@/lib/birth-record";
 import { useT } from "@/lib/i18n";
+import { logEvent } from "@/lib/analytics";
 import { fetchSteady, friendlyMessage } from "@/lib/friendly";
 import { dateInWords } from "@/lib/format-date";
 import { WhatsAppShare } from "@/components/ShareButtons";
@@ -93,6 +94,7 @@ export default function Home() {
       const payload = (await response.json()) as KundliApiResponse;
       if (!response.ok) throw new Error(payload.error ?? `Request failed with status ${response.status}.`);
       setResult({ kundli: payload.kundli ?? payload, birth: payload.birth ?? null });
+      logEvent("kundli_made", { language: lang, birth_time: form.time ? "given" : "missing" });
     } catch (err) {
       setResult(null);
       setError(friendlyMessage(err));
@@ -162,7 +164,7 @@ export default function Home() {
               className="mb-4 min-h-11 rounded-full border border-[#6d1f2b] px-5 text-sm font-semibold text-[#6d1f2b] hover:bg-orange-50 print:hidden">
               {t("Print / Save PDF")}
             </button>
-            <KundliDetails kundli={result.kundli} name={result.birth?.name ?? ""} birthDate={result.birth?.date ?? null} timeKnown={Boolean(result.birth?.time)} />
+            <KundliDetails kundli={result.kundli} name={result.birth?.name ?? ""} birthDate={result.birth?.date ?? null} timeKnown={Boolean(result.birth?.time)} tzMinutes={result.birth?.timezoneOffsetMinutes ?? null} />
           </section>
         ) : null}
 

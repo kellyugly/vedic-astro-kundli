@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSyncExternalStore } from "react";
 import { WhatsAppShare } from "@/components/ShareButtons";
 import { useT } from "@/lib/i18n";
+import { logEvent } from "@/lib/analytics";
 
 const STEPS = [
   "Tap “Download the app”.",
@@ -27,7 +28,7 @@ export default function GetApp() {
         {inApp ? (
           <p className="mt-5 rounded-xl bg-orange-50 p-3 font-semibold text-stone-800">{t("You are already using the app.")}</p>
         ) : (
-          <a href="/vedic-astro.apk" download
+          <a href="/vedic-astro.apk" download onClick={() => logEvent("apk_download")}
             className="mt-5 flex min-h-12 items-center justify-center rounded-full bg-gradient-to-r from-orange-500 to-orange-600 px-6 text-base font-semibold text-white shadow hover:brightness-110">
             {t("Download the app")}
           </a>

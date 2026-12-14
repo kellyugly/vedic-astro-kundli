@@ -16,6 +16,7 @@ const LINKS: [string, string][] = [
   ["/baby-names", "Baby names"],
   ["/vastu", "Vastu Shastra"],
   ["/panchang", "Panchang for any date"],
+  ["/how-we-calculate", "How we calculate"],
   ["/about", "About and privacy"],
 ];
 

@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LANGUAGES, setLang, useT, type Lang } from "@/lib/i18n";
+import { logEvent } from "@/lib/analytics";
 
 /** [address, full name, short name for the phone bar, symbol] */
 const NAV: [string, string, string, string][] = [
@@ -40,7 +41,7 @@ export function SiteHeader() {
           </nav>
           <label className="text-sm">
             <span className="sr-only">{t("Language")}</span>
-            <select value={lang} onChange={(e) => setLang(e.target.value as Lang)}
+            <select value={lang} onChange={(e) => { setLang(e.target.value as Lang); logEvent("language_changed", { language: e.target.value }); }}
               className="min-h-11 rounded-full border border-orange-200 bg-white px-3 text-stone-900">
               {LANGUAGES.map(([code, label]) => <option key={code} value={code}>{label}</option>)}
             </select>

@@ -5,6 +5,7 @@
 import { useState } from "react";
 import { useT } from "@/lib/i18n";
 import { MarriageInsights, YogaList } from "@/components/ChartInsights";
+import { AshtakavargaBlock, VarshphalBlock } from "@/components/YearAndStrength";
 import { DashaMeaning, KaalSarpMeaning, PastAndPresent, SadeSatiMeaning } from "@/components/Timing";
 import type { ReactNode } from "react";
 import type { Kundli, SiderealPlanetName } from "@/lib/vedic-math";
@@ -60,8 +61,10 @@ function Table({ head, rows }: { head: string[]; rows: (string | number)[][] }) 
   );
 }
 
-export function KundliDetails({ kundli, name, birthDate, timeKnown, inReport = false }: {
+export function KundliDetails({ kundli, name, birthDate, timeKnown, tzMinutes = null, inReport = false }: {
   kundli: Kundli; name: string; birthDate: string | null; timeKnown: boolean;
+  /** The birth place's offset from UTC, for showing the Varshphal moment in local time. */
+  tzMinutes?: number | null;
   /** Inside the matching report: marriage insights are shown above, and everything starts folded. */
   inReport?: boolean;
 }) {
@@ -114,6 +117,10 @@ export function KundliDetails({ kundli, name, birthDate, timeKnown, inReport = f
         />
       </Block>
 
+      <Block title="Ashtakavarga (strength of houses)" hint="How many benefic points each house holds, and which areas of life are strong.">
+        <AshtakavargaBlock kundli={kundli} timeKnown={timeKnown} />
+      </Block>
+
       <Block open={!inReport} title="Yogas (special combinations)" hint="What they are, what each one gives you and when it shows.">
         <YogaList kundli={kundli} timeKnown={timeKnown} />
       </Block>
@@ -146,6 +153,10 @@ export function KundliDetails({ kundli, name, birthDate, timeKnown, inReport = f
             </>
           ) : null}
         </details>
+      </Block>
+
+      <Block title="Varshphal (this year's chart)" hint="The chart of the year that starts on your solar return, with the theme of the year.">
+        <VarshphalBlock kundli={kundli} tzMinutes={tzMinutes} timeKnown={timeKnown} />
       </Block>
 
       <Block open={!inReport && Boolean(inSadeSati)} title="Sade Sati (Saturn's 7½ years)" hint={inSadeSati ? t("Active now: {p} phase until about {d}.", { p: inSadeSati.phase, d: inSadeSati.end }) : "Not active today."}>

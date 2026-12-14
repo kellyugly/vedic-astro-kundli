@@ -7,6 +7,7 @@
 import { useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { useT } from "@/lib/i18n";
+import { logEvent } from "@/lib/analytics";
 import { fetchSteady, friendlyMessage } from "@/lib/friendly";
 import { useStored } from "@/lib/match-store";
 import { HEADINGS, READINGS } from "@/lib/consultations-i18n";
@@ -50,7 +51,7 @@ import {
 
 interface PartnerResult {
   name?: string;
-  birth: { date: string | null; time: string | null; timezone: string | null };
+  birth: { date: string | null; time: string | null; timezone: string | null; timezoneOffsetMinutes?: number };
   kundli: Kundli;
   manglik: ManglikResult;
 }
@@ -248,7 +249,7 @@ function Charts({ report }: { report: Report }) {
               <div className="pb-4"><MarriageInsights kundli={kundli} timeKnown={Boolean(birth.time)} /></div>
             </details>
             <h4 className="mb-3 mt-8 font-semibold text-stone-900">{t("Each Person in Detail")}</h4>
-            <KundliDetails kundli={kundli} name={name} birthDate={birth.date} timeKnown={Boolean(birth.time)} inReport />
+            <KundliDetails kundli={kundli} name={name} birthDate={birth.date} timeKnown={Boolean(birth.time)} tzMinutes={birth.timezoneOffsetMinutes ?? null} inReport />
           </div>
         );
       })}
@@ -865,7 +866,7 @@ function ReportView({ report }: { report: Report }) {
 /* ---------------- Page ---------------- */
 
 export function MatchExperience() {
-  const { t } = useT();
+  const { t, lang } = useT();
   const [boy, storeBoy] = useStored<PersonForm>("match-boy", EMPTY_PERSON);
   const [girl, storeGirl] = useStored<PersonForm>("match-girl", EMPTY_PERSON);
   const [report, setReport] = useStored<Report | null>("match-report", null);
@@ -926,6 +927,7 @@ export function MatchExperience() {
         girlPlace: girl.place?.label ?? "",
       });
       setEditing(false);
+      logEvent("matching_made", { language: lang, score: String(Math.floor(payload.ashtaKoota.totalScore / 6) * 6) });
       window.scrollTo({ top: 0 });
     } catch (err) {
       setError(friendlyMessage(err));

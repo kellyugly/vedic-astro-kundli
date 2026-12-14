@@ -43,6 +43,10 @@ export const PAGES: Record<string, { title: string; description: string }> = {
     title: "Vastu Shastra room guide",
     description: "Where each room of a home fits best by Vastu Shastra, what to avoid and simple fixes: entrance, kitchen, bedroom, puja room and more.",
   },
+  "/how-we-calculate": {
+    title: "How we calculate: the method behind every result",
+    description: "Swiss Ephemeris positions, Lahiri ayanamsa, whole-sign houses, how the 36 Guna Milan was checked, and what is calculation versus interpretation.",
+  },
   "/get-app": {
     title: "Get the Vedic Astro Android app",
     description: "Download the free app: kundli, marriage matching, daily rashifal, numerology and tarot in English, Hindi, Marathi and Kannada.",

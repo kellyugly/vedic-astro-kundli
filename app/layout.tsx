@@ -5,6 +5,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { SkipLink } from "@/components/SkipLink";
 import { PAGES, SITE_URL } from "@/lib/site";
 import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -43,6 +44,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <SiteFooter />
         {/* Counts visits for the owner in Vercel; no cookies, no birth details. */}
         <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );

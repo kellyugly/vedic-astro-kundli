@@ -22,11 +22,12 @@ import { KARMA_ROWS } from "./deep-karma.ts";
 import { LIFE_ROWS } from "./deep-life.ts";
 import { TOOLS_TEXT } from "./translations-tools.ts";
 import { VASTU_ROWS } from "./vastu.ts";
+import { YEAR_ROWS } from "./year-text.ts";
 
 export type Lang = "en" | "hi" | "mr" | "kn";
 
 const TEXT: Record<string, string[]> = { ...BASE };
-for (const [en, ...rest] of [...CHART_TEXT, ...REMEDY_TEXT, ...HOROSCOPE_TEXT, ...NUMEROLOGY_TEXT, ...NUMEROLOGY_MEANING_ROWS, ...TAROT_TEXT, ...ABOUT_TEXT, ...INSIGHT_TEXT, ...DAILY_TEXT, ...LIFE_TEXT, ...LAYOUT_TEXT, ...MARRIAGE_ROWS, ...TIMING_ROWS, ...KARMA_ROWS, ...LIFE_ROWS, ...TOOLS_TEXT, ...VASTU_ROWS]) TEXT[en] = rest;
+for (const [en, ...rest] of [...CHART_TEXT, ...REMEDY_TEXT, ...HOROSCOPE_TEXT, ...NUMEROLOGY_TEXT, ...NUMEROLOGY_MEANING_ROWS, ...TAROT_TEXT, ...ABOUT_TEXT, ...INSIGHT_TEXT, ...DAILY_TEXT, ...LIFE_TEXT, ...LAYOUT_TEXT, ...MARRIAGE_ROWS, ...TIMING_ROWS, ...KARMA_ROWS, ...LIFE_ROWS, ...TOOLS_TEXT, ...VASTU_ROWS, ...YEAR_ROWS]) TEXT[en] = rest;
 
 const COLUMN = { hi: 0, mr: 1, kn: 2 } as const;
 const AND = [" और ", " आणि ", " ಮತ್ತು "];

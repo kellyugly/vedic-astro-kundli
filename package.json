@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",
+    "@vercel/speed-insights": "^2.1.1",
     "geo-tz": "^8.1.11",
     "leaflet": "^1.9.4",
     "lucide-react": "^1.87.0",
