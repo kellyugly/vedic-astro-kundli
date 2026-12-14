@@ -8,6 +8,7 @@ import { useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { useT } from "@/lib/i18n";
 import { logEvent } from "@/lib/analytics";
+import { fitAnalysis, type Tone } from "@/lib/fit";
 import { fetchSteady, friendlyMessage } from "@/lib/friendly";
 import { useStored } from "@/lib/match-store";
 import { HEADINGS, READINGS } from "@/lib/consultations-i18n";
@@ -686,6 +687,47 @@ function Remarriage({ report }: { report: Report }) {
   );
 }
 
+const TONE_CHIP: Record<Tone, [string, string]> = {
+  support: ["Supports", "bg-emerald-100 text-emerald-900"],
+  neutral: ["Neutral", "bg-stone-200 text-stone-800"],
+  care: ["Needs care", "bg-orange-200 text-orange-950"],
+};
+
+/** The marriage fit of the two charts beyond the 36 Gunas. */
+function useFit(report: Report) {
+  const [now] = useState(() => Date.now());
+  const manglik = report.manglik.match;
+  return fitAnalysis(report.boy.kundli, report.girl.kundli, report.boyName, report.girlName,
+    [Boolean(report.boy.birth.time), Boolean(report.girl.birth.time)],
+    { total: report.ashtaKoota.totalScore, verdict: report.ashtaKoota.verdict, manglikFine: manglik.compatible }, now);
+}
+
+function FitSection({ report }: { report: Report }) {
+  const { t } = useT();
+  const fit = useFit(report);
+  const missing = !report.boy.birth.time || !report.girl.birth.time;
+  return (
+    <Section id="fit" title="Structural fit beyond the 36 Gunas" note="The 36 Gunas compare only the two Moons. This section also reads how well each chart supports marriage (7th house, Venus, the spouse indicator and the Navamsa), how the two charts relate, and when both are in a period that favours marriage. The verdict counts how many factors support the marriage and how many need care. It is a structured way to read the charts, not a prediction that a marriage is or is not meant to be.">
+      <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-[#d9c7a0] bg-white p-4">
+        <span className={`rounded-full px-4 py-1.5 font-serif text-lg font-semibold ${fit.verdict === "Strong fit" || fit.verdict === "Good fit" ? "bg-emerald-100 text-emerald-900" : fit.verdict === "Mixed fit" ? "bg-amber-100 text-amber-900" : "bg-orange-200 text-orange-950"}`}>{t(fit.verdict)}</span>
+        <span className="text-sm text-stone-700">{t("{s} support, {n} neutral, {c} need care", { s: fit.support, n: fit.neutral, c: fit.care })}</span>
+      </div>
+      {missing ? <p className="mt-3 rounded-lg bg-amber-100 p-3 text-sm text-amber-900">{t("Birth time is missing for one partner, so their houses cannot be read; only Venus and the Navamsa signs are used for them.")}</p> : null}
+      <ul className="mt-4 grid gap-3 md:grid-cols-2">
+        {fit.factors.map((f, i) => (
+          <li key={i} className="break-inside-avoid rounded-2xl border border-[#d9c7a0] bg-white/70 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="font-semibold text-stone-900">{t(f.title, f.titleValues)}</p>
+              <span className={`rounded-full px-3 py-1 text-xs font-semibold ${TONE_CHIP[f.tone][1]}`}>{t(TONE_CHIP[f.tone][0])}</span>
+            </div>
+            {f.lines.map((line, j) => <p key={j} className="mt-1 text-sm leading-6 text-stone-700">{t(line.text, line.values)}</p>)}
+          </li>
+        ))}
+      </ul>
+    </Section>
+  );
+}
+
 function PanditSection({ report }: { report: Report }) {
   const { t } = useT();
   const [now] = useState(() => Date.now());
@@ -752,6 +794,7 @@ function ReportView({ report }: { report: Report }) {
   const { t, lang } = useT();
   const [tab, setTab] = useState("overview");
   const [now] = useState(() => Date.now());
+  const fit = useFit(report);
   const checks = panditChecks(report.boy.kundli, report.girl.kundli, report.boyName, report.girlName,
     [Boolean(report.boy.birth.time), Boolean(report.girl.birth.time)], now);
   const tabsTop = useRef<HTMLDivElement>(null);
@@ -808,6 +851,7 @@ function ReportView({ report }: { report: Report }) {
           {[
             { tab: "gunas", title: "36 Gunas", value: `${result.totalScore} / 36`, note: t(result.verdict) },
             { tab: "pandit", title: "Manglik", value: match.compatible ? "✓" : "!", note: manglikLine },
+            { tab: "pandit", title: "Chart fit", value: t(fit.verdict), note: t("{s} support, {n} neutral, {c} need care", { s: fit.support, n: fit.neutral, c: fit.care }) },
             { tab: "pandit", title: "Pandit checks", value: `${checks.filter((c) => c.good).length} / ${checks.length}`, note: t("Supportive") },
           ].map((tile) => (
             <button key={tile.title} type="button" onClick={() => openTab(tile.tab)}
@@ -842,6 +886,7 @@ function ReportView({ report }: { report: Report }) {
         <StarProfile report={report} />
       </Panel>
       <Panel id="pandit" tab={tab}>
+        <FitSection report={report} />
         <PanditSection report={report} />
         <ManglikAudit report={report} />
         <Upayas report={report} />
