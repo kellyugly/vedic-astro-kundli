@@ -108,24 +108,49 @@ export const TITHI_CLASS = [
 
 export type Rating = "Supportive" | "Mixed" | "Take care";
 
-const AREAS: { title: string; planets: string[]; text: Record<Rating, string> }[] = [
+export type Band = "Excellent" | "Supportive" | "Mixed" | "Take care" | "Difficult";
+
+const AREAS: { title: string; planets: string[]; text: Record<Band, string> }[] = [
   { title: "Work", planets: ["Sun", "Saturn", "Mercury", "Mars"], text: {
+    Excellent: "A strong day for work: start the important task and ask for what you deserve.",
     Supportive: "Push important work forward and speak to seniors.",
     Mixed: "Steady effort works better than a bold move.",
-    "Take care": "Finish routine tasks and avoid confrontations at work." } },
+    "Take care": "Finish routine tasks and avoid confrontations at work.",
+    Difficult: "Keep a low profile at work today. Check everything twice and do not sign or promise in haste." } },
   { title: "Money", planets: ["Jupiter", "Venus", "Mercury"], text: {
+    Excellent: "Money matters are well supported: a good day for deals, payments and saving.",
     Supportive: "A good time for planned purchases and following up on payments.",
     Mixed: "Spend with a list and check figures twice.",
-    "Take care": "Postpone loans, big spending and speculation." } },
+    "Take care": "Postpone loans, big spending and speculation.",
+    Difficult: "Avoid lending, borrowing and any risky money move today." } },
   { title: "Relationships", planets: ["Venus", "Jupiter"], text: {
+    Excellent: "Close ties are warm and open: a lovely day to say what you feel.",
     Supportive: "Warmth comes easily; share your plans and listen.",
     Mixed: "Be clear and gentle so small things stay small.",
-    "Take care": "Give space and leave difficult talks for another day." } },
+    "Take care": "Give space and leave difficult talks for another day.",
+    Difficult: "Tempers can flare easily. Listen more, speak less and let the day pass." } },
   { title: "Health", planets: ["Sun", "Mars", "Saturn"], text: {
+    Excellent: "Energy and recovery are good: a fine day to exercise and start a healthy habit.",
     Supportive: "Energy is good for exercise and building a habit.",
     Mixed: "Eat on time and do not overstretch.",
-    "Take care": "Rest well, drive carefully and do not ignore discomfort." } },
+    "Take care": "Rest well, drive carefully and do not ignore discomfort.",
+    Difficult: "Go easy: rest, eat light, drive with extra care and see a doctor if something bothers you." } },
 ];
+
+/** The Moon's star is ruled by one of nine planets (the Vimshottari order, repeating); that planet colours the day. */
+export const STAR_LORD = ["Ketu", "Venus", "Sun", "Moon", "Mars", "Rahu", "Jupiter", "Saturn", "Mercury"];
+export const STAR_LORD_FOCUS: Record<string, string> = {
+  Ketu: "The Moon is in a Ketu star: a quiet, inward day. Good for prayer, letting go and finishing old tasks.",
+  Venus: "The Moon is in a Venus star: a day for comfort, affection, beauty and good company.",
+  Sun: "The Moon is in a Sun star: a confident day. Take the lead and speak to people in authority.",
+  Moon: "The Moon is in a Moon star: feelings run high. A good day for family, home and caring for others.",
+  Mars: "The Moon is in a Mars star: plenty of energy. Use it for hard work and exercise, and keep your temper.",
+  Rahu: "The Moon is in a Rahu star: unusual or unexpected turns are possible. Double-check plans and avoid shortcuts.",
+  Jupiter: "The Moon is in a Jupiter star: a wise and generous day. Good for learning, advice and teaching.",
+  Saturn: "The Moon is in a Saturn star: slow and serious. Patience and discipline pay off.",
+  Mercury: "The Moon is in a Mercury star: a sharp mind. Good for talks, paperwork, study and business.",
+};
+const BENEFIC = ["Jupiter", "Venus", "Mercury"];
 
 /** Good Tara numbers from the birth star to the day's Moon star. */
 const GOOD_TARA = new Set([2, 4, 6, 8, 9]);
@@ -140,7 +165,9 @@ export interface DayReading {
   dayLord: { planet: string; theme: string; house: number; result: Result };
   tara: { number: number; quality: Rating } | null;
   transits: Transit[];
-  areas: { title: string; rating: Rating; text: string; favourable: number; total: number }[];
+  areas: { title: string; rating: Rating; text: string; score: number }[];
+  starLord: { planet: string; focus: string };
+  moonWith: string[];
 }
 
 /** `weekday` is 0 for Sunday; `birthStar` is a star index 0–26 or null. */
@@ -166,17 +193,29 @@ export function dayReading(morning: Kundli, night: Kundli, rashi: number, weekda
     tara = { number, quality: GOOD_TARA.has(number) ? "Supportive" : BAD_TARA.has(number) ? "Take care" : "Mixed" };
   }
 
-  // Each area looks at its slow planets and, every day, at the Moon, the weekday ruler and the tithi.
+  const starLordName = STAR_LORD[star % 9];
+  const starLordTransit = find(starLordName);
+  // Planets sharing the Moon's sign today: friends lift the day, harsh planets weigh on it.
+  const moonSign = morning.siderealPlanets.Moon.signIndex;
+  const moonWith = (Object.keys(GOCHARA) as SiderealPlanetName[]).filter((p) => p !== "Moon" && morning.siderealPlanets[p].signIndex === moonSign);
+  const company = moonWith.filter((p) => BENEFIC.includes(p)).length >= moonWith.filter((p) => !BENEFIC.includes(p)).length;
+
+  // Each area weighs its own planets, then what changes every day: the Moon (heaviest), the weekday ruler,
+  // the Moon star's ruler, the tithi, the star's nature, the Moon's company and, if given, your Tarabala.
   const areas = AREAS.map(({ title, planets, text }) => {
-    const items = [...new Set([...planets, "Moon", lord])].map((p) => find(p).result === "Favourable");
-    items.push(tithi.favourable);
-    // Fierce and sharp stars are poor for new things; a poor Tarabala counts against the day for you.
-    items.push(!["Fierce star", "Sharp star"].includes(starClass[0]));
-    if (tara) items.push(tara.quality !== "Take care");
-    const favourable = items.filter(Boolean).length;
-    const share = favourable / items.length;
-    const rating: Rating = share >= 0.6 ? "Supportive" : share >= 0.35 ? "Mixed" : "Take care";
-    return { title, rating, text: text[rating], favourable, total: items.length };
+    const items: [boolean, number][] = planets.map((p) => [find(p).result === "Favourable", 1] as [boolean, number]);
+    items.push([moon.result === "Favourable", 3]);
+    if (lord !== "Moon" && !planets.includes(lord)) items.push([lordTransit.result === "Favourable", 1]);
+    if (starLordName !== "Moon" && !planets.includes(starLordName)) items.push([starLordTransit.result === "Favourable", 1]);
+    items.push([tithi.favourable, 1]);
+    items.push([!["Fierce star", "Sharp star"].includes(starClass[0]), 1]);
+    if (moonWith.length > 0) items.push([company, 1]);
+    if (tara) items.push([tara.quality !== "Take care", 2]);
+    const total = items.reduce((n, [, w]) => n + w, 0);
+    const score = Math.round((100 * items.reduce((n, [ok, w]) => n + (ok ? w : 0), 0)) / total);
+    const band: Band = score >= 80 ? "Excellent" : score >= 62 ? "Supportive" : score >= 40 ? "Mixed" : score >= 20 ? "Take care" : "Difficult";
+    const rating: Rating = score >= 62 ? "Supportive" : score >= 40 ? "Mixed" : "Take care";
+    return { title, rating, text: text[band], score };
   });
 
   const later = night.siderealPlanets.Moon.signIndex;
@@ -191,5 +230,7 @@ export function dayReading(morning: Kundli, night: Kundli, rashi: number, weekda
     tara,
     transits,
     areas,
+    starLord: { planet: starLordName, focus: STAR_LORD_FOCUS[starLordName] },
+    moonWith,
   };
 }

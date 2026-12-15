@@ -156,6 +156,7 @@ function Reading({ sky, rashi, star, locale }: { sky: Exclude<Sky, "error">; ras
     ["The Moon's star today is {s}.", { s: NAKSHATRAS[r.moonStar.index] }, null],
     ["Tithi {n}: {c}.", { n: r.tithi.number, c: r.tithi.className }, r.tithi.favourable ? "Favourable" : "Needs care"],
   ];
+  if (r.moonWith.length > 0) facts.push(["The Moon shares its sign with {p}.", { p: r.moonWith.map((p) => t(p)).join(", ") }, null]);
   if (r.tara) facts.push(["Tarabala from your birth star: {name}.", { name: taraName(r.tara.number) }, r.tara.quality]);
 
   return (
@@ -165,6 +166,7 @@ function Reading({ sky, rashi, star, locale }: { sky: Exclude<Sky, "error">; ras
         {new Date(`${sky.times.date}T12:00:00Z`).toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}
       </p>
       <p className="mt-4 text-lg leading-8 text-stone-800">{t(MOON_DAY[r.moonHouse - 1])}</p>
+      <p className="mt-2 text-base leading-7 text-stone-700">{t(r.starLord.focus)}</p>
       {r.laterSign !== null && r.laterMoonHouse !== null ? (
         <p className="mt-3 rounded-xl bg-orange-50 p-4 text-sm leading-7">
           <strong>{t("The Moon moves into {s} later in the day.", { s: ZODIAC_SIGNS[r.laterSign] })}</strong> {t(MOON_DAY[r.laterMoonHouse - 1])}
@@ -176,8 +178,9 @@ function Reading({ sky, rashi, star, locale }: { sky: Exclude<Sky, "error">; ras
           <div key={area.title} className="min-w-0 rounded-2xl border border-orange-100 p-3 sm:p-4">
             <div className="flex flex-wrap items-center justify-between gap-1">
               <h3 className="font-semibold">{t(area.title)}</h3>
-              <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${TONE[area.rating]}`}>{t(area.rating)}</span>
+              <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${TONE[area.rating]}`}>{t(area.rating)} · {area.score}%</span>
             </div>
+            <div aria-hidden className="mt-2 h-1.5 overflow-hidden rounded-full bg-stone-100"><div className={`h-full rounded-full ${area.rating === "Supportive" ? "bg-emerald-500" : area.rating === "Mixed" ? "bg-amber-400" : "bg-orange-500"}`} style={{ width: `${area.score}%` }} /></div>
             <p className="mt-2 text-sm leading-6 text-stone-600">{t(area.text)}</p>
           </div>
         ))}
