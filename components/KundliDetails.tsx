@@ -98,6 +98,10 @@ export function KundliDetails({ kundli, name, birthDate, timeKnown, tzMinutes = 
       </Block>
 
       <Block open={!inReport} title="What the chart says" hint="Your nature, career, money, partnership and health habits.">
+        <div className="mb-4 max-w-3xl rounded-xl bg-orange-50 p-4 text-sm leading-7 text-stone-700">
+          <p className="font-semibold text-orange-900">{t("How to read this")}</p>
+          <p>{t("Your chart has 12 houses, and each house covers one area of life: for example the 2nd is money and family, the 7th is marriage and partnership.")} {t("Every house has a ruling planet. The house where that planet sits shows which area of life that matter is tied to.")} {t("A planet that is exalted (at its strongest) or in its own sign gives good results; a weak one, or one in a hard house (6th, 8th or 12th), needs more effort.")}</p>
+        </div>
         {readings(kundli).map((r) => (
           <div key={r.title} className="mb-3 max-w-3xl">
             <h4 className="font-semibold text-stone-900">{t(r.title)}</h4>

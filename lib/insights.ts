@@ -121,24 +121,36 @@ export interface Reading {
 export function readings(k: Kundli): Reading[] {
   const lagna = k.ascendant.signIndex;
   const moon = k.siderealPlanets.Moon;
-  const lordPlacement = (house: number) => {
+  /** Plain-language sentences first, with the technical terms (house, ruler) explained as they appear. */
+  const lordPlacement = (house: number, topic: string) => {
     const sign = (lagna + house - 1) % 12;
     const lord = rashiLord(sign);
     const planet = k.siderealPlanets[lord];
     const at = houseOf(k, planet.signIndex);
     const strength = dignity(lord, planet.signIndex);
-    const note = strength.startsWith("Exalted") ? ` ${lord} is exalted there, which strengthens this.` : strength.startsWith("Debilitated") ? ` ${lord} is weak there, so this area needs extra effort.` : strength.startsWith("Own") ? ` ${lord} is in its own sign, which strengthens this.` : "";
-    return `${AREA[at][0].toUpperCase()}${AREA[at].slice(1)}.${note} (${ordinal(house)} house ${ZODIAC_SIGNS[sign]}; ruler ${lord} in house ${at}.)`;
+    const what = house === 1 ? "your body, health and personality" : AREA[house];
+    const parts = [
+      `Your ${topic} linked most closely to this area of life: ${AREA[at]}.`,
+      `Your ${ordinal(house)} house, the house of ${what}, is in ${ZODIAC_SIGNS[sign]} and is ruled by ${lord}.`,
+      at === house
+        ? `${lord} is in its own house here, which keeps this area steady and focused.`
+        : `${lord} is placed in your ${ordinal(at)} house, the house of ${AREA[at]}.`,
+    ];
+    if (strength.startsWith("Exalted")) parts.push(`${lord} is exalted (at its strongest) there, which strengthens this.`);
+    else if (strength.startsWith("Debilitated")) parts.push(`${lord} is weak there, so this area needs extra effort.`);
+    else if (strength.startsWith("Own")) parts.push(`${lord} is in its own sign, which strengthens this.`);
+    if ([6, 8, 12].includes(at) && at !== house) parts.push(`${lord} is placed in a harder house, so results here need extra patience.`);
+    return parts.join(" ");
   };
   return [
     { title: "Personality (rising sign)", text: LAGNA_READING[lagna] },
     { title: `Inner nature (${NAKSHATRAS[moon.nakshatraIndex]} birth star)`, text: `People born under this star tend to be ${STAR_READING[moon.nakshatraIndex]}.` },
-    { title: "Career grows through", text: lordPlacement(10) },
-    { title: "Savings grow through", text: lordPlacement(2) },
-    { title: "Income comes through", text: lordPlacement(11) },
-    { title: "Partnership is shaped by", text: lordPlacement(7) },
-    { title: "Learning and children connect with", text: lordPlacement(5) },
-    { title: "Health habits connect with", text: `${lordPlacement(1)} Treat this as a prompt for good habits, never as a diagnosis.` },
+    { title: "Career grows through", text: lordPlacement(10, "career is") },
+    { title: "Savings grow through", text: lordPlacement(2, "savings are") },
+    { title: "Income comes through", text: lordPlacement(11, "income is") },
+    { title: "Partnership is shaped by", text: lordPlacement(7, "marriage and partnerships are") },
+    { title: "Learning and children connect with", text: lordPlacement(5, "studies and children are") },
+    { title: "Health habits connect with", text: `${lordPlacement(1, "health habits are")} Treat this as a prompt for good habits, never as a diagnosis.` },
   ];
 }
 
