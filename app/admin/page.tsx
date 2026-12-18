@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import type { Visit } from "@/lib/visit-store";
 import { deviceName } from "@/lib/ua";
@@ -61,7 +61,7 @@ function csv(rows: Visit[]): string {
   return [cols.map((c) => cell(c[0])).join(","), ...rows.map((v) => cols.map((c) => cell(c[1](v))).join(","))].join("\n");
 }
 
-function Dashboard({ records, now }: { records: Visit[]; now: number }) {
+function Dashboard({ records, now, onSignOut }: { records: Visit[]; now: number; onSignOut: () => void }) {
   const [range, setRange] = useState<number>(30);
   const [only, setOnly] = useState<string | null>(null);
 
@@ -123,6 +123,7 @@ function Dashboard({ records, now }: { records: Visit[]; now: number }) {
             <button key={label} type="button" aria-pressed={range === value} onClick={() => setRange(value)} className="min-h-10 rounded-full border border-orange-300 px-4 text-sm font-semibold aria-pressed:bg-orange-600 aria-pressed:text-white">{label}</button>
           ))}
           <button type="button" onClick={() => { const url = URL.createObjectURL(new Blob([csv(views)], { type: "text/csv" })); const a = document.createElement("a"); a.href = url; a.download = "visits.csv"; a.click(); URL.revokeObjectURL(url); }} className="min-h-10 rounded-full border border-stone-300 px-4 text-sm font-semibold">Download CSV</button>
+          <button type="button" onClick={onSignOut} className="min-h-10 rounded-full border border-stone-300 px-4 text-sm font-semibold">Sign out</button>
         </div>
       </div>
       <p className="text-sm text-stone-600">Times are IST. A visitor code is an anonymous label kept in one browser; it is not a name, and the same person on a phone and a laptop shows as two codes. Place comes from the connection and is approximate (usually the city of the internet provider). Only the latest {records.length} records are kept.</p>
@@ -258,6 +259,26 @@ function Dashboard({ records, now }: { records: Visit[]; now: number }) {
 export default function Admin() {
   const [state, setState] = useState<State>({ kind: "login" });
   const [password, setPassword] = useState("");
+  const [keep, setKeep] = useState(true);
+
+  // Open straight away on a device where the owner chose to stay signed in.
+  useEffect(() => {
+    let saved = "";
+    try { saved = window.localStorage.getItem("vedic-admin") ?? ""; } catch { /* no storage */ }
+    if (!saved) return;
+    fetch("/api/admin/visits", { headers: { Authorization: `Bearer ${saved}` } })
+      .then(async (response) => {
+        if (response.ok) setState({ kind: "ready", records: (await response.json()).visits, now: Date.now() });
+        else if (response.status === 401) window.localStorage.removeItem("vedic-admin");
+      })
+      .catch(() => {});
+  }, []);
+
+  function signOut() {
+    try { window.localStorage.removeItem("vedic-admin"); } catch { /* no storage */ }
+    setPassword("");
+    setState({ kind: "login" });
+  }
 
   async function load(event?: FormEvent) {
     event?.preventDefault();
@@ -265,7 +286,10 @@ export default function Admin() {
     try {
       const response = await fetch("/api/admin/visits", { headers: { Authorization: `Bearer ${password}` } });
       const data = await response.json();
-      if (response.ok) return setState({ kind: "ready", records: data.visits, now: Date.now() });
+      if (response.ok) {
+        try { if (keep) window.localStorage.setItem("vedic-admin", password); else window.localStorage.removeItem("vedic-admin"); } catch { /* no storage */ }
+        return setState({ kind: "ready", records: data.visits, now: Date.now() });
+      }
       if (data.error === "not_set_up") return setState({ kind: "setup", what: data.setup });
       setState({ kind: "error", text: data.error === "wrong_password" ? "That password is not right." : "The visit log could not be reached. Try again in a moment." });
     } catch {
@@ -273,7 +297,7 @@ export default function Admin() {
     }
   }
 
-  if (state.kind === "ready") return <Dashboard records={state.records} now={state.now} />;
+  if (state.kind === "ready") return <Dashboard records={state.records} now={state.now} onSignOut={signOut} />;
 
   return (
     <main className="mx-auto flex w-full max-w-lg flex-col gap-4 px-4 py-10">
@@ -297,6 +321,7 @@ export default function Admin() {
           <label className="flex flex-col gap-1 text-sm font-medium text-stone-700">Password
             <input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} className="min-h-11 rounded-xl border border-stone-300 bg-white px-3" />
           </label>
+          <label className="flex items-center gap-2 text-sm text-stone-700"><input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} className="size-4" /> Keep me signed in on this device</label>
           <button type="submit" disabled={state.kind === "loading" || !password} className="min-h-12 rounded-full bg-gradient-to-r from-orange-500 to-orange-600 px-6 font-semibold text-white disabled:opacity-60">{state.kind === "loading" ? "Opening…" : "Open the visitor log"}</button>
           {state.kind === "error" ? <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-800">{state.text}</p> : null}
         </form>
