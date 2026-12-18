@@ -80,3 +80,15 @@ export async function recentVisits(count: number): Promise<Visit[]> {
   const [answer] = await call([["LRANGE", KEY, 0, count - 1]]);
   return (answer.result as string[]).map((line) => JSON.parse(line) as Visit);
 }
+
+/** Wrong-password attempts from one connection in the last 15 minutes (a code made from the address, never the address). */
+export async function failedAttempts(who: string): Promise<number> {
+  if (!storeConfigured()) return 0;
+  const [answer] = await call([["GET", `adminfail:${who}`]]);
+  return Number(answer.result ?? 0);
+}
+
+export async function noteFailedAttempt(who: string): Promise<void> {
+  if (!storeConfigured()) return;
+  await call([["INCR", `adminfail:${who}`], ["EXPIRE", `adminfail:${who}`, 900]]);
+}

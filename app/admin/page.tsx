@@ -322,7 +322,7 @@ export default function Admin() {
         return setState({ kind: "ready", records: data.visits, now: Date.now() });
       }
       if (data.error === "not_set_up") return setState({ kind: "setup", what: data.setup });
-      setState({ kind: "error", text: data.error === "wrong_password" ? "That password is not right." : "The visit log could not be reached. Try again in a moment." });
+      setState({ kind: "error", text: data.error === "wrong_password" ? "That password is not right." : data.error === "locked" ? "Too many wrong tries. Wait 15 minutes and try again." : "The visit log could not be reached. Try again in a moment." });
     } catch {
       setState({ kind: "error", text: "Could not reach the site. Check your internet and try again." });
     }
