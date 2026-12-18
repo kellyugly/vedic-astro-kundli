@@ -34,6 +34,8 @@ export interface Visit {
   sid?: string;
   /** First visit from this browser. */
   nw?: boolean;
+  /** How many separate visits this browser has made (counted once per browser session). */
+  vn?: number;
   /** Model code reported by the device (Android) and a friendly name worked out from it. */
   model?: string;
   name?: string;

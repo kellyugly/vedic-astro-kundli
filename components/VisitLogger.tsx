@@ -22,6 +22,18 @@ function deviceCode(): { id: string; isNew: boolean } {
     return { id: "", isNew: false };
   }
 }
+/** How many separate visits this browser has made: counted once per browser session. */
+function countVisit(): number {
+  try {
+    const total = Number(window.localStorage.getItem("vedic-visits") ?? 0);
+    if (window.sessionStorage.getItem("vedic-counted")) return total || 1;
+    window.sessionStorage.setItem("vedic-counted", "1");
+    window.localStorage.setItem("vedic-visits", String(total + 1));
+    return total + 1;
+  } catch {
+    return 1;
+  }
+}
 function sessionCode(): string {
   try {
     const saved = window.sessionStorage.getItem("vedic-sid");
@@ -43,10 +55,13 @@ export function VisitLogger() {
   const path = usePathname();
   useEffect(() => {
     if (path.startsWith("/admin")) return;
+    // A visitor whose browser says "Do Not Track" is not logged.
+    if (navigator.doNotTrack === "1") return;
     let cancelled = false;
     const nav = navigator as Nav;
     const { id, isNew } = deviceCode();
     const sid = sessionCode();
+    const visitNo = countVisit();
     const base = { path, d: id, sid };
 
     (async () => {
@@ -59,6 +74,7 @@ export function VisitLogger() {
         lang: window.localStorage.getItem("vedic-lang") ?? "en",
         ref: document.referrer,
         nw: isNew,
+        vn: visitNo,
         model: hints.model ?? "",
         osv: hints.platformVersion ?? "",
         arch: hints.architecture ?? "",

@@ -64,6 +64,8 @@ function csv(rows: Visit[]): string {
 function Dashboard({ records, now, onSignOut }: { records: Visit[]; now: number; onSignOut: () => void }) {
   const [range, setRange] = useState<number>(30);
   const [only, setOnly] = useState<string | null>(null);
+  const [q, setQ] = useState("");
+  const [kind, setKind] = useState<"all" | "new" | "returning">("all");
 
   const data = useMemo(() => {
     const from = range === 0 ? 0 : range === 1 ? Date.parse(`${day(now)}T00:00:00+05:30`) : now - range * DAY_MS;
@@ -97,6 +99,10 @@ function Dashboard({ records, now, onSignOut }: { records: Visit[]; now: number;
   const totalSecs = [...seconds.values()].reduce((n, x) => n + x, 0);
   const liveNow = new Set(views.filter((v) => now - v.t < 5 * 60_000).map(who)).size;
   const todayVisitors = new Set(records.filter((r) => r.k !== "leave" && day(r.t) === day(now)).map(who)).size;
+  // Where each visit started, which regions people are in and how many times they have come.
+  const entries = views.filter((v, i) => i === 0 || views.slice(0, i).findLast((p) => who(p) === who(v) && (p.sid || day(p.t)) === (v.sid || day(v.t))) === undefined);
+  const weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((name, i) => [name, views.filter((v) => new Date(`${day(v.t)}T12:00:00Z`).getUTCDay() === i).length] as const);
+  const weekdayPeak = Math.max(1, ...weekdays.map((w) => w[1]));
   const perDay = (() => {
     const days = Array.from({ length: Math.min(range === 0 ? 30 : Math.max(range, 7), 30) }, (_, i) => day(now - (Math.min(range === 0 ? 30 : Math.max(range, 7), 30) - 1 - i) * DAY_MS));
     return days.map((d) => { const vs = views.filter((v) => day(v.t) === d); return { d, views: vs.length, visitors: new Set(vs.map(who)).size }; });
@@ -113,6 +119,11 @@ function Dashboard({ records, now, onSignOut }: { records: Visit[]; now: number;
   const n = views.length;
   const fromEach = (pick: (v: Visit) => string) => count(list.map((x) => pick(x.last)));
   const people = list.length;
+  const needle = q.trim().toLowerCase();
+  const shownList = [...list]
+    .filter((x) => (kind === "all" ? true : kind === "new" ? x.isNew : !x.isNew))
+    .filter((x) => !needle || [x.code, ...x.devices, ...x.vs.map((v) => `${place(v)} ${v.path} ${v.utm ?? ""} ${v.ref}`)].join(" ").toLowerCase().includes(needle))
+    .sort((a, b) => b.last.t - a.last.t);
 
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 py-8 sm:px-6">
@@ -150,6 +161,10 @@ function Dashboard({ records, now, onSignOut }: { records: Visit[]; now: number;
           ))}
         </div>
         <p className="mt-1 flex justify-between text-xs text-stone-500"><span>{perDay[0]?.d}</span><span><span className="text-orange-500">■</span> views <span className="text-[#6d1f2b]">■</span> visitors</span><span>{perDay[perDay.length - 1]?.d}</span></p>
+        <h3 className="mt-4 font-semibold">Busiest days of the week</h3>
+        <div className="mt-2 flex h-16 items-end gap-2">
+          {weekdays.map(([name, count]) => <div key={name} className="flex flex-1 flex-col items-center justify-end gap-0.5" title={`${name}: ${count} views`}><div className="w-full rounded-t bg-orange-300" style={{ height: `${(100 * count) / weekdayPeak}%`, minHeight: count ? 2 : 0 }} /><span className="text-xs text-stone-500">{name}</span></div>)}
+        </div>
         <h3 className="mt-4 font-semibold">Busiest hours (IST)</h3>
         <div className="mt-2 flex h-16 items-end gap-0.5">
           {hours.map((h, i) => <div key={i} className="flex-1 rounded-t bg-amber-400" title={`${i}:00 · ${h} views`} style={{ height: `${(100 * h) / hourPeak}%`, minHeight: h ? 2 : 0 }} />)}
@@ -173,7 +188,10 @@ function Dashboard({ records, now, onSignOut }: { records: Visit[]; now: number;
       <h2 className="font-serif text-xl font-semibold text-[#6d1f2b]">Who and where</h2>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <Table title="Countries" rows={fromEach((v) => v.country)} total={people} />
+        <Table title="States and regions" rows={fromEach((v) => [v.region, v.country].filter(Boolean).join(", "))} total={people} />
         <Table title="Cities" rows={fromEach(place)} total={people} />
+        <Table title="Visits per person" rows={count(list.map((x) => { const best = Math.max(...x.vs.map((v) => v.vn ?? 1)); return best >= 10 ? "10 or more" : String(best); }))} total={people} />
+        <Table title="Where visits start (entry pages)" rows={count(entries.map((v) => v.path))} total={entries.length} />
         <Table title="Site language chosen" rows={fromEach((v) => v.lang)} total={people} />
         <Table title="Phone or browser language" rows={fromEach((v) => v.bl ?? "")} total={people} />
         <Table title="Time zones" rows={fromEach((v) => v.tz ?? "")} total={people} />
@@ -192,15 +210,20 @@ function Dashboard({ records, now, onSignOut }: { records: Visit[]; now: number;
         </table>
       </div>
 
-      <h2 className="font-serif text-xl font-semibold text-[#6d1f2b]">Individual visitors</h2>
+      <h2 className="font-serif text-xl font-semibold text-[#6d1f2b]">Individual visitors ({shownList.length})</h2>
+      <div className="flex flex-wrap gap-2">
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search city, device, page, source…" aria-label="Search visitors" className="min-h-10 min-w-0 flex-1 rounded-xl border border-stone-300 bg-white px-3 text-sm" />
+        {(["all", "new", "returning"] as const).map((w) => <button key={w} type="button" aria-pressed={kind === w} onClick={() => setKind(w)} className="min-h-10 rounded-full border border-orange-300 px-4 text-sm font-semibold aria-pressed:bg-orange-600 aria-pressed:text-white">{w === "all" ? "Everyone" : w === "new" ? "New" : "Returning"}</button>)}
+      </div>
       <div className="overflow-x-auto rounded-2xl border border-orange-200 bg-white">
         <table className="w-full min-w-[980px] text-left text-sm">
-          <thead className="text-xs uppercase tracking-wider text-stone-500"><tr><th className="p-2">Code</th><th className="p-2">New?</th><th className="p-2">Where</th><th className="p-2">Device</th><th className="p-2">System · browser</th><th className="p-2">First seen</th><th className="p-2">Last seen</th><th className="p-2">Views</th><th className="p-2">Visits</th><th className="p-2">Days</th><th className="p-2">Time</th></tr></thead>
+          <thead className="text-xs uppercase tracking-wider text-stone-500"><tr><th className="p-2">Code</th><th className="p-2">New?</th><th className="p-2">Visit no.</th><th className="p-2">Where</th><th className="p-2">Device</th><th className="p-2">System · browser</th><th className="p-2">First seen</th><th className="p-2">Last seen</th><th className="p-2">Views</th><th className="p-2">Visits</th><th className="p-2">Days</th><th className="p-2">Time</th></tr></thead>
           <tbody>
-            {[...list].sort((a, b) => b.last.t - a.last.t).slice(0, 150).map((x) => (
+            {shownList.slice(0, 150).map((x) => (
               <tr key={x.code} className="border-t border-stone-100 align-top">
                 <td className="p-2"><button type="button" onClick={() => { setOnly(x.code); window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" }); }} className="font-mono font-semibold text-orange-800 underline">{x.code}</button></td>
                 <td className="p-2"><span className={`rounded-full px-2 py-0.5 text-xs font-bold ${x.isNew ? "bg-emerald-100 text-emerald-800" : "bg-stone-100 text-stone-700"}`}>{x.isNew ? "New" : "Returning"}</span></td>
+                <td className="p-2">{Math.max(...x.vs.map((v) => v.vn ?? 1))}</td>
                 <td className="p-2">{place(x.last)}</td>
                 <td className="p-2">{nameOf(x.last)}{x.devices.length > 1 ? <span className="text-xs text-stone-500"> (+{x.devices.length - 1} more)</span> : null}</td>
                 <td className="p-2">{system(x.last)} · {browserOf(x.last)}</td>

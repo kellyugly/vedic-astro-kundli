@@ -66,6 +66,7 @@ export async function POST(request: NextRequest): Promise<Response> {
       touch: body.touch === true,
       pwa: body.pwa === true || parsed.browser === "Android app",
       nw: body.nw === true,
+      vn: Math.round(num(body.vn, 9999)) || 1,
       utm: text(body.utm, 100),
       ref: ref.replace(/^www\./, ""),
     });
