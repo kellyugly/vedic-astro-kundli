@@ -264,7 +264,15 @@ export default function Admin() {
   // Open straight away on a device where the owner chose to stay signed in.
   useEffect(() => {
     let saved = "";
-    try { saved = window.localStorage.getItem("vedic-admin") ?? ""; } catch { /* no storage */ }
+    // A bookmarked link ending in #key=<password> signs in on its own. The part after # never reaches any server.
+    const fromLink = /^#key=(.+)$/.exec(window.location.hash)?.[1];
+    if (fromLink) {
+      saved = decodeURIComponent(fromLink);
+      try { window.localStorage.setItem("vedic-admin", saved); } catch { /* no storage */ }
+      window.history.replaceState(null, "", window.location.pathname);
+    } else {
+      try { saved = window.localStorage.getItem("vedic-admin") ?? ""; } catch { /* no storage */ }
+    }
     if (!saved) return;
     fetch("/api/admin/visits", { headers: { Authorization: `Bearer ${saved}` } })
       .then(async (response) => {
