@@ -6,7 +6,7 @@
 const URL_KEYS = ["UPSTASH_REDIS_REST_URL", "KV_REST_API_URL"];
 const TOKEN_KEYS = ["UPSTASH_REDIS_REST_TOKEN", "KV_REST_API_TOKEN"];
 const KEY = "visits";
-const KEEP = 20000;
+const KEEP = 40000;
 
 const setting = (names: string[]) => names.map((n) => process.env[n]).find(Boolean);
 
@@ -26,6 +26,34 @@ export interface Visit {
   os: string;
   browser: string;
   ref: string;
+  /** Kind of record: a page view (absent) or the time a page stayed in view. */
+  k?: "leave";
+  /** Anonymous code kept in the visitor's browser; the same device keeps it across visits. */
+  d?: string;
+  /** Browser session code. */
+  sid?: string;
+  /** First visit from this browser. */
+  nw?: boolean;
+  /** Model code reported by the device (Android) and a friendly name worked out from it. */
+  model?: string;
+  name?: string;
+  osv?: string;
+  bv?: string;
+  /** Screen "WxH@ratio" and the window size. */
+  scr?: string;
+  vp?: string;
+  tz?: string;
+  bl?: string;
+  net?: string;
+  mem?: number;
+  cores?: number;
+  touch?: boolean;
+  /** Opened as an installed app (home screen or the Android app). */
+  pwa?: boolean;
+  utm?: string;
+  zip?: string;
+  /** Seconds the page was in view (leave records). */
+  secs?: number;
 }
 
 async function call(commands: (string | number)[][]) {

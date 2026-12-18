@@ -12,7 +12,7 @@ export async function GET(request: NextRequest): Promise<Response> {
   if (!same(given, password)) return Response.json({ error: "wrong_password" }, { status: 401 });
   if (!storeConfigured()) return Response.json({ error: "not_set_up", setup: "database" }, { status: 503 });
   try {
-    return Response.json({ visits: await recentVisits(5000) }, { headers: { "Cache-Control": "no-store" } });
+    return Response.json({ visits: await recentVisits(15000) }, { headers: { "Cache-Control": "no-store" } });
   } catch {
     return Response.json({ error: "store_unreachable" }, { status: 502 });
   }
